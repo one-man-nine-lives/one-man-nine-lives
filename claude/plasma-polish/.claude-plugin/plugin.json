@@ -1,0 +1,12 @@
+{
+  "name": "plasma-polish",
+  "version": "0.1.0",
+  "description": "UI/UX and look-and-feel review and polish for KDE Plasma 6 widgets, themes, login screens, splash screens, colour schemes and icons.",
+  "author": {
+    "name": "techonerd",
+    "url": "https://github.com/techonerd"
+  },
+  "repository": "https://github.com/techonerd/one-man-nine-lives",
+  "license": "GPL-3.0-or-later",
+  "keywords": ["kde", "plasma", "qml", "kirigami", "ui", "ux", "accessibility", "theme"]
+}

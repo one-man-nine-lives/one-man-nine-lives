@@ -1,0 +1,20 @@
+{
+  "name": "one-man-nine-lives",
+  "owner": {
+    "name": "techonerd",
+    "url": "https://github.com/techonerd"
+  },
+  "metadata": {
+    "description": "Claude Code tools from the One Man Nine Lives KDE Plasma suite."
+  },
+  "plugins": [
+    {
+      "name": "plasma-polish",
+      "source": "./claude/plasma-polish",
+      "description": "UI/UX and look-and-feel review and polish for KDE Plasma 6 widgets, themes, login screens, splash screens, colour schemes and icons.",
+      "version": "0.1.0",
+      "license": "GPL-3.0-or-later",
+      "category": "design"
+    }
+  ]
+}
