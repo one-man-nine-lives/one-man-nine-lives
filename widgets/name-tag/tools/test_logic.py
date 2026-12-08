@@ -62,7 +62,7 @@ def test_metadata_json():
     assert kplugin.get("Id") == "com.github.techonerd.nametag", "Id must match com.github.techonerd.nametag"
     assert kplugin.get("Version") == "0.1.0", "Version must be 0.1.0"
     assert meta.get("X-Plasma-API-Minimum-Version") == "6.0", "Must target Plasma 6.0"
-    assert kplugin.get("License") == "GPL-3.0-or-later", "License must be GPL-3.0-or-later"
+    assert kplugin.get("License") == "GPL-3.0-or-later AND CC-BY-SA-4.0", "License must be GPL-3.0-or-later AND CC-BY-SA-4.0"
     print("PASS: metadata.json schema and Plasma 6 compliance verified.")
 
 

@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
  */
 #include "breezebutton.h"
+#include "perchcolors.h"
 
 #include <KColorUtils>
 #include <KDecoration3/DecoratedWindow>
@@ -153,9 +154,10 @@ void Button::drawIcon(QPainter *painter) const
     painter->scale(width / 20, width / 20);
     painter->translate(1, 1);
 
-    // Window Perch: the button is a cat head (two ears) instead of Breeze's circle. At rest it
-    // is a soft silhouette in the title text colour; on hover/press it fills with Breeze's
-    // hover colour (red for close) and the "eyes" (the button symbol) appear.
+    // Window Perch: the button is a cat head (two ears) instead of Breeze's circle. On the active
+    // window each head has its own colour (red close, yellow minimise, green maximise, orange keep
+    // above...); on inactive windows they rest as soft silhouettes. Hover or press shows the "eyes"
+    // (the button symbol).
     QPainterPath head;
     head.moveTo(2.6, 1.0);
     head.lineTo(6.4, 4.2);
@@ -324,11 +326,37 @@ void Button::drawIcon(QPainter *painter) const
 }
 
 //__________________________________________________________________
+QColor Button::catColor() const
+{
+    switch (type()) {
+    case DecorationButtonType::Close:
+        return QColor::fromRgb(PerchColors::Close);
+    case DecorationButtonType::Minimize:
+        return QColor::fromRgb(PerchColors::Minimize);
+    case DecorationButtonType::Maximize:
+        return QColor::fromRgb(PerchColors::Maximize);
+    case DecorationButtonType::KeepAbove:
+        return QColor::fromRgb(PerchColors::KeepAbove);
+    case DecorationButtonType::KeepBelow:
+        return QColor::fromRgb(PerchColors::KeepBelow);
+    case DecorationButtonType::OnAllDesktops:
+        return QColor::fromRgb(PerchColors::OnAllDesktops);
+    case DecorationButtonType::Shade:
+        return QColor::fromRgb(PerchColors::Shade);
+    default:
+        return QColor();
+    }
+}
+
+//__________________________________________________________________
 QColor Button::foregroundColor() const
 {
     auto d = qobject_cast<Decoration *>(decoration());
     if (!d) {
         return QColor();
+
+    } else if (catColor().isValid()) {
+        return QColor::fromRgb(PerchColors::Eyes);
 
     } else if (isPressed()) {
         return d->titleBarColor();
@@ -361,6 +389,25 @@ QColor Button::backgroundColor() const
     }
 
     auto c = d->window();
+    const QColor cat(catColor());
+    if (cat.isValid()) {
+        if (isPressed()) {
+            return cat.darker(125);
+        }
+        QColor hover(cat.lighter(112));
+        if (m_animation->state() == QAbstractAnimation::Running) {
+            if (c->isActive()) {
+                return KColorUtils::mix(cat, hover, m_opacity);
+            }
+            hover.setAlphaF(m_opacity);
+            return hover;
+        }
+        if (isHovered()) {
+            return hover;
+        }
+        return c->isActive() ? cat : QColor();
+    }
+
     QColor redColor(c->color(ColorGroup::Warning, ColorRole::Foreground));
 
     if (isPressed()) {

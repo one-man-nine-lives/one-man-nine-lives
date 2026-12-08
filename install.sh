@@ -269,10 +269,9 @@ fi
 # 2. Icons: Thumbs & Paws (Only installed when explicitly requested)
 if (( install_icons )); then
   echo "Installing Thumbs & Paws icon theme..."
-  install_dir "icons/thumbs-and-paws" "$DATA_DIR/icons/thumbs-and-paws"
-  if (( ! dry_run )); then
-    rm -rf "$DATA_DIR/icons/thumbs-and-paws/tools"
-  fi
+  for t in thumbs-and-paws thumbs-and-paws-dark; do
+    install_dir "icons/thumbs-and-paws/$t" "$DATA_DIR/icons/$t"
+  done
 fi
 
 # 3. Splash Screen: Morning Stretch

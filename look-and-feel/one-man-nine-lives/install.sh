@@ -31,9 +31,10 @@ done
 echo "Installing Tabby & Tweed colours and Thumbs & Paws icons..."
 mkdir -p "$DATA/color-schemes" "$DATA/icons"
 install -m 644 "$SUITE"/color-scheme/tabby-and-tweed/*.colors "$DATA/color-schemes/"
-rm -rf "$DATA/icons/thumbs-and-paws"
-cp -r "$SUITE/icons/thumbs-and-paws" "$DATA/icons/"
-rm -rf "$DATA/icons/thumbs-and-paws/tools"
+for t in thumbs-and-paws thumbs-and-paws-dark; do
+  rm -rf "$DATA/icons/$t"
+  cp -r "$SUITE/icons/thumbs-and-paws/$t" "$DATA/icons/"
+done
 
 pkg() { # id dir
   if kpackagetool6 -t Plasma/LookAndFeel -s "$1" >/dev/null 2>&1; then kpackagetool6 -t Plasma/LookAndFeel -u "$2"

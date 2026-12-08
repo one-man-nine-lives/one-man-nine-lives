@@ -58,7 +58,7 @@ is_allowed_suite_path() {
   case "$p" in
     */color-schemes/TabbyAndTweed*.colors)
       return 0 ;;
-    */icons/thumbs-and-paws|*/icons/thumbs-and-paws/*|*/.icons/laser-pointer|*/.icons/laser-pointer/*|*/.icons/laser-pointer-dark|*/.icons/laser-pointer-dark/*)
+    */icons/thumbs-and-paws|*/icons/thumbs-and-paws/*|*/icons/thumbs-and-paws-dark|*/icons/thumbs-and-paws-dark/*|*/.icons/laser-pointer|*/.icons/laser-pointer/*|*/.icons/laser-pointer-dark|*/.icons/laser-pointer-dark/*)
       return 0 ;;
     */plasma/look-and-feel/com.github.techonerd.*)
       return 0 ;;
@@ -203,7 +203,7 @@ if [[ -f "$PREV_INI" ]]; then
 
   # Icons restoration
   cur_icons=$(kreadconfig6 --file kdeglobals --group Icons --key Theme 2>/dev/null || echo "")
-  if [[ "$cur_icons" == "thumbs-and-paws" ]]; then
+  if [[ "$cur_icons" == thumbs-and-paws* ]]; then
     if [[ -n "$saved_icons" ]]; then
       kwriteconfig6 --file kdeglobals --group Icons --key Theme "$saved_icons" 2>/dev/null || true
     else

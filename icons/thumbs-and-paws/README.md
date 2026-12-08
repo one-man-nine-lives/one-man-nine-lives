@@ -1,24 +1,33 @@
 # Thumbs & Paws
 
-*Thumbs for the human, paws for the cat.* The icon theme of the One Man Nine Lives suite: warm tabby folders with cat ears on the tab, and a slate trash can with ears on the lid.
+*Thumbs for the human, paws for the cat.* The icon theme of the One Man Nine Lives suite: every icon is a normal, instantly recognisable icon, plus one small cat who won't let you work. Casper only shows up where a real cat would: loafing on the folder, sitting in the empty bin, knocking paper out of the full one, asleep on the warm hard disk, napping in a drawer, in the archive box, ears peeking over the back of a folder. Standard symbols stay standard (the terminal is a plain `>_`, settings a plain gear).
 
 ![preview](preview.png)
 
-- **Light and dark:** the colours are mid-tones that read well on both, and anything not drawn yet comes from Breeze, which follows your colour scheme. Future monochrome (symbolic) icons will use Plasma's `ColorScheme-Text` stylesheet, so they recolour automatically.
-- **Original artwork:** every icon is generated from simple shapes in `tools/generate.py`. Nothing is copied from another theme.
+- **Two themes:** `thumbs-and-paws` for light colour schemes (Casper outlined) and `thumbs-and-paws-dark` for dark ones (no outline, as in Doorstep and Catnap). The global themes pick the matching one. Anything not drawn here comes from Breeze (light) or Breeze Dark.
+- **Sizes:** `scalable/` from 32 px up; `22/` and `16/` are drawn on the pixel grid. At 22 px Casper shrinks to two ears, at 16 px he's gone so the icon stays clear.
+- **Symbolic icons** (`folder-symbolic`, `user-home-symbolic`, `user-trash-symbolic`, `system-search-symbolic`) use `ColorScheme-Text` and recolour themselves.
+- **Original artwork:** drawn in code by `tools/generate.py` from the Tabby & Tweed palette; Casper's head is the same drawing as Doorstep's (`sddm/doorstep/tools/casper_parts.py`).
 
-## Drawn so far (0.1.0)
-`folder`, `folder-home`, `folder-downloads`, `folder-documents`, `folder-pictures`, `folder-music`, `folder-videos`, `folder-desktop`, `folder-favorites`, `user-trash`, `user-trash-full`
+## Icons (0.1.0)
+- **places:** `folder` (inode-directory, folder-open); `folder-home` (user-home); `folder-documents`; `folder-downloads` (folder-download); `folder-pictures` (folder-images); `folder-music`; `folder-videos`; `folder-desktop` (user-desktop); `folder-favorites` (folder-bookmark); `folder-git`; `folder-development` (folder-code); `folder-network` (folder-remote); `folder-cloud`; `folder-templates`; `folder-public` (folder-publicshare); `folder-locked` (folder-lock); `folder-temp`; `user-trash`; `user-trash-full`
+- **apps:** `utilities-terminal` (org.kde.konsole); `system-file-manager` (org.kde.dolphin); `preferences-system` (org.kde.systemsettings, systemsettings)
+- **actions:** `system-search` (edit-find)
+- **devices:** `drive-harddisk` (drive-harddisk-root); `drive-removable-media` (drive-removable-media-usb, media-removable)
+- **mimetypes:** `text-x-generic` (text-plain, text-x-readme); `image-x-generic` (image-png, image-jpeg, image-svg+xml, image-webp, image-gif); `audio-x-generic` (audio-mpeg, audio-x-wav, audio-flac, audio-ogg); `video-x-generic` (video-mp4, video-x-matroska, video-webm); `application-pdf`; `text-x-script` (application-x-shellscript, text-x-python, text-x-csrc, text-x-c++src, application-javascript, text-x-java, application-json, text-html); `package-x-generic` (application-x-archive, application-zip, application-x-compressed-tar, application-x-tar, application-x-7z-compressed, application-x-xz-compressed-tar)
+
+Names in brackets are aliases (symlinks), so apps asking for those names get the same icon.
 
 ## Install / try
-```bash
-mkdir -p ~/.local/share/icons && cp -r . ~/.local/share/icons/thumbs-and-paws
-```
-Then pick **Thumbs & Paws** in System Settings → Colors & Themes → Icons. To remove it, delete `~/.local/share/icons/thumbs-and-paws`.
+`./install.sh icons` from the repo root copies both themes to `~/.local/share/icons/`; pick **Thumbs & Paws** or **Thumbs & Paws Dark** in System Settings → Colors & Themes → Icons. Undo: `./uninstall.sh`, or delete `~/.local/share/icons/thumbs-and-paws*`.
 
 ## Add or change icons
-1. Edit `tools/generate.py`. New folder emblems go in `EMBLEMS`, using the shared palette at the top.
-2. `python3 -I tools/generate.py && tools/preview.sh`
-3. Check `preview.png` on both the light and the dark row, at full size and at the small panel size.
+1. Add a drawing function and an entry in `ICONS` in `tools/generate.py` (64 px drawing, small-size drawing, aliases). Folder emblems are 16-unit glyphs in `GLYPHS`.
+2. `python3 -I tools/generate.py && python3 -I tools/preview.py`
+3. Check `preview.png`: both themes, every size. With the cat covered the icon must still read; nothing may blur at 16 px.
 
-Use [freedesktop icon names](https://specifications.freedesktop.org/icon-naming-spec/latest/) (the same names Breeze uses) so apps pick the icons up.
+Use [freedesktop icon names](https://specifications.freedesktop.org/icon-naming-spec/latest/) so apps pick the icons up.
+
+## Licence and credit
+© 2026 techonerd, part of [One Man Nine Lives](https://github.com/techonerd/one-man-nine-lives).
+Code: GPL-3.0-or-later (`LICENSE`). Artwork: CC BY-SA 4.0 (`LICENSE-ART`). If you reuse or modify it, credit "One Man Nine Lives by techonerd" with a link to the repo, say what you changed, and keep the same licences (see `NOTICE`).

@@ -98,6 +98,7 @@ private:
     //*@name colors
     //@{
     QColor foregroundColor() const;
+    QColor catColor() const;
     QColor backgroundColor() const;
     //@}
 

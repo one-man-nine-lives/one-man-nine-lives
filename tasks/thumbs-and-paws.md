@@ -1,5 +1,7 @@
 # Task: Thumbs & Paws, redesign (cat that won't let you work)
 
+**Status (2026-12-08): redrawn.** 32 icons plus aliases, two themes (`thumbs-and-paws`, `thumbs-and-paws-dark`), Casper's head shared with Doorstep. Owner approved the style sample; see `icons/thumbs-and-paws/README.md`. Previews: `python3 -I icons/thumbs-and-paws/tools/preview.py`. Next if needed: generic app icons and status icons (full set).
+
 Read `AGENTS.md`, `tasks/README.md`, `icons/thumbs-and-paws/README.md` first. This **replaces** the current 11 starter icons with a professional set built around one idea:
 
 > **Every icon is a normal, instantly recognisable icon, plus one small cat interrupting your work.**
@@ -44,7 +46,7 @@ Read `AGENTS.md`, `tasks/README.md`, `icons/thumbs-and-paws/README.md` first. Th
 4. **Self-check before handing over:** every icon is still identifiable with the cat removed; nothing is blurry at 16 px; no icon is more than 25 % cat.
 
 ## Test (no install)
-`python3 -I icons/thumbs-and-paws/tools/generate.py && icons/thumbs-and-paws/tools/preview.sh`, and look at `preview.png`.
+`python3 -I icons/thumbs-and-paws/tools/generate.py && python3 -I icons/thumbs-and-paws/tools/preview.py`, and look at `preview.png`.
 
 ## Deliver
 `REVIEW.md` with the concept sheet, the final preview, and the try-out commands (`cp -r icons/thumbs-and-paws ~/.local/share/icons/`, pick it in System Settings → Icons; undo by deleting the folder).

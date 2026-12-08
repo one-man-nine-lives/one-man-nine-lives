@@ -20,13 +20,13 @@ sys.path.insert(0, str(SUITE / "color-scheme" / "tabby-and-tweed" / "tools"))
 from generate import LIGHT, DARK  # noqa: E402  (the suite palette)
 
 VERSION = "0.1.0"
-ICONS = SUITE / "icons" / "thumbs-and-paws" / "places" / "scalable"
+ICONS = SUITE / "icons" / "thumbs-and-paws" / "thumbs-and-paws" / "places" / "scalable"
 WHISKERS_ICON = SUITE / "whiskers" / "widget" / "contents" / "icons" / "whiskers.svg"
 
 VARIANTS = {
-    "light": dict(palette=LIGHT, name="One Man Nine Lives Light", scheme="TabbyAndTweedLight", deco="WindowPerchLight", cursors="laser-pointer",
+    "light": dict(palette=LIGHT, name="One Man Nine Lives Light", scheme="TabbyAndTweedLight", deco="WindowPerchLight", cursors="laser-pointer", icons="thumbs-and-paws",
                   desc="One Man Nine Lives, light: Tabby & Tweed Light colours, Thumbs & Paws icons, Night Shift style, Window Perch decoration and the Morning Stretch splash."),
-    "dark": dict(palette=DARK, name="One Man Nine Lives Dark", scheme="TabbyAndTweedDark", deco="WindowPerchDark", cursors="laser-pointer-dark",
+    "dark": dict(palette=DARK, name="One Man Nine Lives Dark", scheme="TabbyAndTweedDark", deco="WindowPerchDark", cursors="laser-pointer-dark", icons="thumbs-and-paws-dark",
                  desc="One Man Nine Lives, dark: Tabby & Tweed Dark colours, Thumbs & Paws icons, Night Shift style, Window Perch decoration and the Morning Stretch splash."),
 }
 
@@ -41,7 +41,7 @@ widgetStyle=Breeze
 ColorScheme={scheme}
 
 [kdeglobals][Icons]
-Theme=thumbs-and-paws
+Theme={icons}
 
 [plasmarc][Theme]
 name=night-shift
@@ -66,7 +66,8 @@ def metadata(key: str, v: dict) -> dict:
             "Category": "",
             "Description": v["desc"],
             "Id": f"com.github.techonerd.onemanninelives.{key}",
-            "License": "GPL-3.0-or-later",
+            "License": "GPL-3.0-or-later AND CC-BY-SA-4.0",
+            "Copyright": "Copyright (C) 2026 techonerd, One Man Nine Lives",
             "Name": v["name"],
             "Version": VERSION,
             "Website": "https://github.com/techonerd/one-man-nine-lives",
@@ -171,7 +172,7 @@ def main() -> int:
         pkg = HERE / key
         (pkg / "contents" / "previews").mkdir(parents=True, exist_ok=True)
         (pkg / "metadata.json").write_text(json.dumps(metadata(key, v), indent=4, ensure_ascii=False) + "\n")
-        (pkg / "contents" / "defaults").write_text(DEFAULTS.format(scheme=v["scheme"], deco=v["deco"], cursors=v["cursors"]))
+        (pkg / "contents" / "defaults").write_text(DEFAULTS.format(scheme=v["scheme"], deco=v["deco"], cursors=v["cursors"], icons=v["icons"]))
         PLACED.clear()
         svg = desktop(v["palette"])
         prev = pkg / "contents" / "previews"

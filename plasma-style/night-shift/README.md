@@ -19,3 +19,7 @@ Install with the suite's `./install.sh`.
 
 ## Attribution
 Panel, popup and control graphics are Breeze by the KDE Visual Design Group (LGPL), used at runtime from the installed `plasma-desktoptheme` package; no Breeze files are copied into this repository. Night Shift's own files are GPL-3.0-or-later.
+
+## Licence and credit
+© 2026 techonerd, part of [One Man Nine Lives](https://github.com/techonerd/one-man-nine-lives).
+Licence: GPL-3.0-or-later (`LICENSE`). If you reuse or modify it, credit "One Man Nine Lives by techonerd" with a link to the repo, say what you changed, and keep the same licences (see `NOTICE`).

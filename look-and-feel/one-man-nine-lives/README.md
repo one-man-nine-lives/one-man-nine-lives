@@ -56,3 +56,7 @@ python3 -I tools/generate.py    # writes light/, dark/ (metadata, defaults, prev
 - Ids: `com.github.techonerd.onemanninelives.light` / `.dark`, version 0.1.0.
 - When Laser Pointer is ready, add them to `DEFAULTS` in `tools/generate.py` and regenerate.
 - KDE Store: upload both variants under "Plasma 6 Global Themes". Note in the listing that the Tabby & Tweed colours, Thumbs & Paws icons and Morning Stretch splash are separate downloads; the store can't install dependencies.
+
+## Licence and credit
+© 2026 techonerd, part of [One Man Nine Lives](https://github.com/techonerd/one-man-nine-lives).
+Code: GPL-3.0-or-later (`LICENSE`). Artwork: CC BY-SA 4.0 (`LICENSE-ART`). If you reuse or modify it, credit "One Man Nine Lives by techonerd" with a link to the repo, say what you changed, and keep the same licences (see `NOTICE`).

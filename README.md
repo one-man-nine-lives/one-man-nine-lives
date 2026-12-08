@@ -10,7 +10,7 @@ A KDE Plasma 6 suite made by one man and his cat, Casper. Every piece is named h
 | Splash screen | **Morning Stretch** | waking up | the first big stretch | [`splash/morning-stretch`](splash/morning-stretch) | Plasma 6 Splashscreens | ✅ ready |
 | System watch | **Whiskers** | the beard you forgot to trim | senses trouble before it lands | [`whiskers`](whiskers) | Plasma 6 Widgets + CLI | ✅ ready |
 | Colour schemes | **Tabby & Tweed** (Light + Dark) | a tweed jacket | a tabby coat | [`color-scheme/tabby-and-tweed`](color-scheme/tabby-and-tweed) | Plasma 6 Color Schemes | ✅ ready |
-| Icons | **Thumbs & Paws** | thumbs | paws | [`icons/thumbs-and-paws`](icons/thumbs-and-paws) | Full Icon Themes | 🚧 started (92 icons; Breeze fills the rest) |
+| Icons | **Thumbs & Paws** | thumbs | paws | [`icons/thumbs-and-paws`](icons/thumbs-and-paws) | Full Icon Themes | ✅ ready (32 icons + aliases, light and dark; Breeze fills the rest) |
 | Login screen (SDDM) | **Doorstep** | coming home | waiting at the door | [`sddm/doorstep`](sddm/doorstep) | Plasma 6 SDDM Login Themes | ✅ ready (door scene, Casper on the doormat) |
 | Plasma style + Konsole | **Night Shift** | late-night work | a nocturnal hunter | [`plasma-style/night-shift`](plasma-style/night-shift) | Plasma 6 Themes | ✅ ready (Breeze in Tabby & Tweed colours) |
 | Window decoration | **Window Perch** | windows on the screen | the favourite windowsill | [`window-decoration/window-perch`](window-decoration/window-perch) | Plasma 6 Window Decorations | ✅ ready |
@@ -31,7 +31,7 @@ Nothing needs sudo except Doorstep (the login screen), which is installed system
 | Morning Stretch | `kpackagetool6 -t Plasma/LookAndFeel -i splash/morning-stretch`, then System Settings → Splash Screen. Preview with `ksplashqml --test --window ./splash/morning-stretch` | `kpackagetool6 -t Plasma/LookAndFeel -r com.github.techonerd.morningstretch` |
 | Whiskers | `./whiskers/install.sh`, then add the widget to a panel | `./whiskers/uninstall.sh` |
 | Tabby & Tweed | `cp color-scheme/tabby-and-tweed/*.colors ~/.local/share/color-schemes/ && plasma-apply-colorscheme TabbyAndTweedDark` (or `TabbyAndTweedLight`) | `plasma-apply-colorscheme BreezeLight` and delete the two files |
-| Thumbs & Paws | `cp -r icons/thumbs-and-paws ~/.local/share/icons/`, then System Settings → Icons | `rm -r ~/.local/share/icons/thumbs-and-paws` |
+| Thumbs & Paws | `./install.sh icons`, then System Settings → Icons (Thumbs & Paws or Thumbs & Paws Dark) | `rm -r ~/.local/share/icons/thumbs-and-paws*` |
 
 Details are in each folder's README.
 
@@ -69,4 +69,8 @@ tasks/                              one brief per remaining component, for AI ag
 - Ids follow `com.github.techonerd.<name>`; every component stays at 0.1.0 until the whole suite is finished and tested, then all become 1.0.0 together.
 
 ## License
-GPL-3.0-or-later. All code and artwork are original work by techonerd.
+All code and artwork are original work by techonerd (Window Perch is a fork of KDE's Breeze decoration, see its README).
+- **Code:** GPL-3.0-or-later (`LICENSE`).
+- **Artwork** (Casper, icons, cursors, wallpapers, animations, previews): CC BY-SA 4.0 (`LICENSE-ART`).
+
+Reusing or modifying any part? Credit "One Man Nine Lives by techonerd" with a link to this repo, say what you changed and keep the same licences. Every package ships `NOTICE` with these terms.

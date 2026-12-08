@@ -38,3 +38,7 @@ systemctl --user enable --now laptime-idle.service
 - **Pause:** pause for 1 h, or until tomorrow, from the panel popup.
 - **Stats:** the popup shows today's work time, breaks taken and breaks skipped. Stats stay local, with no network.
 - **Looks:** follows the system light/dark theme. Casper is white, and in light mode he gets an outline (see `tasks/media.md`). Placeholder art is used until the media pass.
+
+## Licence and credit
+© 2026 techonerd, part of [One Man Nine Lives](https://github.com/techonerd/one-man-nine-lives).
+Code: GPL-3.0-or-later (`LICENSE`). Artwork: CC BY-SA 4.0 (`LICENSE-ART`). If you reuse or modify it, credit "One Man Nine Lives by techonerd" with a link to the repo, say what you changed, and keep the same licences (see `NOTICE`).

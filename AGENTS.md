@@ -43,7 +43,7 @@ export WHISKERS_STATE_DIR=/tmp/wk/state WHISKERS_CONFIG_DIR=/tmp/wk/conf WHISKER
 whiskers/bin/whiskers status
 whiskers/bin/whiskers plugins --json | jq .
 /usr/lib/qt6/bin/qmllint -I /usr/lib/x86_64-linux-gnu/qt6/qml whiskers/widget/contents/ui/*.qml   # "unqualified i18n/root" warnings are expected
-python3 -I icons/thumbs-and-paws/tools/generate.py && icons/thumbs-and-paws/tools/preview.sh
+python3 -I icons/thumbs-and-paws/tools/generate.py && python3 -I icons/thumbs-and-paws/tools/preview.py
 python3 -I color-scheme/tabby-and-tweed/tools/generate.py && python3 -I color-scheme/tabby-and-tweed/tools/preview.py
 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input sddm/doorstep/tools/tst_casper_grabber.qml -import /usr/lib/x86_64-linux-gnu/qt6/qml   # Doorstep cat follows and grabs the pointer
 ./build.sh

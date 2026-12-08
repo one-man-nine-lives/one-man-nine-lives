@@ -56,6 +56,7 @@ def plasma_metadata() -> str:
             "Description": "Night Shift: Breeze Plasma style in Tabby & Tweed colours, part of One Man Nine Lives.",
             "Id": "night-shift",
             "License": "GPL-3.0-or-later",
+            "Copyright": "Copyright (C) 2026 techonerd, One Man Nine Lives",
             "Name": "Night Shift",
             "Version": "0.1.0",
             "Website": "https://github.com/techonerd/one-man-nine-lives"

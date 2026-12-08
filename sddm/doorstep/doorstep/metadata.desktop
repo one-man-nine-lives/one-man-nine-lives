@@ -2,8 +2,8 @@
 Name=Doorstep
 Description=The cat waiting at the door when you come home. Casper Mono theme for SDDM.
 Author=techonerd
-Copyright=(c) 2026 techonerd
-License=GPL-3.0-or-later
+License=GPL-3.0-or-later AND CC-BY-SA-4.0
+Copyright=Copyright (C) 2026 techonerd, One Man Nine Lives
 Type=sddm-theme
 Version=0.1.0
 Website=https://github.com/techonerd/one-man-nine-lives
