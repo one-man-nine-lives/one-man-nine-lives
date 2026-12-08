@@ -10,15 +10,15 @@ A KDE Plasma 6 suite made by one man and his cat, Casper. Every piece is named h
 | Splash screen | **Morning Stretch** | waking up | the first big stretch | [`splash/morning-stretch`](splash/morning-stretch) | Plasma 6 Splashscreens | ✅ ready |
 | System watch | **Whiskers** | the beard you forgot to trim | senses trouble before it lands | [`whiskers`](whiskers) | Plasma 6 Widgets + CLI | ✅ ready |
 | Colour schemes | **Tabby & Tweed** (Light + Dark) | a tweed jacket | a tabby coat | [`color-scheme/tabby-and-tweed`](color-scheme/tabby-and-tweed) | Plasma 6 Color Schemes | ✅ ready |
-| Icons | **Thumbs & Paws** | thumbs | paws | [`icons/thumbs-and-paws`](icons/thumbs-and-paws) | Full Icon Themes | 🚧 started (11 icons) |
-| Login screen (SDDM) | **Doorstep** | coming home | waiting at the door | [`sddm/doorstep`](sddm/doorstep) | Plasma 6 SDDM Login Themes | planned |
-| Plasma style + Konsole | **Night Shift** | late-night work | a nocturnal hunter | [`plasma-style/night-shift`](plasma-style/night-shift) | Plasma 6 Themes | planned |
-| Window decoration | **Window Perch** | windows on the screen | the favourite windowsill | [`window-decoration/window-perch`](window-decoration/window-perch) | Plasma 6 Window Decorations | planned |
-| Cursors | **Laser Pointer** | the hand holding it | the cat chasing it | [`cursors/laser-pointer`](cursors/laser-pointer) | Cursors | planned |
-| Wallpapers | **Sunbeam** (day + night) | morning light | the warm spot on the floor | [`wallpapers/sunbeam`](wallpapers/sunbeam) | Plasma 6 Wallpapers | planned |
-| Window title widget | **Name Tag** | a name badge | a collar tag | [`widgets/name-tag`](widgets/name-tag) | Plasma 6 Widgets | planned |
-| Break reminder | **Lap Time** | your lap time | the cat claiming your lap | [`widgets/lap-time`](widgets/lap-time) | Plasma 6 Widgets | planned |
-| Sound theme | **Purr & Ping** | a ping | a purr | [`sounds/purr-and-ping`](sounds/purr-and-ping) | Sound themes | idea |
+| Icons | **Thumbs & Paws** | thumbs | paws | [`icons/thumbs-and-paws`](icons/thumbs-and-paws) | Full Icon Themes | 🚧 started (92 icons; Breeze fills the rest) |
+| Login screen (SDDM) | **Doorstep** | coming home | waiting at the door | [`sddm/doorstep`](sddm/doorstep) | Plasma 6 SDDM Login Themes | ✅ ready (door scene, Casper on the doormat) |
+| Plasma style + Konsole | **Night Shift** | late-night work | a nocturnal hunter | [`plasma-style/night-shift`](plasma-style/night-shift) | Plasma 6 Themes | ✅ ready (Breeze in Tabby & Tweed colours) |
+| Window decoration | **Window Perch** | windows on the screen | the favourite windowsill | [`window-decoration/window-perch`](window-decoration/window-perch) | Plasma 6 Window Decorations | ✅ ready |
+| Cursors | **Laser Pointer** | the hand holding it | the cat chasing it | [`cursors/laser-pointer`](cursors/laser-pointer) | Cursors | ✅ ready (SVG cursors; Xcursor needs `xcursorgen` to build) |
+| Wallpapers | **Sunbeam** (day + night) | morning light | the warm spot on the floor | [`wallpapers/sunbeam`](wallpapers/sunbeam) | Wallpapers 16:9 / 16:10 | ✅ ready |
+| Window title widget | **Name Tag** | a name badge | a collar tag | [`widgets/name-tag`](widgets/name-tag) | Plasma 6 Widgets | ✅ ready |
+| Break reminder | **Lap Time** | your lap time | the cat claiming your lap | [`widgets/lap-time`](widgets/lap-time) | Plasma 6 Widgets | ✅ ready |
+| Sound theme | **Purr & Ping** | a ping | a purr | [`sounds/purr-and-ping`](sounds/purr-and-ping) | Sound themes | 🚧 recording Casper |
 
 Each component is published on its own in its KDE Store category. The global theme then ties them together and switches between light and dark with the system.
 
@@ -42,13 +42,14 @@ splash/morning-stretch/             splash screen                               
 whiskers/                           system watch: CLI, plugins, live watch, widget  ready
 color-scheme/tabby-and-tweed/       light + dark colour schemes + generator      ready
 icons/thumbs-and-paws/              icon theme + generator                       started
-sddm/doorstep/                      login screen                                 planned
-plasma-style/night-shift/           Plasma style + Konsole colours               planned
-window-decoration/window-perch/     Aurorae window decoration                    planned
-cursors/laser-pointer/              cursor theme                                 planned
-wallpapers/sunbeam/                 day/night wallpapers                         planned
-widgets/name-tag/                   window title widget                          planned
-sounds/purr-and-ping/               sound theme                                  idea
+sddm/doorstep/                      login screen                                 ready
+plasma-style/night-shift/           Plasma style + Konsole colours               ready
+window-decoration/window-perch/     window decoration (C++ plugin)               ready
+cursors/laser-pointer/              cursor theme                                 ready
+wallpapers/sunbeam/                 day/night wallpapers                         ready
+widgets/name-tag/                   window title widget                          ready
+widgets/lap-time/                   break reminder widget + idle helper          ready
+sounds/purr-and-ping/               sound theme                                  recording
 build.sh                            builds every finished component into dist/
 AGENTS.md                           rules for AI agents and contributors
 tasks/                              one brief per remaining component, for AI agents

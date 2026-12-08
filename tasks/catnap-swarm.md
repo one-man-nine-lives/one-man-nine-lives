@@ -1,5 +1,7 @@
 # Swarm prompt: animated Catnap
 
+**Done and since replaced (2026-12-08):** Catnap now uses the door-at-night scene and the asleep parts; see `look-and-feel/one-man-nine-lives/catnap-parts.md`. Kept as history.
+
 **How to start**: open this repository as the Antigravity workspace, start a new conversation, type `/swarm`, then: *Run the swarm described in `tasks/catnap-swarm.md`.* Nothing in this file needs editing.
 
 ---

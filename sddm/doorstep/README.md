@@ -2,25 +2,24 @@
 
 *Coming home / waiting at the door.*
 
-**Status:** v0.1.0 updated with transparent glass-like effect and Dark/Light dual coats.
+**Status:** v0.1.0. Door scene background (day for Light, night for Dark) with Casper drawn from parts, sitting on the doormat and catching the pointer.
 
-Qt 6 SDDM theme featuring Casper waiting faithfully at the doorstep when you come home. Styled with a transparent frosted glass effect (glassmorphism) over Tabby & Tweed palettes.
+Qt 6 SDDM theme: Casper waiting at the front door when you come home.
 
 ## Features
-- **Transparent Frosted Glass Design (Glassmorphism)**:
-  - Translucent glass login card with subtle specular highlight rim.
-  - Frosted glass capsule for password entry and touch-friendly controls.
-  - Floating transparent glass dock for session and power buttons.
-- **Dark & Light Mode Support**:
-  - Live mode toggle button (☀️ / 🌙) in the top header.
-  - **Dark Mode**: Nocturnal doorstep under warm amber lamp; Casper represented as **pure luminous white** (`#FFFFFF`).
-  - **Light Mode**: Morning sunlit doorstep; Casper represented as **sleek complete inky black** (`#1B1714`).
-- **Power Management**:
-  - Dedicated buttons for **Sleep (Suspend)**, **Restart**, and **Shut Down** (**strictly NO Hibernate button** per spec).
-- **Session & Keyboard**:
-  - Wayland and X11 session switcher, live keyboard layout selector, and virtual keyboard toggle.
-- **Safety & Feedback**:
-  - Caps Lock warning indicator banner, error reporting, and rejection shake animation on wrong password.
+- **Background:** the door scene, `background-light.jpg` (day, sunlight on the wall) and `background-dark.jpg` (night, wall lamp on). Light or dark comes from `variant=` in `theme.conf`; `background=` can point at another picture.
+- **Casper:** `CasperGrabber.qml` stacks the parts in `casper/<dark|light>/` (see `art/casper-parts/README.md`) on the doormat. His eyes follow the pointer and he catches it with the paw on its side; `playfulCat=false` keeps him still.
+- **Login:** clock and date, user picker or name field, password field with show/hide, Caps Lock warning, error message and a shake on a wrong password.
+- **Power:** Sleep, Hibernate (only when the system supports it), Restart, Shut Down.
+- **Session and keyboard layout** sit in the bottom-left corner.
+
+## Rebuild the art
+```bash
+python3 -I sddm/doorstep/tools/background.py <door-day.png> <door-night.png>   # masters at least 3840 px wide
+python3 -I sddm/doorstep/tools/generate.py                                    # Casper parts, avatar, logo, theme.conf
+tools/render.sh doorstep                                                       # previews in sddm/doorstep/preview/
+```
+The door masters were made in ComfyUI (Z-Image Turbo, Apache-2.0) and upscaled with Real-ESRGAN x4plus (BSD-3-Clause). The picture is cropped from the left and top so the door, plant and doormat always show; the login column centres on the wall left of the door. If the door scene is replaced, update the door frame (`0.58` across) and doormat (`0.714` across, `0.926` down) positions in `Main.qml`.
 
 ## Testing & Preview in a Window (No Root Required)
 ```bash

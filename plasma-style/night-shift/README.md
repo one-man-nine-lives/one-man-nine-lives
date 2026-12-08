@@ -2,7 +2,7 @@
 
 *Late-night work / a nocturnal hunter.*
 
-**Status:** v0.2.0.
+**Status:** v0.1.0.
 
 Night Shift is KDE's **Breeze** Plasma style in One Man Nine Lives branding. It ships no artwork of its own: every panel, popup, tooltip and control falls back to Breeze (`/usr/share/plasma/desktoptheme/default`), which recolours itself from the active colour scheme. With Tabby & Tweed Light or Dark selected, you get Breeze shapes in our colours, at any display scale, and Breeze fixes arrive with every Plasma update.
 

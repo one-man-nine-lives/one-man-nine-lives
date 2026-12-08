@@ -1,0 +1,4 @@
+[Icon Theme]
+Name=Laser Pointer
+Comment=Dark cursor with a laser dot; for light desktops
+Inherits=breeze_cursors

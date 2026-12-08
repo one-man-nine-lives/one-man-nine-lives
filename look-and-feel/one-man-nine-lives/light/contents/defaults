@@ -11,7 +11,7 @@ Theme=thumbs-and-paws
 name=night-shift
 
 [kcminputrc][Mouse]
-cursorTheme=breeze_cursors
+cursorTheme=laser-pointer
 
 [kwinrc][org.kde.kdecoration2]
 library=com.github.techonerd.windowperch

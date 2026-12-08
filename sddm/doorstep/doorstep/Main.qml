@@ -88,9 +88,20 @@ Item {
         id: bgImage
         anchors.fill: parent
         source: (config && config.background && config.background !== "background.svg")
-            ? config.background : (root.isDark ? "background-dark.svg" : "background-light.svg")
+            ? config.background : (root.isDark ? "background-dark.jpg" : "background-light.jpg")
         fillMode: Image.PreserveAspectCrop
+        // Keep the bottom-right corner (door, plant and doormat); trim the plain wall on the left and top
+        horizontalAlignment: Image.AlignRight
+        verticalAlignment: Image.AlignBottom
         smooth: true
+        asynchronous: true
+
+        // Where the cropped picture actually lands, so Casper can sit on the doormat
+        readonly property real aspect: implicitHeight > 0 ? implicitWidth / implicitHeight : 16 / 9
+        readonly property real shownW: width / height > aspect ? width : height * aspect
+        readonly property real shownH: shownW / aspect
+        readonly property real shownX: width - shownW
+        readonly property real shownY: height - shownH
     }
     Rectangle {
         anchors.fill: parent
@@ -100,9 +111,18 @@ Item {
     // ---------------------------------------------------------------
     // Centre column
     // ---------------------------------------------------------------
+    // The plain wall left of the door (door frame at 58 % across the picture); the column centres on it
+    Item {
+        id: wallArea
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: Math.max(bgImage.shownX + bgImage.shownW * 0.58, centre.width + Kirigami.Units.gridUnit * 4)
+    }
+
     ColumnLayout {
         id: centre
-        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenter: wallArea.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -Kirigami.Units.gridUnit * 2
         width: Math.min(parent.width - Kirigami.Units.gridUnit * 4, Kirigami.Units.gridUnit * 22)
@@ -285,7 +305,7 @@ Item {
                 focus: true
                 onAccepted: root.startLogin()
                 onTextEdited: {
-                    root.errorMessage = ""
+                        root.errorMessage = ""
                     root.infoMessage = ""
                 }
                 Keys.onLeftPressed: event => {
@@ -383,7 +403,7 @@ Item {
 
     RowLayout {
         id: powerActions
-        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenter: centre.horizontalCenter
         anchors.top: centre.bottom
         anchors.topMargin: Kirigami.Units.gridUnit
         spacing: Kirigami.Units.largeSpacing
@@ -480,10 +500,12 @@ Item {
     // ---------------------------------------------------------------
     CasperGrabber {
         id: casper
-        anchors.right: parent.right
-        anchors.rightMargin: Math.round(parent.width * 0.15)
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Math.round(parent.height * 0.12)
+        // On the doormat of the door scene: mat centre at 71.4 % across, his paws at 92.6 % down;
+        // 24 % of the picture tall; his paws are 88.5 % down his own part (body.svg floor line)
+        height: Math.round(bgImage.shownH * 0.24)
+        width: Math.round(height * 0.8)
+        x: Math.round(bgImage.shownX + bgImage.shownW * 0.714 - width / 2)
+        y: Math.round(bgImage.shownY + bgImage.shownH * 0.926 - height * 0.885)
         isDark: root.isDark
         playful: root.playfulCat
         forceState: (config && config.grabState) ? config.grabState : ""

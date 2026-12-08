@@ -38,7 +38,7 @@ Options:
   -h, --help            Show this help message
 
 Components:
-  colors, icons, splash, themes, plasma-style, konsole, window-perch, widgets, whiskers
+  colors, icons, cursors, splash, themes, plasma-style, konsole, window-perch, widgets, whiskers, wallpapers
 
 Note:
   With no component specified, every finished component is installed.
@@ -77,6 +77,8 @@ install_konsole=0
 install_window_perch=0
 install_widgets=0
 install_whiskers=0
+install_wallpapers=0
+install_cursors=0
 
 if (( ${#selected_components[@]} == 0 )); then
   # Default: every finished component (the global theme references all of them)
@@ -89,6 +91,8 @@ if (( ${#selected_components[@]} == 0 )); then
   install_window_perch=1
   install_widgets=1
   install_whiskers=1
+  install_wallpapers=1
+  install_cursors=1
 else
   for c in "${selected_components[@]}"; do
     case "$c" in
@@ -110,6 +114,10 @@ else
         install_widgets=1 ;;
       whiskers)
         install_whiskers=1 ;;
+      wallpapers|wallpaper|sunbeam)
+        install_wallpapers=1 ;;
+      cursors|cursor|laser-pointer)
+        install_cursors=1 ;;
       *)
         echo "Unknown component: $c" >&2
         usage >&2
@@ -169,6 +177,7 @@ if (( ! dry_run )); then
     val_dark=$(kreadconfig6 --file kdeglobals --group KDE --key DefaultDarkLookAndFeel 2>/dev/null || echo "")
     val_colorscheme=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme --default BreezeLight 2>/dev/null || echo "BreezeLight")
     val_icons=$(kreadconfig6 --file kdeglobals --group Icons --key Theme --default breeze 2>/dev/null || echo "breeze")
+    val_cursors=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors 2>/dev/null || echo "breeze_cursors")
     val_plasma_theme=$(kreadconfig6 --file plasmarc --group Theme --key name --default default 2>/dev/null || echo "default")
     val_windec_lib=$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library --default org.kde.breeze 2>/dev/null || echo "org.kde.breeze")
     val_windec_theme=$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme --default Breeze 2>/dev/null || echo "Breeze")
@@ -194,6 +203,9 @@ ColorScheme=$val_colorscheme
 [Icons]
 Theme=$val_icons
 
+[Cursors]
+cursorTheme=$val_cursors
+
 [PlasmaTheme]
 name=$val_plasma_theme
 
@@ -210,8 +222,9 @@ EOF
     echo "Preserving existing previous settings in $PREV_INI"
   fi
 
-  # Initialize clean manifest
-  > "$MANIFEST"
+  # Keep earlier entries: installing one component (./install.sh cursors) must not forget the
+  # others, or uninstall.sh would leave them behind. Duplicates are removed at the end.
+  touch "$MANIFEST"
   chmod 644 "$MANIFEST"
 fi
 
@@ -275,6 +288,22 @@ if (( install_themes )); then
   install_dir "look-and-feel/one-man-nine-lives/dark" "$DATA_DIR/plasma/look-and-feel/com.github.techonerd.onemanninelives.dark"
   echo "Installing Catnap lock-screen wallpaper..."
   install_dir "look-and-feel/one-man-nine-lives/catnap" "$DATA_DIR/plasma/wallpapers/com.github.techonerd.catnap"
+fi
+
+# Cursors: Laser Pointer (dark cursor for light desktops, light cursor for dark ones)
+if (( install_cursors )); then
+  echo "Installing Laser Pointer cursors..."
+  # ~/.icons, not ~/.local/share/icons: libXcursor as built by Debian/Kali (and older ones elsewhere)
+  # only searches ~/.icons and /usr/share/icons, and Plasma lists cursor themes through it
+  for t in laser-pointer laser-pointer-dark; do
+    install_dir "cursors/laser-pointer/$t" "$HOME/.icons/$t"
+  done
+fi
+
+# Wallpapers: Sunbeam (day image in light mode, night image in dark mode)
+if (( install_wallpapers )); then
+  echo "Installing Sunbeam wallpapers..."
+  install_dir "wallpapers/sunbeam/Sunbeam" "$DATA_DIR/wallpapers/com.github.techonerd.sunbeam"
 fi
 
 # 5. Plasma Desktop Theme: Night Shift
@@ -463,6 +492,8 @@ Components ready to use:
   - Konsole:            Night Shift Light / Dark schemes & profiles
   - Window Decoration:  Window Perch
   - Widgets:            Whiskers, Name Tag, Lap Time
+  - Wallpapers:         Sunbeam (Desktop → Configure Desktop and Wallpaper → Sunbeam)
+  - Cursors:            Laser Pointer / Laser Pointer Dark (System Settings → Colors & Themes → Cursors)
   - System Watch CLI:   whiskers (run 'whiskers setup')
 
 ------------------------------------------------------------------

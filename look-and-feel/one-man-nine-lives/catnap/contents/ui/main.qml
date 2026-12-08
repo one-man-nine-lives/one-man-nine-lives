@@ -1,376 +1,249 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: techonerd
-// main.qml — Catnap: animated sleeping Casper lock-screen wallpaper
+// main.qml: Catnap, the lock-screen wallpaper. The door at night (Doorstep's dark scene) with Casper
+// asleep on the doormat: he breathes, twitches the tip of his tail now and then, and little z's
+// drift up from his face, small and clear by his nose, bigger and fainter as they rise.
+// Parts: ../images/asleep-*.svg and z.svg on one 200 x 120 canvas (catnap-parts.md).
+// One Timer drives everything from clockMs, so tests and previews can set any moment.
+
+pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
-import "parts.js" as Parts
 
 WallpaperItem {
     id: root
 
-    // Contract properties for tests and previews:
+    // For tests and previews
     property real clockMs: 0
-    property bool still: (typeof Kirigami !== "undefined" && Kirigami.Units.longDuration === 0)
-    property int seed: 0
+    property bool still: Kirigami.Units.longDuration === 0
+    property int seed: 1337
 
-    readonly property int tickInterval: flicking ? 33 : 125
-    readonly property real breathScale: still ? 1.0 : _breathScale
-    readonly property real tailBaseAngle: still ? 0.0 : _tailBaseAngle
-    readonly property real tailMidAngle: still ? 0.0 : _tailMidAngle
-    readonly property real tailTipAngle: still ? 0.0 : _tailTipAngle
-    readonly property bool flicking: still ? false : _flicking
+    // Motion, worked out from clockMs in updateMotion()
+    property real breath: 0             // 0 breathed out, 1 breathed in
+    property real headBreath: 0         // the same, 150 ms later
+    property real tailTipAngle: 0
+    property bool flicking: false
+    property var zRise: [-1, -1, -1]    // per z: 0 by his face .. 1 gone; -1 not in the air
+    readonly property bool zInAir: zRise[0] >= 0 || zRise[1] >= 0 || zRise[2] >= 0
 
-    // Internal state properties
-    property real _breathScale: 1.0
-    property real _breathScaleHead: 1.0
-    property real _tailBaseAngle: 0.0
-    property real _tailMidAngle: 0.0
-    property real _tailTipAngle: 0.0
-    property bool _flicking: false
+    // 30 updates a second during a tail flick, 15 while z's float, 8 while he only breathes
+    // (measured on a Radeon 680M: about 0.11 % of one core per update a second)
+    readonly property int tickInterval: still ? 125 : flicking ? 33 : zInAir ? 66 : 125
+
+    // The background picture is cropped from the left and top: the door, mat and plant stay in view
+    readonly property real bgAspect: 2560 / 1440
+    readonly property real shownH: Math.max(height, width / bgAspect)
+    readonly property real shownW: shownH * bgAspect
+    readonly property real shownX: width - shownW
+    readonly property real shownY: height - shownH
+    readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
 
     property real _lastWallMs: 0
     property var _breathStarts: []
-    property var _breathLengths: []
     property var _flickStarts: []
-
-    readonly property real sceneWidth: (typeof Parts !== "undefined" && Parts.sceneW) ? Parts.sceneW : 2560
-    readonly property real sceneHeight: (typeof Parts !== "undefined" && Parts.sceneH) ? Parts.sceneH : 1600
-    // Anchor to bottom-right corner: scale uniformly by min(width/sceneW, height/sceneH)
-    readonly property real scaleFactor: (width > 0 && height > 0) ? Math.min(width / sceneWidth, height / sceneHeight) : 1.0
-    readonly property real dpr: (typeof Screen !== "undefined" && Screen.devicePixelRatio > 0) ? Screen.devicePixelRatio : 1.0
-
-    implicitWidth: sceneWidth
-    implicitHeight: sceneHeight
 
     Accessible.ignored: true
 
-    onClockMsChanged: _updateMotion()
+    onClockMsChanged: updateMotion()
+    onStillChanged: updateMotion()
     onSeedChanged: {
         _breathStarts = []
-        _breathLengths = []
         _flickStarts = []
-        _updateMotion()
+        updateMotion()
     }
-    onStillChanged: _updateMotion()
-    Component.onCompleted: _updateMotion()
+    Component.onCompleted: updateMotion()
 
-    // Single master timer driving the motion
     Timer {
-        id: motionTimer
         interval: root.tickInterval
         running: root.visible && !root.still
         repeat: true
-
-        onRunningChanged: {
-            root._lastWallMs = running ? Date.now() : 0
-        }
-
+        onRunningChanged: root._lastWallMs = running ? Date.now() : 0
         onTriggered: {
+            // Wall-clock time, so a late tick never slows Casper down
             const now = Date.now()
-            if (root._lastWallMs > 0) {
-                root.clockMs += (now - root._lastWallMs)
-            } else {
-                root.clockMs += interval
-            }
+            root.clockMs += root._lastWallMs > 0 ? now - root._lastWallMs : interval
             root._lastWallMs = now
         }
     }
 
-    // Helper functions for deterministic PRNG and motion curves
-    function _prng(s, i, stream) {
-        let h = ((s * 1000003) ^ (i * 374761393) ^ (stream * 668265263)) >>> 0
+    // Deterministic random numbers per seed, index and stream
+    function rand(i, stream) {
+        let h = ((seed * 1000003) ^ (i * 374761393) ^ (stream * 668265263)) >>> 0
         h = (h ^ (h >>> 13)) * 1274126177 >>> 0
         h = (h ^ (h >>> 16)) * 2246822519 >>> 0
         return ((h ^ (h >>> 13)) >>> 0) / 4294967296
     }
+    // Each breath 3.7 to 4.3 s; a flick every 10 to 18 s, one in four followed by a smaller one
+    function breathLength(i) { return 3700 + rand(i, 1) * 600 }
+    function flickGap(j) { return 10000 + rand(j, 2) * 8000 }
+    function hasSecondFlick(j) { return rand(j, 3) < 0.25 }
 
-    function _breathDuration(s, i) {
-        return 3700 + _prng(s, i, 1) * 600
+    function lastStartBefore(starts, t) {
+        let lo = 0, hi = starts.length - 1, idx = -1
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1
+            if (starts[mid] <= t) { idx = mid; lo = mid + 1 } else { hi = mid - 1 }
+        }
+        return idx
     }
 
-    function _flickPeriod(s, j) {
-        return 10000 + _prng(s, j, 2) * 8000
+    // Inhale 1.6 s, exhale 1.9 s (both eased), rest for the remainder
+    function breathAt(t) {
+        if (t < 0)
+            return 0
+        if (_breathStarts.length === 0)
+            _breathStarts = [0]
+        while (_breathStarts[_breathStarts.length - 1] + breathLength(_breathStarts.length - 1) <= t)
+            _breathStarts.push(_breathStarts[_breathStarts.length - 1] + breathLength(_breathStarts.length - 1))
+        const u = t - _breathStarts[lastStartBefore(_breathStarts, t)]
+        if (u < 1600)
+            return 0.5 * (1 - Math.cos(Math.PI * u / 1600))
+        if (u < 3500)
+            return 0.5 * (1 + Math.cos(Math.PI * (u - 1600) / 1900))
+        return 0
     }
 
-    function _flickHasDouble(s, j) {
-        return _prng(s, j, 3) < 0.25
+    // One flick: out over 0.8 s, back over 1.0 s, eased; exactly 0 outside that
+    function flickAngle(u, peak) {
+        if (u <= 0 || u >= 1800)
+            return 0
+        return u < 800 ? peak * 0.5 * (1 - Math.cos(Math.PI * u / 800))
+                       : peak * 0.5 * (1 + Math.cos(Math.PI * (u - 800) / 1000))
     }
 
-    function _flickTotalDuration(s, j) {
-        return _flickHasDouble(s, j) ? 4400 : 2000
-    }
-
-    function _ensureBreathsUpTo(targetTime) {
-        const s = root.seed !== 0 ? root.seed : 1337
-        if (_breathStarts.length === 0) {
-            _breathStarts.push(0)
-            _breathLengths.push(_breathDuration(s, 0))
-        }
-        while (_breathStarts[_breathStarts.length - 1] + _breathLengths[_breathLengths.length - 1] <= targetTime) {
-            const nextIdx = _breathStarts.length
-            const prevEnd = _breathStarts[nextIdx - 1] + _breathLengths[nextIdx - 1]
-            _breathStarts.push(prevEnd)
-            _breathLengths.push(_breathDuration(s, nextIdx))
-        }
-    }
-
-    function _getBreathProgress(targetTime) {
-        if (targetTime < 0) {
-            return 0.0
-        }
-        _ensureBreathsUpTo(targetTime)
-        let low = 0
-        let high = _breathStarts.length - 1
-        let idx = 0
-        while (low <= high) {
-            const mid = (low + high) >> 1
-            if (_breathStarts[mid] <= targetTime) {
-                idx = mid
-                low = mid + 1
-            } else {
-                high = mid - 1
-            }
-        }
-        const t = targetTime - _breathStarts[idx]
-        if (t < 1600) {
-            const u = t / 1600
-            return 0.5 * (1.0 - Math.cos(Math.PI * u))
-        } else if (t < 3500) {
-            const u = (t - 1600) / 1900
-            return 0.5 * (1.0 + Math.cos(Math.PI * u))
-        } else {
-            return 0.0
-        }
-    }
-
-    function _ensureFlicksUpTo(targetTime) {
-        const s = root.seed !== 0 ? root.seed : 1337
-        if (_flickStarts.length === 0) {
-            _flickStarts.push(_flickPeriod(s, 0))
-        }
-        while (_flickStarts[_flickStarts.length - 1] + _flickTotalDuration(s, _flickStarts.length - 1) <= targetTime) {
-            const nextIdx = _flickStarts.length
-            const prevStart = _flickStarts[nextIdx - 1]
-            const period = _flickPeriod(s, nextIdx)
-            _flickStarts.push(prevStart + period)
-        }
-    }
-
-    function _segAngle(tSeg, maxAngle) {
-        if (tSeg <= 0 || tSeg >= 1760) {
-            return 0.0
-        }
-        const tOut = 792.0
-        const tBack = 968.0
-        if (tSeg < tOut) {
-            const u = tSeg / tOut
-            return maxAngle * 0.5 * (1.0 - Math.cos(Math.PI * u))
-        } else {
-            const u = (tSeg - tOut) / tBack
-            return maxAngle * 0.5 * (1.0 + Math.cos(Math.PI * u))
-        }
-    }
-
-    function _updateMotion() {
-        if (root.still) {
-            _breathScale = 1.0
-            _breathScaleHead = 1.0
-            _tailBaseAngle = 0.0
-            _tailMidAngle = 0.0
-            _tailTipAngle = 0.0
-            _flicking = false
+    function updateMotion() {
+        if (still) {
+            breath = 0
+            headBreath = 0
+            tailTipAngle = 0
+            flicking = false
+            zRise = [0, -1, -1]          // one faint z by his face, not moving
             return
         }
+        const t = Math.max(0, clockMs)
+        breath = breathAt(t)
+        headBreath = breathAt(t - 150)
 
-        const timeMs = Math.max(0, root.clockMs)
-
-        // Breathing: rise 2.5%, head follows at 60% of that rise, 150 ms later
-        const bProgress = _getBreathProgress(timeMs)
-        _breathScale = 1.0 + 0.025 * bProgress
-
-        const headProgress = _getBreathProgress(timeMs - 150)
-        _breathScaleHead = 1.0 + 0.025 * headProgress
-
-        // Tail flicking: every 10-18s, lasting 2s (one in four gets a second flick 0.4s later)
-        _ensureFlicksUpTo(timeMs)
-        let low = 0
-        let high = _flickStarts.length - 1
-        let fIdx = -1
-        while (low <= high) {
-            const mid = (low + high) >> 1
-            if (_flickStarts[mid] <= timeMs) {
-                fIdx = mid
-                low = mid + 1
-            } else {
-                high = mid - 1
+        if (_flickStarts.length === 0)
+            _flickStarts = [flickGap(0)]
+        while (_flickStarts[_flickStarts.length - 1] <= t)
+            _flickStarts.push(_flickStarts[_flickStarts.length - 1] + flickGap(_flickStarts.length))
+        const j = lastStartBefore(_flickStarts, t)
+        let angle = 0
+        let busy = false
+        if (j >= 0) {
+            const u = t - _flickStarts[j]
+            if (u < 2000) {
+                angle = flickAngle(u, 10)
+                busy = true
+            } else if (hasSecondFlick(j) && u >= 2400 && u < 4400) {
+                angle = flickAngle(u - 2400, 5)
+                busy = true
             }
         }
+        tailTipAngle = angle
+        flicking = busy
 
-        const s = root.seed !== 0 ? root.seed : 1337
-        const hasDouble = fIdx >= 0 ? _flickHasDouble(s, fIdx) : false
-        const totalDuration = hasDouble ? 4400 : 2000
-
-        if (fIdx >= 0 && timeMs < _flickStarts[fIdx] + totalDuration) {
-            const tFlick = timeMs - _flickStarts[fIdx]
-            if (tFlick < 2000) {
-                // Primary flick
-                _flicking = true
-                _tailBaseAngle = _segAngle(tFlick - 0, 3.0)
-                _tailMidAngle = _segAngle(tFlick - 120, 6.0)
-                _tailTipAngle = _segAngle(tFlick - 240, 10.0)
-            } else if (hasDouble && tFlick >= 2400 && tFlick < 4400) {
-                // Second smaller flick (half the angle) 0.4s later
-                _flicking = true
-                const tSecond = tFlick - 2400
-                _tailBaseAngle = _segAngle(tSecond - 0, 1.5)
-                _tailMidAngle = _segAngle(tSecond - 120, 3.0)
-                _tailTipAngle = _segAngle(tSecond - 240, 5.0)
-            } else {
-                // Pause between flicks (or trailing buffer)
-                _flicking = false
-                _tailBaseAngle = 0.0
-                _tailMidAngle = 0.0
-                _tailTipAngle = 0.0
-            }
-        } else {
-            _flicking = false
-            _tailBaseAngle = 0.0
-            _tailMidAngle = 0.0
-            _tailTipAngle = 0.0
+        // A burst of three z's every 9 s, 1.1 s apart; each rises steadily for 3.3 s, so they keep
+        // an even gap. The air is empty (and updates drop to 8 a second) for 3.5 s of every 9.
+        const c = t % 9000
+        const rises = []
+        for (let i = 0; i < 3; ++i) {
+            const u = c - i * 1100
+            rises.push(u >= 0 && u < 3300 ? u / 3300 : -1)
         }
+        zRise = rises
     }
 
-    function breathLength(i) {
-        const s = root.seed !== 0 ? root.seed : 1337
-        return _breathDuration(s, i)
-    }
-
-    function hasSecondFlick(j) {
-        const s = root.seed !== 0 ? root.seed : 1337
-        return _flickHasDouble(s, j)
-    }
-
-    // 1. Background: quarter screen resolution
     Image {
-        id: bgImage
         anchors.fill: parent
-        source: "../images/background.svg"
+        source: "../images/background.jpg"
+        fillMode: Image.PreserveAspectCrop
+        horizontalAlignment: Image.AlignRight
+        verticalAlignment: Image.AlignBottom
         asynchronous: true
         cache: true
-        sourceSize: Qt.size(Math.max(1, Math.round(root.width / 4)), Math.max(1, Math.round(root.height / 4)))
-        fillMode: Image.PreserveAspectCrop
+        // Never decoded larger than the screen shows it
+        sourceSize.height: Math.min(1440, Math.round(root.shownH * root.dpr))
     }
 
-    // Cat parts container
+    // Casper on the doormat: mat centre 71.4 % across the picture, floor line 92.6 % down
     Item {
-        id: catContainer
-        anchors.fill: parent
+        id: cat
+        width: Math.round(root.shownH * 0.31)
+        height: Math.round(width * 0.6)
+        x: Math.round(root.shownX + root.shownW * 0.714 - width / 2)
+        y: Math.round(root.shownY + root.shownH * 0.926 - height * 106 / 120)
+        readonly property size partSize: Qt.size(Math.round(width * root.dpr), Math.round(height * root.dpr))
 
-        // 2. Tail segments: nested so angles add up (tailTip -> tailMid -> tailBase)
-        // Positioned in bottom-right corner relative to screen edges
         Image {
-            id: tailBaseImage
-            property var part: (typeof Parts !== "undefined" && Parts.tailBase) ? Parts.tailBase : null
-            visible: part !== null
-            x: part ? (root.width - (root.sceneWidth - part.x) * root.scaleFactor) : 0
-            y: part ? (root.height - (root.sceneHeight - part.y) * root.scaleFactor) : 0
-            width: part ? (part.w * root.scaleFactor) : 0
-            height: part ? (part.h * root.scaleFactor) : 0
-            source: "../images/tail-base.svg"
+            id: body
+            anchors.fill: parent
+            source: "../images/asleep-body.svg"
+            sourceSize: cat.partSize
             asynchronous: true
             cache: true
-            sourceSize: Qt.size(Math.max(1, Math.round(width * root.dpr)), Math.max(1, Math.round(height * root.dpr)))
-
-            transform: Rotation {
-                origin.x: tailBaseImage.part ? ((tailBaseImage.part.pivotX - tailBaseImage.part.x) * root.scaleFactor) : 0
-                origin.y: tailBaseImage.part ? ((tailBaseImage.part.pivotY - tailBaseImage.part.y) * root.scaleFactor) : 0
-                angle: root.tailBaseAngle
+            // His back rises 2.5 % from the floor line (112, 106); the floor stays put
+            transform: Scale {
+                origin.x: body.width * 112 / 200
+                origin.y: body.height * 106 / 120
+                yScale: 1 + 0.025 * root.breath
             }
+        }
+
+        Image {
+            anchors.fill: parent
+            source: "../images/asleep-tail.svg"
+            sourceSize: cat.partSize
+            asynchronous: true
+            cache: true
+        }
+
+        Image {
+            id: tip
+            anchors.fill: parent
+            source: "../images/asleep-tail-tip.svg"
+            sourceSize: cat.partSize
+            asynchronous: true
+            cache: true
+            transform: Rotation {
+                origin.x: tip.width * 86 / 200
+                origin.y: tip.height * 102 / 120
+                angle: root.tailTipAngle
+            }
+        }
+
+        // The head rides 60 % of the back's rise (the back is about 76 of the 120 units tall)
+        Image {
+            anchors.fill: parent
+            source: "../images/asleep-head.svg"
+            sourceSize: cat.partSize
+            asynchronous: true
+            cache: true
+            transform: Translate { y: -0.6 * 0.025 * root.headBreath * cat.height * 76 / 120 }
+        }
+
+        Repeater {
+            model: 3
 
             Image {
-                id: tailMidImage
-                property var part: (typeof Parts !== "undefined" && Parts.tailMid) ? Parts.tailMid : null
-                property var parentPart: tailBaseImage.part
-                visible: part !== null
-                x: (part && parentPart) ? ((part.x - parentPart.x) * root.scaleFactor) : 0
-                y: (part && parentPart) ? ((part.y - parentPart.y) * root.scaleFactor) : 0
-                width: part ? (part.w * root.scaleFactor) : 0
-                height: part ? (part.h * root.scaleFactor) : 0
-                source: "../images/tail-mid.svg"
+                required property int index
+                readonly property real rise: Math.max(0, root.zRise[index])
+                readonly property real size: cat.width * (0.045 + 0.06 * rise)
+                visible: root.zRise[index] >= 0
+                width: size
+                height: size
+                // From in front of his face (0.06, 0.30 of the canvas), up and a little away from him
+                x: cat.width * (0.06 - 0.06 * rise) + Math.sin(rise * Math.PI * 2) * cat.width * 0.015 - size / 2
+                y: cat.height * (0.30 - 0.48 * rise) - size / 2
+                opacity: root.still ? 0.6 : 0.9 * (1 - rise)
+                source: "../images/z.svg"
+                sourceSize: Qt.size(Math.round(cat.width * 0.105 * root.dpr), Math.round(cat.width * 0.105 * root.dpr))
                 asynchronous: true
                 cache: true
-                sourceSize: Qt.size(Math.max(1, Math.round(width * root.dpr)), Math.max(1, Math.round(height * root.dpr)))
-
-                transform: Rotation {
-                    origin.x: tailMidImage.part ? ((tailMidImage.part.pivotX - tailMidImage.part.x) * root.scaleFactor) : 0
-                    origin.y: tailMidImage.part ? ((tailMidImage.part.pivotY - tailMidImage.part.y) * root.scaleFactor) : 0
-                    angle: root.tailMidAngle
-                }
-
-                Image {
-                    id: tailTipImage
-                    property var part: (typeof Parts !== "undefined" && Parts.tailTip) ? Parts.tailTip : null
-                    property var parentPart: tailMidImage.part
-                    visible: part !== null
-                    x: (part && parentPart) ? ((part.x - parentPart.x) * root.scaleFactor) : 0
-                    y: (part && parentPart) ? ((part.y - parentPart.y) * root.scaleFactor) : 0
-                    width: part ? (part.w * root.scaleFactor) : 0
-                    height: part ? (part.h * root.scaleFactor) : 0
-                    source: "../images/tail-tip.svg"
-                    asynchronous: true
-                    cache: true
-                    sourceSize: Qt.size(Math.max(1, Math.round(width * root.dpr)), Math.max(1, Math.round(height * root.dpr)))
-
-                    transform: Rotation {
-                        origin.x: tailTipImage.part ? ((tailTipImage.part.pivotX - tailTipImage.part.x) * root.scaleFactor) : 0
-                        origin.y: tailTipImage.part ? ((tailTipImage.part.pivotY - tailTipImage.part.y) * root.scaleFactor) : 0
-                        angle: root.tailTipAngle
-                    }
-                }
             }
-        }
-
-        // 3. Body (scales from the floor line so the cat does not float; drawn over tail base)
-        Image {
-            id: bodyImage
-            property var part: (typeof Parts !== "undefined" && Parts.body) ? Parts.body : null
-            visible: part !== null
-            x: part ? (root.width - (root.sceneWidth - part.x) * root.scaleFactor) : 0
-            y: part ? (root.height - (root.sceneHeight - part.y) * root.scaleFactor) : 0
-            width: part ? (part.w * root.scaleFactor) : 0
-            height: part ? (part.h * root.scaleFactor) : 0
-            source: "../images/body.svg"
-            asynchronous: true
-            cache: true
-            sourceSize: Qt.size(Math.max(1, Math.round(width * root.dpr)), Math.max(1, Math.round(height * root.dpr)))
-
-            transform: Scale {
-                origin.x: bodyImage.part ? ((bodyImage.part.pivotX - bodyImage.part.x) * root.scaleFactor) : 0
-                origin.y: bodyImage.part ? ((bodyImage.part.pivotY - bodyImage.part.y) * root.scaleFactor) : 0
-                xScale: 1.0
-                yScale: root.breathScale
-            }
-        }
-
-        // 4. Head (follows body rise at 60%, 150 ms later; drawn over body)
-        Image {
-            id: headImage
-            property var part: (typeof Parts !== "undefined" && Parts.head) ? Parts.head : null
-            property var bodyPart: (typeof Parts !== "undefined" && Parts.body) ? Parts.body : null
-            readonly property real riseOffset: (bodyPart && !root.still) ? (0.6 * (root._breathScaleHead - 1.0) * bodyPart.h * root.scaleFactor) : 0.0
-
-            visible: part !== null
-            x: part ? (root.width - (root.sceneWidth - part.x) * root.scaleFactor) : 0
-            y: part ? ((root.height - (root.sceneHeight - part.y) * root.scaleFactor) - riseOffset) : 0
-            width: part ? (part.w * root.scaleFactor) : 0
-            height: part ? (part.h * root.scaleFactor) : 0
-            source: "../images/head.svg"
-            asynchronous: true
-            cache: true
-            sourceSize: Qt.size(Math.max(1, Math.round(width * root.dpr)), Math.max(1, Math.round(height * root.dpr)))
         }
     }
 }

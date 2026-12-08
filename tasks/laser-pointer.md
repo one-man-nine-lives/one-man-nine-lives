@@ -1,5 +1,7 @@
 # Task: Laser Pointer (cursors)
 
+**Status (2026-12-08): built.** `cursors/laser-pointer/tools/generate.py` and `preview.py`; hotspots, aliases and install in `cursors/laser-pointer/README.md` (owner decisions: red laser dot as the one colour, busy = dot circling with a paw chasing). Open: Xcursor files need `xcursorgen` on the build machine.
+
 *The hand holding it / the cat chasing it.* Read `AGENTS.md`, `tasks/README.md`, `cursors/laser-pointer/README.md`.
 
 ## Build

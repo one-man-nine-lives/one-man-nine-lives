@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "techonerd"
+            }
+        ],
+        "Description": "Casper's sunny window seat by day, a lamp-lit desk by night",
+        "Id": "com.github.techonerd.sunbeam",
+        "License": "GPL-3.0-or-later",
+        "Name": "Sunbeam",
+        "Version": "0.1.0",
+        "Website": "https://github.com/techonerd/one-man-nine-lives"
+    }
+}

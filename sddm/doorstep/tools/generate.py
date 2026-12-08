@@ -13,6 +13,7 @@ Casper Mono rules (tasks/media.md section 1 & user review):
 """
 
 import math
+import re
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -20,6 +21,8 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "color-scheme" / "tabby-and-tweed" / "tools"))
 from generate import DARK, LIGHT, MONO_DARK, MONO_LIGHT  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parent))
+import casper_parts  # noqa: E402
 
 DOORSTEP_DIR = ROOT / "sddm" / "doorstep" / "doorstep"
 DOORSTEP_DIR.mkdir(parents=True, exist_ok=True)
@@ -92,47 +95,13 @@ QtObject {{
 (DOORSTEP_DIR / "Palette.qml").write_text(PALETTE_QML, encoding="utf-8")
 
 
-def make_mono_background(is_dark: bool) -> str:
-    m = MONO_DARK if is_dark else MONO_LIGHT
-    bg_wall = m["bg"]  # #141414 in dark, #F7F7F7 in light
 
-    floor_color = "#161616" if is_dark else "#D8D8D8"
-    floor_dark = "#111111" if is_dark else "#CECECE"
-    line_color = "rgba(255, 255, 255, 0.08)" if is_dark else "rgba(0, 0, 0, 0.12)"
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1600" viewBox="0 0 2560 1600">
-  <defs>
-    <linearGradient id="floorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{floor_color}"/>
-      <stop offset="100%" stop-color="{floor_dark}"/>
-    </linearGradient>
-  </defs>
-
-  <!-- Wall -->
-  <rect width="2560" height="1160" fill="{bg_wall}"/>
-
-  <!-- Architectural Doorway (Mono lines) -->
-  <rect x="1760" y="120" width="600" height="1040" rx="16" fill="none" stroke="{line_color}" stroke-width="4"/>
-  <rect x="1790" y="150" width="540" height="1010" rx="12" fill="none" stroke="{line_color}" stroke-width="1.5"/>
-  <line x1="1790" y1="680" x2="2330" y2="680" stroke="{line_color}" stroke-width="1.5"/>
-
-  <!-- Mid-tone Floor -->
-  <rect y="1160" width="2560" height="440" fill="url(#floorGrad)"/>
-  <line x1="0" y1="1160" x2="2560" y2="1160" stroke="{line_color}" stroke-width="2"/>
-
-  <!-- Floor Planks -->
-  <g stroke="{line_color}" stroke-width="1">
-    <line x1="0" y1="1250" x2="2560" y2="1250"/>
-    <line x1="0" y1="1360" x2="2560" y2="1360"/>
-    <line x1="0" y1="1480" x2="2560" y2="1480"/>
-    <line x1="400" y1="1160" x2="260" y2="1600"/>
-    <line x1="1000" y1="1160" x2="860" y2="1600"/>
-    <line x1="1600" y1="1160" x2="1460" y2="1600"/>
-    <line x1="2200" y1="1160" x2="2060" y2="1600"/>
-  </g>
-</svg>
-"""
-
+def qt_svg(text: str) -> str:
+    """Qt's SVG renderer ignores rgba(): split each one into a colour and an opacity attribute."""
+    def split(m):
+        r, g, b, a = (float(v) for v in m.group(2).split(","))
+        return f'{m.group(1)}="#{int(r):02X}{int(g):02X}{int(b):02X}" {m.group(1)}-opacity="{a:g}"'
+    return re.sub(r'(fill|stroke)="rgba\(([^)]*)\)"', split, text)
 
 def get_casper_style(is_dark: bool):
     coat = "#F5F5F5"
@@ -144,152 +113,6 @@ def get_casper_style(is_dark: bool):
     cursor_fill = "#E6E6E6" if is_dark else "#1C1C1C"
     cursor_stroke = "#141414" if is_dark else "#F7F7F7"
     return coat, outline, stroke_w, cat_shadow, detail_color, ear_shade, cursor_fill, cursor_stroke
-
-
-def make_casper_body(is_dark: bool) -> str:
-    coat, outline, stroke_w, cat_shadow, _, _, _, _ = get_casper_style(is_dark)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="160" height="200" viewBox="0 0 160 200">
-  <!-- Floor Shadow -->
-  <ellipse cx="80" cy="186" rx="64" ry="13" fill="{cat_shadow}"/>
-
-  <!-- Pear-shaped Torso -->
-  <path d="M42 178 C30 138 46 96 66 72 C74 62 90 62 98 72 C118 96 134 138 122 178 C114 188 50 188 42 178 Z"
-        fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}" stroke-linejoin="round"/>
-
-  <!-- Right Front Paw (resting) -->
-  <ellipse cx="94" cy="182" rx="9.5" ry="6.5" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-</svg>
-"""
-
-
-def make_casper_head_base(is_dark: bool) -> str:
-    coat, outline, stroke_w, _, detail_color, ear_shade, _, _ = get_casper_style(is_dark)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
-  <!-- Rounded Head (pivot neck at 40, 68) -->
-  <circle cx="40" cy="40" r="26" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-
-  <!-- Left Ear with signature notch -->
-  <path d="M20 28 L24 4 C26 2 28 2 29 4 L38 18 Z" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <path d="M23 24 L26 8 L33 18 Z" fill="{ear_shade}"/>
-
-  <!-- Right Ear with signature notch -->
-  <path d="M42 18 L51 2 C53 1 55 2 56 4 L60 28 Z" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <path d="M45 18 L52 7 L56 24 Z" fill="{ear_shade}"/>
-
-  <!-- Muzzle, nose & mouth (eyeless base; eyes layer on top) -->
-  <polygon points="39,43 41,43 40,44.5" fill="{detail_color}"/>
-  <path d="M37 46 Q40 48 43 46" fill="none" stroke="{detail_color}" stroke-width="1" stroke-linecap="round"/>
-
-  <!-- Whisker Glints -->
-  <g stroke="{detail_color}" stroke-width="0.8" stroke-linecap="round" opacity="0.35">
-    <line x1="22" y1="44" x2="12" y2="42"/>
-    <line x1="22" y1="47" x2="13" y2="49"/>
-    <line x1="58" y1="44" x2="68" y2="42"/>
-    <line x1="58" y1="47" x2="67" y2="49"/>
-  </g>
-</svg>
-"""
-
-
-def make_casper_eyes_open(is_dark: bool) -> str:
-    coat, _, _, _, detail_color, _, _, _ = get_casper_style(is_dark)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
-  <!-- Open Alert Eyes (centered 40, 40) -->
-  <ellipse cx="32" cy="36" rx="2.8" ry="3.8" fill="{detail_color}"/>
-  <circle cx="31.2" cy="35" r="0.9" fill="{coat}"/>
-  <ellipse cx="48" cy="36" rx="2.8" ry="3.8" fill="{detail_color}"/>
-  <circle cx="47.2" cy="35" r="0.9" fill="{coat}"/>
-</svg>
-"""
-
-
-def make_casper_eyes_closed(is_dark: bool) -> str:
-    _, _, _, _, detail_color, _, _, _ = get_casper_style(is_dark)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
-  <!-- Smiling Curled Closed Eyes (centered 40, 40) -->
-  <path d="M29 37 Q32 34 35 37" fill="none" stroke="{detail_color}" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M45 37 Q48 34 51 37" fill="none" stroke="{detail_color}" stroke-width="1.8" stroke-linecap="round"/>
-</svg>
-"""
-
-
-def make_casper_arm(is_dark: bool) -> str:
-    coat, outline, stroke_w, _, _, _, _, _ = get_casper_style(is_dark)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="60" height="80" viewBox="0 0 60 80">
-  <!-- Reaching Arm (pivot shoulder at 45, 10 to wrist at 16, 60) -->
-  <path d="M47 10 C41 28 32 46 19 58 C15 62 13 60 14 56 C23 42 34 24 43 9 Z"
-        fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}" stroke-linejoin="round"/>
-</svg>
-"""
-
-
-def make_casper_paw_open(is_dark: bool) -> str:
-    coat, outline, stroke_w, _, _, ear_shade, _, _ = get_casper_style(is_dark)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="60" height="80" viewBox="0 0 60 80">
-  <!-- Open Reaching Paw (pivot wrist at 16, 60) -->
-  <ellipse cx="16" cy="68" rx="7.5" ry="5.5" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <circle cx="9" cy="64" r="2.5" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <circle cx="14" cy="61" r="2.5" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <circle cx="19" cy="61" r="2.5" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <circle cx="24" cy="64" r="2.5" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <ellipse cx="16" cy="68" rx="4" ry="2.8" fill="{ear_shade}"/>
-</svg>
-"""
-
-
-def make_casper_paw_closed(is_dark: bool) -> str:
-    coat, outline, stroke_w, _, detail_color, _, _, _ = get_casper_style(is_dark)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="60" height="80" viewBox="0 0 60 80">
-  <!-- Rounded Curled Batting Paw (pivot wrist at 16, 60) -->
-  <ellipse cx="16" cy="68" rx="8" ry="7" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <path d="M12 67 Q16 71 20 67" fill="none" stroke="{detail_color}" stroke-width="1" stroke-linecap="round"/>
-  <line x1="16" y1="71" x2="16" y2="74" stroke="{detail_color}" stroke-width="1" stroke-linecap="round"/>
-</svg>
-"""
-
-
-def make_casper_paw_cursor(is_dark: bool) -> str:
-    coat, outline, stroke_w, _, detail_color, _, cursor_fill, cursor_stroke = get_casper_style(is_dark)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="60" height="80" viewBox="0 0 60 80">
-  <!-- Trapped Cursor Arrow Glyph inside paw (pivot wrist at 16, 60) -->
-  <g transform="translate(6, 52) rotate(-15)">
-    <path d="M0 0 L0 18 L5 13 L9 22 L13 20 L9 11 L15 11 Z"
-          fill="{cursor_fill}" stroke="{cursor_stroke}" stroke-width="1.5" stroke-linejoin="round"/>
-  </g>
-  <!-- Paw Clamped Over Cursor -->
-  <ellipse cx="17" cy="68" rx="9" ry="7.5" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <circle cx="12" cy="64" r="3" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <circle cx="17" cy="62" r="3" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <circle cx="22" cy="64" r="3" fill="{coat}" stroke="{outline}" stroke-width="{stroke_w}"/>
-  <path d="M12 67 Q17 71 22 67" fill="none" stroke="{detail_color}" stroke-width="1" stroke-linecap="round"/>
-</svg>
-"""
-
-
-def make_casper_tail_swish(is_dark: bool, frame: int) -> str:
-    coat, outline, stroke_w, _, _, _, _, _ = get_casper_style(is_dark)
-    angles = [0.0, 4.0, 8.0, 0.0, -4.0, -8.0]
-    ang = angles[frame % 6]
-    rad = math.radians(ang)
-    bx, by = 15.0, 60.0
-    c1x = 32.0 + 4.0 * math.sin(rad)
-    c1y = 56.0
-    c2x = 52.0 + 8.0 * math.sin(rad)
-    c2y = 38.0 - 4.0 * math.cos(rad)
-    tx = 42.0 + 12.0 * math.sin(rad)
-    ty = 18.0 - 2.0 * math.cos(rad)
-    path_d = f"M{bx:.1f} {by:.1f} C{c1x:.1f} {c1y:.1f} {c2x:.1f} {c2y:.1f} {tx:.1f} {ty:.1f}"
-
-    outline_path = ""
-    if not is_dark:
-        outline_path = f'<path d="{path_d}" fill="none" stroke="{outline}" stroke-width="13" stroke-linecap="round"/>'
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70" viewBox="0 0 70 70">
-  <!-- Tail Swish Frame {frame} (pivot base at 15, 60) -->
-  {outline_path}
-  <path d="{path_d}" fill="none" stroke="{coat}" stroke-width="8" stroke-linecap="round"/>
-</svg>
-"""
 
 
 def make_mono_emblem(is_dark: bool) -> str:
@@ -337,36 +160,15 @@ def make_mono_avatar(is_dark: bool) -> str:
 """
 
 
-# Write Mono SVGs
-(DOORSTEP_DIR / "background-dark.svg").write_text(make_mono_background(True), encoding="utf-8")
-(DOORSTEP_DIR / "background-light.svg").write_text(make_mono_background(False), encoding="utf-8")
-(DOORSTEP_DIR / "background.svg").write_text(make_mono_background(True), encoding="utf-8")
+# Casper Component Parts (art/casper-parts/README.md) are drawn by casper_parts.py
+casper_parts.main()
 
-# Write Casper Component Parts strictly following art/casper-parts/README.md
-CASPER_DIR = DOORSTEP_DIR / "casper"
-for is_dark in [True, False]:
-    variant = "dark" if is_dark else "light"
-    vdir = CASPER_DIR / variant
-    vdir.mkdir(parents=True, exist_ok=True)
+(DOORSTEP_DIR / "doorstep-cat-dark.svg").write_text(qt_svg(make_mono_emblem(True)), encoding="utf-8")
+(DOORSTEP_DIR / "doorstep-cat-light.svg").write_text(qt_svg(make_mono_emblem(False)), encoding="utf-8")
+(DOORSTEP_DIR / "doorstep-cat.svg").write_text(qt_svg(make_mono_emblem(True)), encoding="utf-8")
 
-    (vdir / "body.svg").write_text(make_casper_body(is_dark), encoding="utf-8")
-    (vdir / "head.svg").write_text(make_casper_head_base(is_dark), encoding="utf-8")
-    (vdir / "eyes-open.svg").write_text(make_casper_eyes_open(is_dark), encoding="utf-8")
-    (vdir / "eyes-closed.svg").write_text(make_casper_eyes_closed(is_dark), encoding="utf-8")
-    (vdir / "arm.svg").write_text(make_casper_arm(is_dark), encoding="utf-8")
-    (vdir / "paw-open.svg").write_text(make_casper_paw_open(is_dark), encoding="utf-8")
-    (vdir / "paw-closed.svg").write_text(make_casper_paw_closed(is_dark), encoding="utf-8")
-    (vdir / "paw-holding-cursor.svg").write_text(make_casper_paw_cursor(is_dark), encoding="utf-8")
-
-    for f in range(6):
-        (vdir / f"tail-{f}.svg").write_text(make_casper_tail_swish(is_dark, f), encoding="utf-8")
-
-(DOORSTEP_DIR / "doorstep-cat-dark.svg").write_text(make_mono_emblem(True), encoding="utf-8")
-(DOORSTEP_DIR / "doorstep-cat-light.svg").write_text(make_mono_emblem(False), encoding="utf-8")
-(DOORSTEP_DIR / "doorstep-cat.svg").write_text(make_mono_emblem(True), encoding="utf-8")
-
-(DOORSTEP_DIR / "avatar-dark.svg").write_text(make_mono_avatar(True), encoding="utf-8")
-(DOORSTEP_DIR / "avatar-light.svg").write_text(make_mono_avatar(False), encoding="utf-8")
-(DOORSTEP_DIR / "avatar-default.svg").write_text(make_mono_avatar(True), encoding="utf-8")
+(DOORSTEP_DIR / "avatar-dark.svg").write_text(qt_svg(make_mono_avatar(True)), encoding="utf-8")
+(DOORSTEP_DIR / "avatar-light.svg").write_text(qt_svg(make_mono_avatar(False)), encoding="utf-8")
+(DOORSTEP_DIR / "avatar-default.svg").write_text(qt_svg(make_mono_avatar(True)), encoding="utf-8")
 
 print("Generated Casper Mono Doorstep SVG assets and parts successfully.")

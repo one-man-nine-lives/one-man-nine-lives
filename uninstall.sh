@@ -58,7 +58,7 @@ is_allowed_suite_path() {
   case "$p" in
     */color-schemes/TabbyAndTweed*.colors)
       return 0 ;;
-    */icons/thumbs-and-paws|*/icons/thumbs-and-paws/*)
+    */icons/thumbs-and-paws|*/icons/thumbs-and-paws/*|*/.icons/laser-pointer|*/.icons/laser-pointer/*|*/.icons/laser-pointer-dark|*/.icons/laser-pointer-dark/*)
       return 0 ;;
     */plasma/look-and-feel/com.github.techonerd.*)
       return 0 ;;
@@ -80,7 +80,7 @@ is_allowed_suite_path() {
       return 0 ;;
     */systemd/user/whiskers*)
       return 0 ;;
-    */bin/laptime-idle|*/systemd/user/laptime-idle.service|*/wallpapers/com.github.techonerd.catnap|*/wallpapers/com.github.techonerd.catnap/*|*/plasma/wallpapers/com.github.techonerd.catnap|*/plasma/wallpapers/com.github.techonerd.catnap/*)
+    */wallpapers/com.github.techonerd.sunbeam|*/wallpapers/com.github.techonerd.sunbeam/*|*/bin/laptime-idle|*/systemd/user/laptime-idle.service|*/wallpapers/com.github.techonerd.catnap|*/wallpapers/com.github.techonerd.catnap/*|*/plasma/wallpapers/com.github.techonerd.catnap|*/plasma/wallpapers/com.github.techonerd.catnap/*)
       return 0 ;;
     *)
       return 1 ;;
@@ -134,6 +134,7 @@ if [[ -f "$PREV_INI" ]]; then
   saved_dark=$(get_ini "KDE" "DefaultDarkLookAndFeel")
   saved_colorscheme=$(get_ini "General" "ColorScheme")
   saved_icons=$(get_ini "Icons" "Theme")
+  saved_cursors=$(get_ini "Cursors" "cursorTheme")
   saved_plasma_theme=$(get_ini "PlasmaTheme" "name")
   saved_windec_lib=$(get_ini "WindowDecoration" "library")
   saved_windec_theme=$(get_ini "WindowDecoration" "theme")
@@ -207,6 +208,16 @@ if [[ -f "$PREV_INI" ]]; then
       kwriteconfig6 --file kdeglobals --group Icons --key Theme "$saved_icons" 2>/dev/null || true
     else
       kwriteconfig6 --file kdeglobals --group Icons --key Theme --delete 2>/dev/null || true
+    fi
+  fi
+
+  # Cursor restoration
+  cur_cursors=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme 2>/dev/null || echo "")
+  if [[ "$cur_cursors" == laser-pointer* ]]; then
+    if [[ -n "$saved_cursors" ]]; then
+      kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme "$saved_cursors" 2>/dev/null || true
+    else
+      kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme --delete 2>/dev/null || true
     fi
   fi
 

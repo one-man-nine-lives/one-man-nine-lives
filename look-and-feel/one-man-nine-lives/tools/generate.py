@@ -24,14 +24,14 @@ ICONS = SUITE / "icons" / "thumbs-and-paws" / "places" / "scalable"
 WHISKERS_ICON = SUITE / "whiskers" / "widget" / "contents" / "icons" / "whiskers.svg"
 
 VARIANTS = {
-    "light": dict(palette=LIGHT, name="One Man Nine Lives Light", scheme="TabbyAndTweedLight", deco="WindowPerchLight",
+    "light": dict(palette=LIGHT, name="One Man Nine Lives Light", scheme="TabbyAndTweedLight", deco="WindowPerchLight", cursors="laser-pointer",
                   desc="One Man Nine Lives, light: Tabby & Tweed Light colours, Thumbs & Paws icons, Night Shift style, Window Perch decoration and the Morning Stretch splash."),
-    "dark": dict(palette=DARK, name="One Man Nine Lives Dark", scheme="TabbyAndTweedDark", deco="WindowPerchDark",
+    "dark": dict(palette=DARK, name="One Man Nine Lives Dark", scheme="TabbyAndTweedDark", deco="WindowPerchDark", cursors="laser-pointer-dark",
                  desc="One Man Nine Lives, dark: Tabby & Tweed Dark colours, Thumbs & Paws icons, Night Shift style, Window Perch decoration and the Morning Stretch splash."),
 }
 
 # Suite parts: Tabby & Tweed colours, Thumbs & Paws icons, Night Shift Plasma style, Morning Stretch splash.
-# Window Perch decoration (Breeze fork; colours follow the colour scheme live). Still Breeze: application style, cursors (until Laser Pointer).
+# Window Perch decoration (Breeze fork; colours follow the colour scheme live). Laser Pointer cursors (dark cursor in Light, light cursor in Dark). Still Breeze: application style.
 # The login screen (SDDM) is system-wide and can't be set by a global theme.
 # No [Wallpaper] and no layouts: applying the theme never replaces your wallpaper or touches your panels.
 DEFAULTS = """[kdeglobals][KDE]
@@ -47,7 +47,7 @@ Theme=thumbs-and-paws
 name=night-shift
 
 [kcminputrc][Mouse]
-cursorTheme=breeze_cursors
+cursorTheme={cursors}
 
 [kwinrc][org.kde.kdecoration2]
 library=com.github.techonerd.windowperch
@@ -171,7 +171,7 @@ def main() -> int:
         pkg = HERE / key
         (pkg / "contents" / "previews").mkdir(parents=True, exist_ok=True)
         (pkg / "metadata.json").write_text(json.dumps(metadata(key, v), indent=4, ensure_ascii=False) + "\n")
-        (pkg / "contents" / "defaults").write_text(DEFAULTS.format(scheme=v["scheme"], deco=v["deco"]))
+        (pkg / "contents" / "defaults").write_text(DEFAULTS.format(scheme=v["scheme"], deco=v["deco"], cursors=v["cursors"]))
         PLACED.clear()
         svg = desktop(v["palette"])
         prev = pkg / "contents" / "previews"

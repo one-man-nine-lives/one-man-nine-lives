@@ -2,10 +2,22 @@
 
 *Morning light / the warm spot on the floor.*
 
-**Status:** planned. Nothing to install yet.
+**Status:** ready. Casper asleep on a sunny window seat by day; the same room by night, moonlit, with a lamp on at the desk.
 
-Original wallpapers: a sunbeam crossing a floor where a cat naps.
+![Sunbeam day and night](preview.png)
 
-- A **day/night pair** in one Plasma 6 wallpaper package, so Plasma swaps it automatically with light/dark.
-- Multiple resolutions including 16:10 (your Flow X16), plus a matching Doorstep background.
-- Installs to `~/.local/share/wallpapers/sunbeam`.
+- One Plasma 6 wallpaper package with a **day/night pair**: `contents/images` (day) and `contents/images_dark` (night). Plasma shows the night image when the colour scheme is dark.
+- Sizes: 1920x1080, 1920x1200, 2560x1440, 2560x1600, 3840x2160.
+
+## Install
+`./install.sh wallpapers` (installs to `~/.local/share/wallpapers/com.github.techonerd.sunbeam`), then Desktop → Configure Desktop and Wallpaper → Sunbeam. Undo: `./uninstall.sh`.
+
+## Rebuild
+The masters are 5376x3072 PNGs made in ComfyUI. The package is rebuilt from a day and a night master of the same size:
+```bash
+python3 -I wallpapers/sunbeam/tools/package.py <day.png> <night.png>
+```
+`tools/night.py <day.png> <night.png>` makes a night version from a day image by script (moonlit grade, night sky, desk lamp light), if wanted.
+
+## Credits
+Images generated with [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) (Apache-2.0) in ComfyUI, edited by hand, and upscaled with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) `RealESRGAN_x4plus_anime_6B` (BSD-3-Clause).

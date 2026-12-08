@@ -32,10 +32,10 @@ DARK = dict(
 
 # Casper character palette
 CASPER_LIGHT = dict(
-    coat="#F5F5F5", coat_shade="#E8E8E8", eye="#964C12", inner_ear="#F0807A", bean="#F0807A", rim="#1C1C1C",
+    coat="#F5F5F5", coat_shade="#E8E8E8", eye="#C9B860", inner_ear="#F0807A", bean="#F0807A", rim="#1C1C1C",
 )
 CASPER_DARK = dict(
-    coat="#F5F5F5", coat_shade="#E8E8E8", eye="#E8A256", inner_ear="#F0807A", bean="#F0807A", rim="none",
+    coat="#F5F5F5", coat_shade="#E8E8E8", eye="#C9B860", inner_ear="#F0807A", bean="#F0807A", rim="none",
 )
 
 # Casper Mono palette (Doorstep, Catnap, Whiskers icon, cursors, symbolics)
@@ -43,11 +43,13 @@ MONO_LIGHT = dict(
     bg="#F7F7F7", bg_alt="#EFEFEF", fg="#1C1C1C", fg_muted="#666666",
     rim="rgba(0, 0, 0, 0.12)", overlay="rgba(247, 247, 247, 0.75)",
     coat="#F5F5F5", outline="#1C1C1C", shadow="rgba(0, 0, 0, 0.12)",
+    laser="#E5322D",   # Laser Pointer cursors only: the laser dot, the one colour in Casper Mono
 )
 MONO_DARK = dict(
     bg="#141414", bg_alt="#1C1C1C", fg="#E6E6E6", fg_muted="#A0A0A0",
     rim="rgba(255, 255, 255, 0.12)", overlay="rgba(20, 20, 20, 0.70)",
     coat="#F5F5F5", outline="none", shadow="rgba(0, 0, 0, 0.45)",
+    laser="#E5322D",   # Laser Pointer cursors only: the laser dot, the one colour in Casper Mono
 )
 
 

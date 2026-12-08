@@ -57,7 +57,7 @@ def plasma_metadata() -> str:
             "Id": "night-shift",
             "License": "GPL-3.0-or-later",
             "Name": "Night Shift",
-            "Version": "0.2.0",
+            "Version": "0.1.0",
             "Website": "https://github.com/techonerd/one-man-nine-lives"
         }
     }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: techonerd
-// Headless test of Catnap: animated sleeping Casper lock-screen wallpaper.
+// Headless test of Catnap: Casper asleep on the doormat, lock-screen wallpaper.
 // Run (nothing is installed):
 //   QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input look-and-feel/one-man-nine-lives/tools/tst_catnap.qml -import /usr/lib/x86_64-linux-gnu/qt6/qml
 
@@ -15,306 +15,140 @@ Item {
     Component {
         id: catnapComponent
         Loader {
+            anchors.fill: parent
             source: "../catnap/contents/ui/main.qml"
         }
     }
 
-    function findItem(item, name) {
-        if (!item) return null
-        if (item.source && item.source.toString().indexOf(name) !== -1) return item
+    function findBySource(item, name) {
+        if (item.source !== undefined && item.source.toString().endsWith(name))
+            return item
         for (let i = 0; i < item.children.length; ++i) {
-            const res = testRoot.findItem(item.children[i], name)
-            if (res) return res
+            const found = findBySource(item.children[i], name)
+            if (found)
+                return found
         }
         return null
     }
 
     TestCase {
-        name: "CatnapWallpaper"
+        name: "Catnap"
         when: windowShown
 
-        function createCatnap(props) {
+        function createCatnap() {
             const loader = createTemporaryObject(catnapComponent, testRoot)
-            verify(loader !== null, "Loader should be created")
-            verify(loader.item !== null, "Catnap WallpaperItem should be instantiated")
-            if (props) {
-                for (let k in props) {
-                    loader.item[k] = props[k]
-                }
-            }
+            verify(loader.item !== null, "main.qml loads")
+            loader.item.still = false
             return loader.item
         }
 
-        function test_standalone_runs_cleanly() {
-            const cat = createCatnap()
-            compare(cat.sceneWidth, 2560)
-            compare(cat.sceneHeight, 1600)
-            verify(cat.width > 0, "Width should be valid")
-            verify(cat.height > 0, "Height should be valid")
-        }
-
-        function test_deterministic_seed_and_clock_stepping() {
-            const cat = createCatnap({ seed: 42, still: false })
-            cat.clockMs = 1600
-            const b1 = cat.breathScale
-            verify(Math.abs(b1 - 1.025) < 0.001, "At 1600ms inhale peak, breathScale should be ~1.025")
-
-            cat.clockMs = 5000
-            const b2 = cat.breathScale
-
-            // Return to 1600ms; should be identical
-            cat.clockMs = 1600
-            compare(cat.breathScale, b1)
-        }
-
-        function test_still_flag_freezes_all_motion() {
-            const cat = createCatnap({ seed: 101, still: true })
-
-            // Advance clock to various times (inhale peak, flick times, etc.)
-            const testTimes = [0, 800, 1600, 2500, 12000, 13000, 14000, 25000]
-            for (let i = 0; i < testTimes.length; ++i) {
-                cat.clockMs = testTimes[i]
-                compare(cat.breathScale, 1.0)
-                compare(cat.tailBaseAngle, 0.0)
-                compare(cat.tailMidAngle, 0.0)
-                compare(cat.tailTipAngle, 0.0)
-                compare(cat.flicking, false)
-                compare(cat.tickInterval, 125)
+        // The first flick start for the current seed
+        function firstFlick(cat) {
+            for (let t = 0; t < 20000; t += 10) {
+                cat.clockMs = t
+                if (cat.flicking)
+                    return t
             }
+            fail("no flick in the first 20 s")
         }
 
-        function test_breath_cycle_timing_and_rise() {
-            const cat = createCatnap({ seed: 777, still: false })
+        function test_breath_rises_and_rests() {
+            const cat = createCatnap()
+            cat.clockMs = 0
+            compare(cat.breath, 0)
+            cat.clockMs = 1600
+            verify(Math.abs(cat.breath - 1) < 1e-6, "breathed in at 1.6 s")
+            cat.clockMs = 3500
+            verify(Math.abs(cat.breath) < 1e-6, "breathed out at 3.5 s")
+            cat.clockMs = 3600
+            compare(cat.breath, 0)
+            cat.clockMs = 1750
+            verify(cat.headBreath > cat.breath, "head follows 150 ms later")
+        }
 
-            // Test breath lengths over 50 breaths
+        function test_breath_lengths_stay_in_range() {
+            const cat = createCatnap()
             for (let i = 0; i < 50; ++i) {
                 const len = cat.breathLength(i)
-                verify(len >= 3700 && len <= 4300, "Breath " + i + " length (" + len + ") must be within [3.7s, 4.3s]")
+                verify(len >= 3700 && len <= 4300, "breath " + i + " lasts " + len + " ms")
             }
-
-            // Inhale rise test:
-            cat.clockMs = 0
-            verify(Math.abs(cat.breathScale - 1.0) < 0.0001, "BreathScale at t=0 should be 1.0")
-
-            cat.clockMs = 1600
-            verify(Math.abs(cat.breathScale - 1.025) < 0.0001, "BreathScale at inhale peak (1.6s) must be 1.025 (2.5% rise)")
-
-            cat.clockMs = 3500
-            verify(Math.abs(cat.breathScale - 1.0) < 0.0001, "BreathScale at end of exhale (3.5s) must be 1.0")
-
-            // Rest period until next breath
-            cat.clockMs = 3650
-            verify(Math.abs(cat.breathScale - 1.0) < 0.0001, "BreathScale during rest period must be 1.0")
         }
 
-        function test_flick_triggering_angles_and_tick_adaptation() {
-            const cat = createCatnap({ seed: 1234, still: false })
-
-            // Find exact start of the first flick:
-            // Step in 200ms increments (flick duration is at least 2000ms)
-            let firstFlickStart = -1
-            for (let t = 0; t <= 25000; t += 200) {
-                cat.clockMs = t
-                if (cat.flicking) {
-                    let l = t - 200, r = t
-                    while (l < r) {
-                        const m = (l + r) >> 1
-                        cat.clockMs = m
-                        if (cat.flicking) r = m
-                        else l = m + 1
-                    }
-                    firstFlickStart = l
-                    break
-                }
-            }
-
-            verify(firstFlickStart >= 10000 && firstFlickStart <= 18000,
-                   "First flick start (" + firstFlickStart + "ms) must be between 10s and 18s")
-
-            // Tick interval adapts to 33ms during flick
-            cat.clockMs = firstFlickStart
-            compare(cat.flicking, true)
-            compare(cat.tickInterval, 33)
-
-            // Check flick duration is 2.0s (2000ms)
-            cat.clockMs = firstFlickStart + 1999
-            compare(cat.flicking, true)
-            compare(cat.tickInterval, 33)
-
-            // Check stagger: base starts at 0ms, mid at 120ms, tip at 240ms
-            cat.clockMs = firstFlickStart + 50
-            verify(cat.tailBaseAngle > 0.0, "Base tail should start moving first")
-            compare(cat.tailMidAngle, 0.0)
-            compare(cat.tailTipAngle, 0.0)
-
-            cat.clockMs = firstFlickStart + 170
-            verify(cat.tailBaseAngle > 0.0, "Base tail moving")
-            verify(cat.tailMidAngle > 0.0, "Mid tail should start after 120ms")
-            compare(cat.tailTipAngle, 0.0)
-
-            cat.clockMs = firstFlickStart + 300
-            verify(cat.tailBaseAngle > 0.0, "Base moving")
-            verify(cat.tailMidAngle > 0.0, "Mid moving")
-            verify(cat.tailTipAngle > 0.0, "Tip tail should start after 240ms")
-
-            // Sample across the flick to check maximum segment angles
-            let maxBase = 0, maxMid = 0, maxTip = 0
-            for (let offset = 0; offset <= 2000; offset += 20) {
-                cat.clockMs = firstFlickStart + offset
-                if (cat.tailBaseAngle > maxBase) maxBase = cat.tailBaseAngle
-                if (cat.tailMidAngle > maxMid) maxMid = cat.tailMidAngle
-                if (cat.tailTipAngle > maxTip) maxTip = cat.tailTipAngle
-            }
-
-            verify(Math.abs(maxBase - 3.0) < 0.05, "Base max angle must be ~3 deg (got " + maxBase + ")")
-            verify(Math.abs(maxMid - 6.0) < 0.05, "Mid max angle must be ~6 deg (got " + maxMid + ")")
-            verify(Math.abs(maxTip - 10.0) < 0.05, "Tip max angle must be ~10 deg (got " + maxTip + ")")
-        }
-
-        function test_aspect_ratios_and_bottom_right_anchoring() {
+        function test_flick_returns_to_rest() {
             const cat = createCatnap()
-            const ratios = [
-                { name: "16:10", w: 2560, h: 1600 },
-                { name: "16:9", w: 1920, h: 1080 },
-                { name: "21:9", w: 2560, h: 1080 },
-                { name: "4:3", w: 1600, h: 1200 }
-            ]
+            const start = firstFlick(cat)
+            verify(start >= 10000 && start <= 18000, "first flick after 10 to 18 s, got " + start)
+            let peak = 0
+            for (let u = 0; u < 2000; u += 20) {
+                cat.clockMs = start + u
+                peak = Math.max(peak, cat.tailTipAngle)
+            }
+            verify(Math.abs(peak - 10) < 0.05, "peak 10 deg, got " + peak)
+            cat.clockMs = start + 2000
+            compare(cat.tailTipAngle, 0)
+        }
 
-            const partNames = ["body", "head", "tail-base", "tail-mid", "tail-tip"]
+        function test_tick_rate_follows_motion() {
+            const cat = createCatnap()
+            cat.clockMs = 1000                  // z's in the air
+            compare(cat.zInAir, true)
+            compare(cat.tickInterval, 66)
+            cat.clockMs = 6800                  // all three z's gone, no flick yet
+            compare(cat.zInAir, false)
+            compare(cat.flicking, false)
+            compare(cat.tickInterval, 125)
+            const start = firstFlick(cat)
+            cat.clockMs = start + 300
+            compare(cat.tickInterval, 33)
+        }
 
-            for (let i = 0; i < ratios.length; ++i) {
-                const r = ratios[i]
-                cat.width = r.w
-                cat.height = r.h
-                wait(20)
+        function test_z_grows_and_fades_as_it_rises() {
+            const cat = createCatnap()
+            const z = []
+            for (const t of [200, 1500, 3000]) {
+                cat.clockMs = t
+                z.push(cat.zRise[0])
+            }
+            verify(z[0] >= 0 && z[0] < z[1] && z[1] < z[2] && z[2] <= 1, "rise goes up: " + z)
+            cat.clockMs = 3000
+            const items = []
+            const cats = findBySource(cat, "asleep-body.svg").parent
+            for (let i = 0; i < cats.children.length; ++i)
+                if (cats.children[i].source !== undefined && cats.children[i].source.toString().endsWith("z.svg"))
+                    items.push(cats.children[i])
+            compare(items.length, 3)
+            // z 0 has risen furthest, z 2 has just left his face: bigger and fainter the higher it is
+            verify(items[0].width > items[1].width && items[1].width > items[2].width, "size grows")
+            verify(items[0].opacity < items[1].opacity && items[1].opacity < items[2].opacity, "opacity fades")
+            verify(items[0].y < items[2].y, "higher up")
+        }
 
-                let minX = 999999, minY = 999999, maxX = -999999, maxY = -999999
-                for (let p = 0; p < partNames.length; ++p) {
-                    const item = testRoot.findItem(cat, partNames[p])
-                    verify(item !== null, "Found " + partNames[p])
-                    const p0 = item.mapToItem(cat, 0, 0)
-                    const p1 = item.mapToItem(cat, item.width, item.height)
-                    if (p0.x < minX) minX = p0.x
-                    if (p0.y < minY) minY = p0.y
-                    if (p1.x > maxX) maxX = p1.x
-                    if (p1.y > maxY) maxY = p1.y
-                }
-
-                verify(minX >= 0, r.name + " (" + r.w + "x" + r.h + "): minX (" + minX + ") must be >= 0")
-                verify(maxX <= r.w, r.name + " (" + r.w + "x" + r.h + "): maxX (" + maxX + ") must be <= " + r.w)
-                verify(minY >= 0, r.name + " (" + r.w + "x" + r.h + "): minY (" + minY + ") must be >= 0")
-                verify(maxY <= r.h, r.name + " (" + r.w + "x" + r.h + "): maxY (" + maxY + ") must be <= " + r.h)
-
-                const marginRight = r.w - maxX
-                const marginBottom = r.h - maxY
-                verify(marginRight >= 0, r.name + ": marginRight (" + marginRight + ") must be non-negative")
-                verify(marginBottom >= 0, r.name + ": marginBottom (" + marginBottom + ") must be non-negative")
+        function test_still_freezes_everything() {
+            const cat = createCatnap()
+            cat.still = true
+            for (const t of [0, 1600, 12000, 15000]) {
+                cat.clockMs = t
+                compare(cat.breath, 0)
+                compare(cat.tailTipAngle, 0)
+                compare(cat.flicking, false)
+                compare(cat.tickInterval, 125)
+                compare(cat.zRise[1], -1)
             }
         }
 
-        function test_tail_tip_travel_at_peak() {
-            const cat = createCatnap({ seed: 1234, still: false, width: 2560, height: 1600 })
-            cat.clockMs = 0
-
-            const tip = testRoot.findItem(cat, "tail-tip")
-            verify(tip !== null, "Found tail-tip item")
-
-            // Reference point on the physical tip curl at rest (0 deg)
-            const tipPointX = tip.width * 0.1
-            const tipPointY = tip.height * 0.1
-            const pRest = tip.mapToItem(cat, tipPointX, tipPointY)
-
-            // Find first flick start
-            let firstFlickStart = -1
-            for (let t = 0; t <= 25000; t += 200) {
-                cat.clockMs = t
-                if (cat.flicking) {
-                    let l = t - 200, r = t
-                    while (l < r) {
-                        const m = (l + r) >> 1
-                        cat.clockMs = m
-                        if (cat.flicking) r = m
-                        else l = m + 1
-                    }
-                    firstFlickStart = l
-                    break
-                }
+        function test_cat_stays_on_screen_and_on_the_mat() {
+            const cat = createCatnap()
+            for (const r of [[2560, 1600], [1920, 1080], [2560, 1080], [1600, 1200], [3840, 2400]]) {
+                cat.width = r[0]
+                cat.height = r[1]
+                const body = findBySource(cat, "asleep-body.svg")
+                const p0 = body.mapToItem(cat, 0, 0)
+                const p1 = body.mapToItem(cat, body.width, body.height)
+                verify(p0.x >= 0 && p1.x <= r[0] && p0.y >= 0 && p1.y <= r[1], r + ": on screen")
+                verify(p0.x > r[0] * 0.5, r + ": in the right half, clear of the password field")
+                const floorY = body.mapToItem(cat, 0, body.height * 106 / 120).y
+                verify(Math.abs(floorY - (cat.shownY + cat.shownH * 0.926)) < 1.5, r + ": paws on the mat")
             }
-            verify(firstFlickStart > 0, "Flick found")
-
-            // Sample across the 2.0s flick duration to find peak travel
-            let maxTravel = 0
-            for (let off = 0; off <= 2000; off += 10) {
-                cat.clockMs = firstFlickStart + off
-                const pNow = tip.mapToItem(cat, tipPointX, tipPointY)
-                const d = Math.hypot(pNow.x - pRest.x, pNow.y - pRest.y)
-                if (d > maxTravel) maxTravel = d
-            }
-
-            // Spec requirement: 25 - 32 px at 2560x1600 (nominal ~28 px)
-            verify(maxTravel >= 25.0 && maxTravel <= 32.0,
-                   "Peak tail tip travel (" + maxTravel.toFixed(2) + " px) must be within [25, 32] px")
-        }
-
-        function test_double_flick_second_wave() {
-            // Seed 3 produces hasSecondFlick(0) === true
-            const cat = createCatnap({ seed: 3, still: false })
-            verify(cat.hasSecondFlick(0), "Seed 3 flick 0 must trigger double flick")
-
-            // Find start of flick 0
-            let firstFlickStart = -1
-            for (let t = 0; t <= 20000; t += 200) {
-                cat.clockMs = t
-                if (cat.flicking) {
-                    let l = t - 200, r = t
-                    while (l < r) {
-                        const m = (l + r) >> 1
-                        cat.clockMs = m
-                        if (cat.flicking) r = m
-                        else l = m + 1
-                    }
-                    firstFlickStart = l
-                    break
-                }
-            }
-
-            // 1. Primary flick (0 to 2000ms): full angles
-            cat.clockMs = firstFlickStart + 1000
-            compare(cat.flicking, true)
-            compare(cat.tickInterval, 33)
-
-            // 2. 0.4s pause between flicks (2000ms to 2400ms): tail at rest, 125ms idle timer
-            cat.clockMs = firstFlickStart + 2200
-            compare(cat.flicking, false)
-            compare(cat.tickInterval, 125)
-            compare(cat.tailBaseAngle, 0.0)
-            compare(cat.tailMidAngle, 0.0)
-            compare(cat.tailTipAngle, 0.0)
-
-            // 3. Second flick (2400ms to 4400ms): half angles (max 1.5, 3.0, 5.0)
-            cat.clockMs = firstFlickStart + 2400
-            compare(cat.flicking, true)
-            compare(cat.tickInterval, 33)
-
-            let maxBase2 = 0, maxMid2 = 0, maxTip2 = 0
-            for (let off = 2400; off <= 4400; off += 20) {
-                cat.clockMs = firstFlickStart + off
-                if (cat.tailBaseAngle > maxBase2) maxBase2 = cat.tailBaseAngle
-                if (cat.tailMidAngle > maxMid2) maxMid2 = cat.tailMidAngle
-                if (cat.tailTipAngle > maxTip2) maxTip2 = cat.tailTipAngle
-            }
-
-            verify(Math.abs(maxBase2 - 1.5) < 0.05, "Second flick base max angle must be ~1.5 deg (got " + maxBase2 + ")")
-            verify(Math.abs(maxMid2 - 3.0) < 0.05, "Second flick mid max angle must be ~3.0 deg (got " + maxMid2 + ")")
-            verify(Math.abs(maxTip2 - 5.0) < 0.05, "Second flick tip max angle must be ~5.0 deg (got " + maxTip2 + ")")
-
-            // 4. After second flick: back to idle
-            cat.clockMs = firstFlickStart + 4400
-            compare(cat.flicking, false)
-            compare(cat.tickInterval, 125)
-            compare(cat.tailBaseAngle, 0.0)
-            compare(cat.tailMidAngle, 0.0)
-            compare(cat.tailTipAngle, 0.0)
         }
     }
 }

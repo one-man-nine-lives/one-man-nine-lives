@@ -42,6 +42,15 @@ Item {
             compare(seen.join(" > "), "waiting > watching > reaching > grabbed")
         }
 
+        function test_pointer_on_the_right_uses_the_right_paw() {
+            const cat = createTemporaryObject(catComponent, scene)
+            mouseMove(scene, 1580, 900)
+            wait(20)
+            const seen = walk(cat, 1580, 900, cat.x + cat.width + 10, cat.y + cat.height * 0.75, [cat.state])
+            compare(seen.join(" > "), "waiting > watching > reaching > grabbed")
+            compare(cat.side, "right")
+        }
+
         function test_leaving_calms_the_cat() {
             const cat = createTemporaryObject(catComponent, scene)
             mouseMove(scene, 200, 900)

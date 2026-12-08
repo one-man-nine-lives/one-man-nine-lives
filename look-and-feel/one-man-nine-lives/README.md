@@ -20,7 +20,7 @@
 **What it never touches:** your panels and widgets (there's no layout script), and your wallpaper (Sunbeam will be offered separately).
 
 ## Catnap (lock screen)
-Plasma 6 always uses its own Breeze lock screen, so Catnap is a **lock-screen wallpaper plugin** (`catnap/`, id `com.github.techonerd.catnap`): Casper asleep in the corner of the dark Casper Mono background with subtle, natural animation (breathing rise and occasional lazy tail flick). The clock, password field and buttons are Breeze's, drawn in Tabby & Tweed colours. The lock screen draws its controls in the dark Complementary colours in both Light and Dark, so there is one dark theme. The installer copies it to `~/.local/share/plasma/wallpapers/`; choose it in System Settings → Screen Locking → Appearance: Configure… → Wallpaper type: Catnap.
+Plasma 6 always uses its own Breeze lock screen, so Catnap is a **lock-screen wallpaper plugin** (`catnap/`, id `com.github.techonerd.catnap`): Doorstep's door at night with Casper asleep on the doormat: he breathes, twitches the tip of his tail now and then, and z's drift up from his face (small and clear by his nose, bigger and fainter as they rise). Unlocking leads to Doorstep's login, where he is already awake. The clock, password field and buttons are Breeze's, drawn in Tabby & Tweed colours. The lock screen draws its controls in the dark Complementary colours in both Light and Dark, so there is one dark theme. The installer copies it to `~/.local/share/plasma/wallpapers/`; choose it in System Settings → Screen Locking → Appearance: Configure… → Wallpaper type: Catnap.
 
 ![Catnap](catnap/contents/screenshot.png)
 
@@ -29,30 +29,10 @@ Plasma 6 always uses its own Breeze lock screen, so Catnap is a **lock-screen wa
 |---|---|
 | ![catnap-frames](preview/catnap-frames.png) | ![catnap-loop](preview/catnap.webp) |
 
-## Review & Validation (Phase 2: Animated Catnap)
-- **Architecture**: Modular SVG parts (`body.svg`, `head.svg`, `tail-base.svg`, `tail-mid.svg`, `tail-tip.svg`, `background.svg`) driven by a single QML `Timer` with `Date.now()` elapsed-time pacing.
-- **Resource budget**:
-  - Package size: 72 KB total.
-  - Zero continuous GPU re-uploads (~0 MB/s texture traffic; images loaded once with `asynchronous: true` and `cache: true`).
-  - Background rendered at quarter resolution (640×400) to minimize memory footprint.
-  - Adaptive frame rate: 8 fps (125 ms tick) while breathing; 30 fps (33 ms tick) only during the 2.0 s tail flick.
-  - No animations run when `still: true` (respects `Kirigami.Units.longDuration === 0`).
-- **Audit & lint checks**:
-  - `plasmalint`: 0 FLOOR, 0 REFLEX, 0 notes.
-  - `qmllint`: 0 warnings, clean.
-  - Determinism: `generate_lockscreen_art.py` produces byte-for-byte identical output on repeated runs.
-  - `qmltestrunner`: 7 passed, 0 failed (`tst_catnap.qml`).
-
-### Owner testing commands
-```bash
-kpackagetool6 -t Plasma/Wallpaper -i look-and-feel/one-man-nine-lives/catnap          # -u to update later
-# System Settings → Screen Locking → Appearance → Wallpaper type: Catnap
-/usr/lib/x86_64-linux-gnu/libexec/kscreenlocker_greet --testing                        # path varies by distro
-# footprint while locked (aim: under 1 % of one core on average, under 10 MB more RSS than a plain colour)
-for i in $(seq 30); do ps -o rss=,pcpu= -C kscreenlocker_greet; sleep 2; done
-# undo
-kpackagetool6 -t Plasma/Wallpaper -r com.github.techonerd.catnap
-```
+## How Catnap is built
+- `tools/generate_lockscreen_art.py` writes `catnap/contents/images/`: `background.jpg` (Doorstep's `background-dark.jpg` at 2560×1440) and the dark asleep parts from `sddm/doorstep/tools/casper_parts.py` (`asleep-body`, `asleep-tail`, `asleep-tail-tip`, `asleep-head`, `z`), plus `screenshot.png`. Parts contract: `catnap-parts.md`.
+- One `Timer` drives everything from `clockMs`: 30 updates a second during a tail flick, 15 while z's float, 8 while he only breathes (measured 1.7 % of one core on a Radeon 680M, against 3 % before); stopped when hidden or when animations are off (`still`).
+- Tests: `QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input look-and-feel/one-man-nine-lives/tools/tst_catnap.qml -import /usr/lib/x86_64-linux-gnu/qt6/qml`. Previews: `tools/preview_catnap.sh`.
 
 ## Install
 ```bash
