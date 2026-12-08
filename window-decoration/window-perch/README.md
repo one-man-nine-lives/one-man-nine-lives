@@ -52,5 +52,5 @@ GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL, MIT); the combined work is distribu
 GPL-3.0-or-later (`LICENSE`). Every licence text is in `LICENSES/`.
 
 ## Licence and credit
-© 2026 techonerd, part of [One Man Nine Lives](https://github.com/techonerd/one-man-nine-lives).
+© 2026 techonerd, part of [One Man Nine Lives](https://github.com/one-man-nine-lives/one-man-nine-lives).
 Window Perch's own changes: GPL-3.0-or-later; the Breeze files keep their licences (see Attribution). If you reuse or modify it, credit "One Man Nine Lives by techonerd" with a link to the repo, say what you changed, and keep the same licences (see `NOTICE`).

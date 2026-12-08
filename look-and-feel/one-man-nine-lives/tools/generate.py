@@ -70,7 +70,7 @@ def metadata(key: str, v: dict) -> dict:
             "Copyright": "Copyright (C) 2026 techonerd, One Man Nine Lives",
             "Name": v["name"],
             "Version": VERSION,
-            "Website": "https://github.com/techonerd/one-man-nine-lives",
+            "Website": "https://github.com/one-man-nine-lives/one-man-nine-lives",
         },
         "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Cat;Tabby;One Man Nine Lives;",
         "X-Plasma-APIVersion": "2",

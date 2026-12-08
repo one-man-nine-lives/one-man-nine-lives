@@ -2,6 +2,21 @@
 
 A KDE Plasma 6 suite made by one man and his cat, Casper. Every piece is named half for the human and half for the cat. Everything follows your light or dark theme.
 
+## Install
+**Everything at once** (latest release, one download, installs for your user only):
+```bash
+curl -LO https://github.com/one-man-nine-lives/one-man-nine-lives/releases/latest/download/one-man-nine-lives.tar.gz
+tar xf one-man-nine-lives.tar.gz && cd one-man-nine-lives-*/
+./install.sh --apply dark --auto     # or --apply light; --auto follows the system light/dark switch
+```
+`install.sh` prints the extra `sudo` commands for the two system-wide parts: Doorstep (login screen) and Window Perch (window decoration, built from source). Undo everything with `./uninstall.sh`, which restores your previous theme.
+
+**Single parts:** each component is on the [KDE Store](https://store.kde.org/) on its own, so you can get it from System Settings → *Get New…*, or download its archive from the [latest release](https://github.com/one-man-nine-lives/one-man-nine-lives/releases/latest).
+
+**From source:** `git clone https://github.com/one-man-nine-lives/one-man-nine-lives && cd one-man-nine-lives && ./install.sh`
+
+The story behind the suite: <https://one-man-nine-lives.github.io>
+
 ## The suite
 | Component | Name | Human side | Cat side | Folder | KDE Store category | Status |
 |---|---|---|---|---|---|---|

@@ -22,5 +22,5 @@ kpackagetool6 -t Plasma/Applet -r com.github.techonerd.nametag
 ```
 
 ## Licence and credit
-© 2026 techonerd, part of [One Man Nine Lives](https://github.com/techonerd/one-man-nine-lives).
+© 2026 techonerd, part of [One Man Nine Lives](https://github.com/one-man-nine-lives/one-man-nine-lives).
 Code: GPL-3.0-or-later (`LICENSE`). Artwork: CC BY-SA 4.0 (`LICENSE-ART`). If you reuse or modify it, credit "One Man Nine Lives by techonerd" with a link to the repo, say what you changed, and keep the same licences (see `NOTICE`).

@@ -6,7 +6,7 @@
     "name": "techonerd",
     "url": "https://github.com/techonerd"
   },
-  "repository": "https://github.com/techonerd/one-man-nine-lives",
+  "repository": "https://github.com/one-man-nine-lives/one-man-nine-lives",
   "license": "GPL-3.0-or-later",
   "keywords": ["kde", "plasma", "qml", "kirigami", "ui", "ux", "accessibility", "theme"]
 }

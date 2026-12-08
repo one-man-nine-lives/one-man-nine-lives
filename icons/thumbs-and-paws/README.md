@@ -29,5 +29,5 @@ Names in brackets are aliases (symlinks), so apps asking for those names get the
 Use [freedesktop icon names](https://specifications.freedesktop.org/icon-naming-spec/latest/) so apps pick the icons up.
 
 ## Licence and credit
-© 2026 techonerd, part of [One Man Nine Lives](https://github.com/techonerd/one-man-nine-lives).
+© 2026 techonerd, part of [One Man Nine Lives](https://github.com/one-man-nine-lives/one-man-nine-lives).
 Code: GPL-3.0-or-later (`LICENSE`). Artwork: CC BY-SA 4.0 (`LICENSE-ART`). If you reuse or modify it, credit "One Man Nine Lives by techonerd" with a link to the repo, say what you changed, and keep the same licences (see `NOTICE`).

@@ -1,6 +1,6 @@
 [Unit]
 Description=Whiskers live watch - explains crashes, failed services and sleep problems as they happen
-Documentation=https://github.com/techonerd/one-man-nine-lives
+Documentation=https://github.com/one-man-nine-lives/one-man-nine-lives
 After=graphical-session.target
 
 [Service]

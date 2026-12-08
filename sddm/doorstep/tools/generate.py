@@ -32,11 +32,11 @@ METADATA_DESKTOP = """[SddmGreeterTheme]
 Name=Doorstep
 Description=The cat waiting at the door when you come home. Casper Mono theme for SDDM.
 Author=techonerd
-Copyright=(c) 2026 techonerd
-License=GPL-3.0-or-later
+Copyright=Copyright (C) 2026 techonerd, One Man Nine Lives
+License=GPL-3.0-or-later AND CC-BY-SA-4.0
 Type=sddm-theme
 Version=0.1.0
-Website=https://github.com/techonerd/one-man-nine-lives
+Website=https://github.com/one-man-nine-lives/one-man-nine-lives
 Screenshot=preview.png
 MainScript=Main.qml
 ConfigFile=theme.conf
@@ -49,11 +49,7 @@ QtVersion=6
 
 # 2. theme.conf (with playfulCat=true easter egg toggle)
 THEME_CONF = f"""[General]
-background=background.svg
-avatar=avatar-default.svg
-logo=doorstep-cat.svg
-color={MONO_DARK["bg"]}
-font=Sans
+background=
 fontSize=11
 clockFormat=hh:mm
 dateFormat=dddd, MMMM d
@@ -163,12 +159,7 @@ def make_mono_avatar(is_dark: bool) -> str:
 # Casper Component Parts (art/casper-parts/README.md) are drawn by casper_parts.py
 casper_parts.main()
 
-(DOORSTEP_DIR / "doorstep-cat-dark.svg").write_text(qt_svg(make_mono_emblem(True)), encoding="utf-8")
-(DOORSTEP_DIR / "doorstep-cat-light.svg").write_text(qt_svg(make_mono_emblem(False)), encoding="utf-8")
-(DOORSTEP_DIR / "doorstep-cat.svg").write_text(qt_svg(make_mono_emblem(True)), encoding="utf-8")
-
 (DOORSTEP_DIR / "avatar-dark.svg").write_text(qt_svg(make_mono_avatar(True)), encoding="utf-8")
 (DOORSTEP_DIR / "avatar-light.svg").write_text(qt_svg(make_mono_avatar(False)), encoding="utf-8")
-(DOORSTEP_DIR / "avatar-default.svg").write_text(qt_svg(make_mono_avatar(True)), encoding="utf-8")
 
 print("Generated Casper Mono Doorstep SVG assets and parts successfully.")

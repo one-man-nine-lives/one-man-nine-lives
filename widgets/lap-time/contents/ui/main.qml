@@ -494,7 +494,7 @@ PlasmoidItem {
                     Kirigami.Action {
                         text: i18n("How to Fix")
                         icon.name: "help-browser"
-                        onTriggered: Qt.openUrlExternally("https://github.com/techonerd/one-man-nine-lives/blob/main/widgets/lap-time/README.md#idle-tracking-laptime-idle-helper")
+                        onTriggered: Qt.openUrlExternally("https://github.com/one-man-nine-lives/one-man-nine-lives/blob/main/widgets/lap-time/README.md#idle-tracking-laptime-idle-helper")
                     }
                 ]
             }

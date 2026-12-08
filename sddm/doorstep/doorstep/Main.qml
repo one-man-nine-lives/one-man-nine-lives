@@ -87,7 +87,7 @@ Item {
     Image {
         id: bgImage
         anchors.fill: parent
-        source: (config && config.background && config.background !== "background.svg")
+        source: (config && config.background)
             ? config.background : (root.isDark ? "background-dark.jpg" : "background-light.jpg")
         fillMode: Image.PreserveAspectCrop
         // Keep the bottom-right corner (door, plant and doormat); trim the plain wall on the left and top

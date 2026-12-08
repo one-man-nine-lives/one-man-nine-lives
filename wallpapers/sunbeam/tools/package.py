@@ -71,7 +71,7 @@ def main(day_src, night_src):
             "Copyright": "Copyright (C) 2026 techonerd, One Man Nine Lives",
             "Name": "Sunbeam",
             "Version": VERSION,
-            "Website": "https://github.com/techonerd/one-man-nine-lives",
+            "Website": "https://github.com/one-man-nine-lives/one-man-nine-lives",
         }
     }
     (PKG / "metadata.json").write_text(json.dumps(meta, indent=4) + "\n")

@@ -59,7 +59,7 @@ def plasma_metadata() -> str:
             "Copyright": "Copyright (C) 2026 techonerd, One Man Nine Lives",
             "Name": "Night Shift",
             "Version": "0.1.0",
-            "Website": "https://github.com/techonerd/one-man-nine-lives"
+            "Website": "https://github.com/one-man-nine-lives/one-man-nine-lives"
         }
     }
     return json.dumps(meta, indent=4) + "\n"

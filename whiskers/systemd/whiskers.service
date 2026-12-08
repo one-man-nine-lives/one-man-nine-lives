@@ -1,6 +1,6 @@
 [Unit]
 Description=Whiskers system watch (One Man Nine Lives)
-Documentation=https://github.com/techonerd/one-man-nine-lives
+Documentation=https://github.com/one-man-nine-lives/one-man-nine-lives
 
 [Service]
 Type=oneshot

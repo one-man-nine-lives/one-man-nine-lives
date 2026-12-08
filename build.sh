@@ -90,4 +90,14 @@ done
 # Sunbeam wallpapers (KDE Store: "Wallpapers 16:9" / "Wallpapers 16:10")
 pack wallpapers/sunbeam Sunbeam "dist/sunbeam-$SUITE_VERSION.tar.gz" "${ART[@]}"
 
+# The whole suite in one download (GitHub release asset): the installable tree with install.sh and
+# uninstall.sh, so `./install.sh` sets everything up. Development files stay out (see DEV).
+BUNDLE=one-man-nine-lives-$SUITE_VERSION
+"${TAR[@]}" --exclude='test-*.sh' --exclude='*.plasmoid' --transform="s,^,$BUNDLE/," -czf "dist/$BUNDLE.tar.gz" \
+  README.md LICENSE LICENSE-ART NOTICE install.sh uninstall.sh \
+  color-scheme cursors icons look-and-feel plasma-style sddm splash wallpapers whiskers \
+  widgets/lap-time widgets/name-tag window-decoration
+# same file under a fixed name, so .../releases/latest/download/one-man-nine-lives.tar.gz always works
+cp "dist/$BUNDLE.tar.gz" dist/one-man-nine-lives.tar.gz
+
 ls -l dist

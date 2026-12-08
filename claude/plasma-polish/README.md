@@ -52,7 +52,7 @@ Update later with `/plugin marketplace update one-man-nine-lives`. Remove with `
 **Without the plugin system**, copy or link the skill folder into your personal skills:
 
 ```bash
-git clone https://github.com/techonerd/one-man-nine-lives.git ~/src/one-man-nine-lives
+git clone https://github.com/one-man-nine-lives/one-man-nine-lives.git ~/src/one-man-nine-lives
 mkdir -p ~/.claude/skills
 ln -s ~/src/one-man-nine-lives/claude/plasma-polish/skills/plasma-polish ~/.claude/skills/plasma-polish
 ```
