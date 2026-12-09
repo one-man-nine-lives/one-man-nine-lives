@@ -259,6 +259,19 @@ install_dir() {
   fi
 }
 
+# install_link <target> <link>: replaces whatever is at <link> (an older copy or link) with a symlink
+install_link() {
+  local target=$1 link=$2
+  if (( dry_run )); then
+    echo "  [dry-run] Would link: $link -> $target"
+  else
+    mkdir -p "$(dirname "$link")"
+    rm -rf "$link"
+    ln -s "$target" "$link"
+    track "$link"
+  fi
+}
+
 # 1. Color Schemes: Tabby & Tweed (Light + Dark)
 if (( install_colors )); then
   echo "Installing Tabby & Tweed colour schemes..."
@@ -292,10 +305,12 @@ fi
 # Cursors: Laser Pointer (dark cursor for light desktops, light cursor for dark ones)
 if (( install_cursors )); then
   echo "Installing Laser Pointer cursors..."
-  # ~/.icons, not ~/.local/share/icons: libXcursor as built by Debian/Kali (and older ones elsewhere)
-  # only searches ~/.icons and /usr/share/icons, and Plasma lists cursor themes through it
+  # Files go to the XDG folder (~/.local/share/icons), which KDE and newer libXcursor read.
+  # libXcursor as built by Debian/Kali (and older ones elsewhere) only searches ~/.icons and
+  # /usr/share/icons, so ~/.icons/<theme> is a link to the same folder: one copy, found everywhere.
   for t in laser-pointer laser-pointer-dark; do
-    install_dir "cursors/laser-pointer/$t" "$HOME/.icons/$t"
+    install_dir "cursors/laser-pointer/$t" "$DATA_DIR/icons/$t"
+    install_link "$DATA_DIR/icons/$t" "$HOME/.icons/$t"
   done
 fi
 

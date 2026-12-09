@@ -13,7 +13,7 @@ A clean arrow with a red laser dot at its tip. Links get a cat paw reaching for 
 ![Laser Pointer](preview.png)
 
 ## Install
-`./install.sh cursors` copies both themes to `~/.icons/` (the folder every cursor library searches; Debian's and Kali's don't look in `~/.local/share/icons`). Pick one in System Settings → Colors & Themes → Cursors, or `plasma-apply-cursortheme laser-pointer-dark`. Undo: `./uninstall.sh`, or delete `~/.icons/laser-pointer*`.
+`./install.sh cursors` copies both themes to `~/.local/share/icons/` and links them from `~/.icons/`, so every cursor library finds them (Debian's and Kali's only look in `~/.icons`). Pick one in System Settings → Colors & Themes → Cursors, or `plasma-apply-cursortheme laser-pointer-dark`. Undo: `./uninstall.sh`, or delete `~/.icons/laser-pointer*` and `~/.local/share/icons/laser-pointer*`.
 
 ## Build
 ```bash

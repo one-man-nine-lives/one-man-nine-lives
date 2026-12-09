@@ -58,7 +58,7 @@ is_allowed_suite_path() {
   case "$p" in
     */color-schemes/TabbyAndTweed*.colors)
       return 0 ;;
-    */icons/thumbs-and-paws|*/icons/thumbs-and-paws/*|*/icons/thumbs-and-paws-dark|*/icons/thumbs-and-paws-dark/*|*/.icons/laser-pointer|*/.icons/laser-pointer/*|*/.icons/laser-pointer-dark|*/.icons/laser-pointer-dark/*)
+    */icons/thumbs-and-paws|*/icons/thumbs-and-paws/*|*/icons/thumbs-and-paws-dark|*/icons/thumbs-and-paws-dark/*|*/icons/laser-pointer|*/icons/laser-pointer/*|*/icons/laser-pointer-dark|*/icons/laser-pointer-dark/*|*/.icons/laser-pointer|*/.icons/laser-pointer/*|*/.icons/laser-pointer-dark|*/.icons/laser-pointer-dark/*)
       return 0 ;;
     */plasma/look-and-feel/com.github.techonerd.*)
       return 0 ;;
