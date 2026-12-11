@@ -4,7 +4,7 @@
 
 ![preview](preview.png)
 
-- **Two themes:** `thumbs-and-paws` for light colour schemes (Casper outlined) and `thumbs-and-paws-dark` for dark ones (no outline, as in Doorstep and Catnap). The global themes pick the matching one. Anything not drawn here comes from Breeze (light) or Breeze Dark.
+- **Two themes:** `thumbs-and-paws` for light colour schemes (Casper outlined) and `thumbs-and-paws-dark` for dark ones (no outline, as in Doorstep and Catnap). The global themes pick the matching one. Anything not drawn here comes from Breeze (light) or Breeze Dark. Plasma looks for shorter names inside a theme before it asks the parent theme, so without help `audio-volume-high` would land on our `audio-x-generic` and `folder-blue` on our plain folder; the generator copies Breeze's own icon for every such name (543 of them) into `breeze/`, unchanged and credited in `NOTICE`.
 - **Sizes:** `scalable/` from 32 px up; `22/` and `16/` are drawn on the pixel grid. At 22 px Casper shrinks to two ears, at 16 px he's gone so the icon stays clear.
 - **Symbolic icons** (`folder-symbolic`, `user-home-symbolic`, `user-trash-symbolic`, `system-search-symbolic`) use `ColorScheme-Text` and recolour themselves.
 - **Original artwork:** drawn in code by `tools/generate.py` from the Tabby & Tweed palette; Casper's head is the same drawing as Doorstep's (`sddm/doorstep/tools/casper_parts.py`).

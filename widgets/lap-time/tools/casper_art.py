@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: techonerd
+"""Draw Lap Time's Casper parts, light and dark, into widgets/lap-time/contents/ui/casper/.
+
+The stretch-break Casper is drawn live in QML (CasperSide.qml, poses in poses.js) so every move is
+smooth; from here it only needs his head (eyes open and closed) and the palette (colors.js).
+
+The eye-break Casper is a hunter in a loaf: body, a head without pupils, wide "killer mode"
+pupils on their own layer (the QML aims them at the moth), a raised paw for the pounce, and the moth.
+
+Head, eyes, paws and colours come from sddm/doorstep/tools/casper_parts.py, which takes its
+colours from color-scheme/tabby-and-tweed/tools/generate.py.
+
+Run: python3 -I widgets/lap-time/tools/casper_art.py
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "sddm" / "doorstep" / "tools"))
+import casper_parts as cp  # noqa: E402
+
+UI = ROOT / "widgets" / "lap-time" / "contents" / "ui"
+OUT = UI / "casper"
+DETAIL = cp.DETAIL
+
+
+def head(s, eyes):
+    """80 x 80, face centre (40, 44): the Doorstep head with eyes open (and pupils) or closed."""
+    layers = [cp.head(s)] + ([cp.eyes_closed(s)] if eyes == "closed" else [cp.eyes_open(s), cp.pupils(s)])
+    return cp.svg(80, 80, [cp.inner(x) for x in layers])
+
+
+def hunter_head(s):
+    """The head with open eyes and no pupils: the wide pupils sit on their own layer."""
+    return cp.svg(80, 80, [cp.inner(cp.head(s)), cp.inner(cp.eyes_open(s))])
+
+
+def pupils_wide(s):
+    """Hunting pupils: round and wide open, with a catch-light. Same 80 x 80 canvas as the head."""
+    parts = []
+    for cx in (29, 51):
+        parts += [f'<circle cx="{cx}" cy="39.3" r="4.4" fill="{DETAIL}"/>',
+                  f'<circle cx="{cx + 1.7}" cy="37.4" r="1.3" fill="{s["coat"]}"/>']
+    return cp.svg(80, 80, parts)
+
+
+def loaf(s):
+    """160 x 110, front view: a low loaf pressed to the floor, front paws tucked, tail wrapped round.
+    The head (80 x 80) sits with its face centre at (80, 30)."""
+    dome = ("M22 100 C14 100 12 90 14 78 C18 54 44 36 80 36 C116 36 142 54 146 78 "
+            "C148 90 146 100 138 100 Z")
+    toe = s["rim"] or s["shade"]
+    return cp.svg(160, 110, [
+        f'<ellipse cx="80" cy="101" rx="70" ry="6" {cp.shadow(s)}/>',
+        cp.fill(dome, s),
+        f'<path d="M118 56 C134 64 142 80 138 96 C128 88 120 72 118 56 Z" fill="{s["shade"]}"/>',
+        f'<path d="M42 56 C26 64 18 80 22 96 C32 88 40 72 42 56 Z" fill="{s["shade"]}"/>',
+        f'<ellipse cx="80" cy="50" rx="22" ry="7" fill="{s["shade"]}"/>',
+        *cp.tube(cp.curve((140, 94), (128, 104), (98, 104), (84, 100)), 9, s, rim_from=0.2, edge=True),
+        cp.fill("M56 98 C56 91 72 91 72 98 C72 103 56 103 56 98 Z", s),
+        cp.fill("M88 98 C88 91 104 91 104 98 C104 103 88 103 88 98 Z", s),
+        f'<path d="M62 97 L62 100.5 M66 97 L66 100.5 M94 97 L94 100.5 M98 97 L98 100.5" stroke="{toe}" '
+        'stroke-width="1.1" stroke-linecap="round"/>',
+    ])
+
+
+def paw_up(s):
+    """40 x 96: a front leg reaching straight up, open paw at the top (the pounce); the QML pivots
+    it at the bottom centre (the shoulder)."""
+    paw = cp.inner(cp.paw_open(s))          # 60 x 80, pad centre near (17, 68)
+    return cp.svg(40, 96, cp.tube(cp.curve((20, 92), (20, 72), (20, 52), (20, 34)), 12, s, rim_from=0.05)
+                  + [f'<g transform="translate(3 -38)">{paw}</g>'])
+
+
+def moth(s):
+    """24 x 24, two soft wings round a slim body; the QML flaps it by squashing it sideways."""
+    wing = s["shade"] if s["rim"] else s["coat"]
+    line = s["rim"] or s["whisker"]
+    return cp.svg(24, 24, [
+        f'<path d="M12 12 C7 4 1 5 2 10 C3 14 8 14 12 12 Z" fill="{wing}" stroke="{line}" stroke-width="0.9"/>',
+        f'<path d="M12 12 C17 4 23 5 22 10 C21 14 16 14 12 12 Z" fill="{wing}" stroke="{line}" stroke-width="0.9"/>',
+        f'<path d="M12 12 C8 15 5 19 8 20 C10 20.5 11.5 17 12 12 Z" fill="{wing}" stroke="{line}" stroke-width="0.9"/>',
+        f'<path d="M12 12 C16 15 19 19 16 20 C14 20.5 12.5 17 12 12 Z" fill="{wing}" stroke="{line}" stroke-width="0.9"/>',
+        f'<ellipse cx="12" cy="12.5" rx="1.4" ry="4.2" fill="{s["text"]}"/>',
+        f'<path d="M11.4 8.6 Q10 5.6 8.6 5 M12.6 8.6 Q14 5.6 15.4 5" fill="none" stroke="{s["text"]}" '
+        'stroke-width="0.7" stroke-linecap="round"/>',
+    ])
+
+
+def colors_js():
+    """The coat colours CasperSide.qml draws with (Shapes can't read SVG)."""
+    pick = {}
+    for dark in (False, True):
+        s = cp.style(dark)
+        a = cp.shadow(s)       # 'fill="#RRGGBB" fill-opacity="a"'
+        pick["dark" if dark else "light"] = dict(coat=s["coat"], shade=s["shade"], rim=s["rim"] or "",
+                                                 shadow=a.split('"')[1], shadowOpacity=float(a.split('"')[3]))
+    return (".pragma library\n// Generated by widgets/lap-time/tools/casper_art.py from the Tabby & Tweed palette.\n"
+            f"var light = {json.dumps(pick['light'])}\nvar dark = {json.dumps(pick['dark'])}\n")
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("*.svg"):
+        old.unlink()
+    for dark in (False, True):
+        s, v = cp.style(dark), ("dark" if dark else "light")
+        files = {"head-open": head(s, "open"), "head-closed": head(s, "closed"), "hunter-head": hunter_head(s),
+                 "pupils-wide": pupils_wide(s), "loaf": loaf(s), "paw-up": paw_up(s), "moth": moth(s)}
+        for name, text in files.items():
+            (OUT / f"{name}-{v}.svg").write_text(text, encoding="utf-8")
+    (UI / "colors.js").write_text(colors_js(), encoding="utf-8")
+    print(f"wrote {len(list(OUT.glob('*.svg')))} files to {OUT.relative_to(ROOT)} and colors.js")
+
+
+if __name__ == "__main__":
+    main()

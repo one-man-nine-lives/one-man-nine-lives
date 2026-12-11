@@ -48,7 +48,7 @@ def plasma_metadata() -> str:
         "KPlugin": {
             "Authors": [
                 {
-                    "Email": "22074809+techonerd@users.noreply.github.com",
+                    "Email": "techonerd1.0@gmail.com",
                     "Name": "techonerd"
                 }
             ],

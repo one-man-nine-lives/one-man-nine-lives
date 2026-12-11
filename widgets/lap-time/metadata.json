@@ -3,19 +3,20 @@
     "KPlugin": {
         "Authors": [
             {
-                "Email": "22074809+techonerd@users.noreply.github.com",
+                "Email": "techonerd1.0@gmail.com",
                 "Name": "techonerd"
             }
         ],
         "Category": "Utilities",
         "Description": "Break reminder with Casper overlay. Counts your lap time and reminds you to stretch.",
-        "Icon": "chronometer",
+        "Icon": "lap-time",
         "Id": "com.github.techonerd.laptime",
         "License": "GPL-3.0-or-later AND CC-BY-SA-4.0",
         "Name": "Lap Time",
         "Version": "0.1.0",
         "Website": "https://github.com/one-man-nine-lives/one-man-nine-lives",
-        "Copyright": "Copyright (C) 2026 techonerd, One Man Nine Lives"
+        "Copyright": "Copyright (C) 2026 techonerd, One Man Nine Lives",
+        "BugReportUrl": "https://github.com/one-man-nine-lives/one-man-nine-lives/issues"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

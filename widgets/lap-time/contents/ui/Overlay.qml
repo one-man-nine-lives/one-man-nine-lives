@@ -1,14 +1,10 @@
 pragma ComponentBehavior: Bound
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: techonerd
-// Lap Time overlay: compact non-dimming card for eye breaks, and multi-screen stretch breaks.
-//
-// Uses PlasmaCore.Dialog window roles because a plain QtQuick Window can't stay on top on
+// Lap Time overlay: every break (eye or stretch) gets the same full-screen dimmed overlay, one
+// Dialog per monitor via Qt.application.screens with a shared countdown; dismissing or completing
+// on any monitor closes all. PlasmaCore.Dialog because a plain QtQuick Window can't stay on top on
 // Wayland (Qt.WindowStaysOnTopHint is ignored there).
-// - Eye breaks: a single Dialog sized to the card itself, floating centered on the active screen,
-//   leaving the rest of the display completely interactive without capturing background clicks.
-// - Stretch breaks: one Dialog per monitor via Qt.application.screens, each positioned to that
-//   monitor's screen geometry with a shared countdown; dismissing or completing on any monitor closes all.
 // Takes keyboard focus so Esc skips, Return or keypad Enter completes, and does not close on deactivation.
 
 import QtQuick
@@ -32,62 +28,26 @@ Item {
 
     visible: false
 
-    // 1. Eye Break: Compact floating dialog sized to the card on the active screen
-    PlasmaCore.Dialog {
-        id: eyeDialog
-        visible: overlayWindow.visible && overlayWindow.breakType === "eye"
-        type: PlasmaCore.Dialog.CriticalNotification
-        flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
-        location: PlasmaCore.Types.Floating
-        backgroundHints: PlasmaCore.Dialog.NoBackground
-        hideOnWindowDeactivate: false
-
-        x: Screen.virtualX + Math.max(0, Math.round((Screen.width - width) / 2))
-        y: Screen.virtualY + Math.max(0, Math.round((Screen.height - height) / 2))
-
-        onVisibleChanged: {
-            if (visible) {
-                requestActivate()
-                eyeContent.forceActiveFocus()
-            }
-        }
-
-        mainItem: OverlayContent {
-            id: eyeContent
-            breakType: "eye"
-            remainingSec: overlayWindow.remainingSec
-            totalSec: overlayWindow.totalSec
-            snoozeCount: overlayWindow.snoozeCount
-            maxSnoozes: overlayWindow.maxSnoozes
-            snoozeMin: overlayWindow.snoozeMin
-            focus: true
-
-            onSnoozeRequested: overlayWindow.snoozeRequested()
-            onSkipRequested: overlayWindow.skipRequested()
-            onCompleted: overlayWindow.completed()
-        }
-    }
-
-    // 2. Stretch Break: Full-screen dimmed dialog on every connected screen
+    // Every break: a full-screen dimmed dialog on every connected screen
     Instantiator {
         id: stretchInstantiator
         model: Qt.application.screens
-        active: overlayWindow.visible && overlayWindow.breakType === "stretch"
+        active: overlayWindow.visible
 
         delegate: PlasmaCore.Dialog {
             id: stretchDialog
             required property var modelData
             required property int index
 
-            visible: overlayWindow.visible && overlayWindow.breakType === "stretch"
+            visible: overlayWindow.visible
             type: PlasmaCore.Dialog.CriticalNotification
             flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
             location: PlasmaCore.Types.Floating
             backgroundHints: PlasmaCore.Dialog.NoBackground
             hideOnWindowDeactivate: false
 
-            x: stretchDialog.modelData ? stretchDialog.modelData.geometry.x : 0
-            y: stretchDialog.modelData ? stretchDialog.modelData.geometry.y : 0
+            x: stretchDialog.modelData ? stretchDialog.modelData.virtualX : 0
+            y: stretchDialog.modelData ? stretchDialog.modelData.virtualY : 0
 
             onVisibleChanged: {
                 if (visible && stretchDialog.index === 0) {
@@ -98,9 +58,9 @@ Item {
 
             mainItem: OverlayContent {
                 id: stretchContent
-                width: stretchDialog.modelData ? stretchDialog.modelData.geometry.width : Screen.width
-                height: stretchDialog.modelData ? stretchDialog.modelData.geometry.height : Screen.height
-                breakType: "stretch"
+                width: stretchDialog.modelData ? stretchDialog.modelData.width : Screen.width
+                height: stretchDialog.modelData ? stretchDialog.modelData.height : Screen.height
+                breakType: overlayWindow.breakType
                 remainingSec: overlayWindow.remainingSec
                 totalSec: overlayWindow.totalSec
                 snoozeCount: overlayWindow.snoozeCount

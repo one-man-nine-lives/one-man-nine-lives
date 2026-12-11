@@ -12,7 +12,7 @@
 | Colours | Tabby & Tweed Light | Tabby & Tweed Dark | ✅ suite |
 | Icons | Thumbs & Paws (Breeze for icons not drawn yet) | same | 🚧 suite |
 | Splash | Morning Stretch | same | ✅ suite |
-| Window decoration | Breeze (takes Tabby & Tweed title-bar colours) | same | ✅ Window Perch ready |
+| Window decoration | Window Perch Light (Aurorae edition) | Window Perch Dark (Aurorae edition) | ✅ suite |
 | Plasma style | Breeze (follows the colours) | same | ✅ Night Shift ready |
 | Cursors | Breeze | same | Laser Pointer planned |
 | Lock screen | Breeze lock screen in Tabby & Tweed colours; Catnap wallpaper offered | same | ✅ Catnap ready |

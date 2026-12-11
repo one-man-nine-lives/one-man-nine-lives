@@ -66,7 +66,7 @@ is_allowed_suite_path() {
       return 0 ;;
     */plasma/plasmoids/com.github.techonerd.*)
       return 0 ;;
-    */aurorae/themes/WindowPerch|*/aurorae/themes/WindowPerch/*|*/aurorae/themes/WindowPerchLight|*/aurorae/themes/WindowPerchLight/*|*/aurorae/themes/WindowPerchDark|*/aurorae/themes/WindowPerchDark/*)
+    */aurorae/themes/window-perch-light|*/aurorae/themes/window-perch-light/*|*/aurorae/themes/window-perch-dark|*/aurorae/themes/window-perch-dark/*|*/aurorae/themes/WindowPerch|*/aurorae/themes/WindowPerch/*|*/aurorae/themes/WindowPerchLight|*/aurorae/themes/WindowPerchLight/*|*/aurorae/themes/WindowPerchDark|*/aurorae/themes/WindowPerchDark/*)
       return 0 ;;
     */konsole/NightShift*|*/konsole/Night\ Shift*)
       return 0 ;;
@@ -76,7 +76,7 @@ is_allowed_suite_path() {
       return 0 ;;
     */applications/whiskers.desktop)
       return 0 ;;
-    */icons/hicolor/*/apps/whiskers*)
+    */icons/hicolor/*/apps/whiskers*|*/icons/hicolor/*/apps/lap-time*)
       return 0 ;;
     */systemd/user/whiskers*)
       return 0 ;;

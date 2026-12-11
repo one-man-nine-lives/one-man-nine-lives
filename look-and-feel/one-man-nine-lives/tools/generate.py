@@ -24,14 +24,14 @@ ICONS = SUITE / "icons" / "thumbs-and-paws" / "thumbs-and-paws" / "places" / "sc
 WHISKERS_ICON = SUITE / "whiskers" / "widget" / "contents" / "icons" / "whiskers.svg"
 
 VARIANTS = {
-    "light": dict(palette=LIGHT, name="One Man Nine Lives Light", scheme="TabbyAndTweedLight", deco="WindowPerchLight", cursors="laser-pointer", icons="thumbs-and-paws",
+    "light": dict(palette=LIGHT, name="One Man Nine Lives Light", scheme="TabbyAndTweedLight", deco="window-perch-light", cursors="laser-pointer", icons="thumbs-and-paws",
                   desc="One Man Nine Lives, light: Tabby & Tweed Light colours, Thumbs & Paws icons, Night Shift style, Window Perch decoration and the Morning Stretch splash."),
-    "dark": dict(palette=DARK, name="One Man Nine Lives Dark", scheme="TabbyAndTweedDark", deco="WindowPerchDark", cursors="laser-pointer-dark", icons="thumbs-and-paws-dark",
+    "dark": dict(palette=DARK, name="One Man Nine Lives Dark", scheme="TabbyAndTweedDark", deco="window-perch-dark", cursors="laser-pointer-dark", icons="thumbs-and-paws-dark",
                  desc="One Man Nine Lives, dark: Tabby & Tweed Dark colours, Thumbs & Paws icons, Night Shift style, Window Perch decoration and the Morning Stretch splash."),
 }
 
 # Suite parts: Tabby & Tweed colours, Thumbs & Paws icons, Night Shift Plasma style, Morning Stretch splash.
-# Window Perch decoration (Breeze fork; colours follow the colour scheme live). Laser Pointer cursors (dark cursor in Light, light cursor in Dark). Still Breeze: application style.
+# Window Perch decoration: the Aurorae edition, so a Get New install has it too. Laser Pointer cursors (dark cursor in Light, light cursor in Dark). Still Breeze: application style.
 # The login screen (SDDM) is system-wide and can't be set by a global theme.
 # No [Wallpaper] and no layouts: applying the theme never replaces your wallpaper or touches your panels.
 DEFAULTS = """[kdeglobals][KDE]
@@ -50,8 +50,8 @@ name=night-shift
 cursorTheme={cursors}
 
 [kwinrc][org.kde.kdecoration2]
-library=com.github.techonerd.windowperch
-theme=Window Perch
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__{deco}
 
 [ksplashrc][KSplash]
 Theme=com.github.techonerd.morningstretch
@@ -62,7 +62,7 @@ def metadata(key: str, v: dict) -> dict:
     return {
         "KPackageStructure": "Plasma/LookAndFeel",
         "KPlugin": {
-            "Authors": [{"Email": "22074809+techonerd@users.noreply.github.com", "Name": "techonerd"}],
+            "Authors": [{"Email": "techonerd1.0@gmail.com", "Name": "techonerd"}],
             "Category": "",
             "Description": v["desc"],
             "Id": f"com.github.techonerd.onemanninelives.{key}",
@@ -173,6 +173,9 @@ def main() -> int:
         (pkg / "contents" / "previews").mkdir(parents=True, exist_ok=True)
         (pkg / "metadata.json").write_text(json.dumps(metadata(key, v), indent=4, ensure_ascii=False) + "\n")
         (pkg / "contents" / "defaults").write_text(DEFAULTS.format(scheme=v["scheme"], deco=v["deco"], cursors=v["cursors"], icons=v["icons"]))
+        # ship the colour scheme inside the package, like Breeze does, so applying the theme (by hand
+        # or by Plasma's automatic light/dark switch) always sets Tabby & Tweed colours
+        shutil.copyfile(SUITE / "color-scheme" / "tabby-and-tweed" / f"{v['scheme']}.colors", pkg / "contents" / "colors")
         PLACED.clear()
         svg = desktop(v["palette"])
         prev = pkg / "contents" / "previews"

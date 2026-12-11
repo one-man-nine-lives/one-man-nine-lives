@@ -52,6 +52,12 @@ plasmoid widgets/lap-time "dist/lap-time-$V_LAPTIME.plasmoid"
 # (KDE Store: "Plasma 6 Window Decorations")
 pack window-decoration window-perch "dist/window-perch-$SUITE_VERSION-source.tar.gz" NOTICE   # has its own LICENSE + LICENSES/
 
+# Window Perch, Aurorae edition: SVG themes Get New can install (KDE Store: "Plasma 6 Window
+# Decorations", Uncompress=archive into aurorae/themes), one archive per variant
+for v in light dark; do
+  pack window-decoration/window-perch-aurorae "window-perch-$v" "dist/window-perch-$v-aurorae-$SUITE_VERSION.tar.gz" "${ART[@]}"
+done
+
 # Night Shift plasma style (KDE Store: "Plasma 6 Desktop Themes")
 V_NIGHTSHIFT=$(version plasma-style/night-shift/night-shift/metadata.json)
 pack plasma-style/night-shift night-shift "dist/plasma-style-night-shift-$V_NIGHTSHIFT.tar.gz" "${CODE[@]}"

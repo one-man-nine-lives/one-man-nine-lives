@@ -2,15 +2,15 @@
 
 *Your lap time / the cat claiming your lap.*
 
-**Status:** planned. Nothing to install yet.
+**Status:** v0.1.0.
 
 A panel widget that counts how long you've been working. When it's break time, Casper strolls onto the screen and sits on your work until you take a break. It only counts real work: time spent idle or with the screen locked doesn't count.
 
 ## Breaks
 | Break | Default | Based on | Overlay |
 |---|---|---|---|
-| **Eye break** | 20 s every 20 min | 20-20-20 rule (look about 6 m / 20 ft away) | Smaller card on the active screen that does not dim your work, with a short countdown and eye-resting tip. |
-| **Stretch break** | 5 min every 50 min | Common ergonomics guidance (a short break every 30–60 min) | Dimmed full-screen glass covering every screen. Casper sits in the middle, stretches, then naps, with a countdown and a stretch tip. |
+| **Eye break** | 20 s every 20 min | 20-20-20 rule (look about 6 m / 20 ft away) | Smaller card on the active screen that does not dim your work. Casper sits and follows a moth with his eyes while you look far away. |
+| **Stretch break** | 5 min every 50 min | Common ergonomics guidance (a short break every 30–60 min) | Dimmed full-screen glass covering every screen. Casper stretches the way cats do and you copy him: front stretch, back-leg stretch, hump up, about 20 s each, round and round. |
 
 Both breaks are configurable: on/off, interval and length (1–240 min), plus a custom name per break.
 
@@ -37,7 +37,7 @@ systemctl --user enable --now laptime-idle.service
 - **Don't disturb:** no full-screen overlay while Plasma's Do Not Disturb is on, during presentation mode, or while a full-screen app or call is active. A quiet panel badge appears instead.
 - **Pause:** pause for 1 h, or until tomorrow, from the panel popup.
 - **Stats:** the popup shows today's work time, breaks taken and breaks skipped. Stats stay local, with no network.
-- **Looks:** follows the system light/dark theme. Casper is white, and in light mode he gets an outline (see `tasks/media.md`). Placeholder art is used until the media pass.
+- **Looks:** follows the system light/dark theme. Casper is white, and in light mode he gets an outline. His art is drawn by `tools/casper_art.py` from the Doorstep parts. The moth and the stretches hold still when Plasma's animations are turned off.
 
 ## Licence and credit
 © 2026 techonerd, part of [One Man Nine Lives](https://github.com/one-man-nine-lives/one-man-nine-lives).

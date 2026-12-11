@@ -14,6 +14,8 @@ Colours: Tabby & Tweed palette only (color-scheme/tabby-and-tweed/tools/generate
 
 Run: python3 -I icons/thumbs-and-paws/tools/generate.py
 """
+import configparser
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -26,10 +28,11 @@ sys.path.append(str(ROOT / "sddm" / "doorstep" / "tools"))
 import casper_parts  # noqa: E402
 
 THEMES = {
-    "thumbs-and-paws": dict(name="Thumbs & Paws", dark=False, inherits="breeze,hicolor",
+    "thumbs-and-paws": dict(name="Thumbs & Paws", dark=False, inherits="breeze,hicolor", breeze=["breeze"],
                             comment="One Man Nine Lives icons: tabby folders and a white cat who won't let you work. "
                                     "For light colour schemes."),
     "thumbs-and-paws-dark": dict(name="Thumbs & Paws Dark", dark=True, inherits="breeze-dark,hicolor",
+                                 breeze=["breeze-dark", "breeze"],
                                  comment="One Man Nine Lives icons: tabby folders and a white cat who won't let you "
                                          "work. For dark colour schemes."),
 }
@@ -274,12 +277,45 @@ def a_file_manager(t):
     return svg(cab + inside + head(t, 25, 30.4, 0.8) + paw(t, 34, 34.6, 0.9) + cab[cab.index('<rect x="8"'):])
 
 
+def silhouette(t, strokes, dots):
+    """Coat shapes with one outline round the lot: every rim first, then every fill.
+    strokes: [(points, width)], dots: [(cx, cy, r)]."""
+    def d(pts):
+        return "M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in pts)
+    out = []
+    for colour, grow in (((t["rim"], 2.2),) if t["rim"] else ()) + ((t["coat"], 0),):
+        out += [f'<path d="{d(p)}" fill="none" stroke="{colour}" stroke-width="{w + grow:.2f}" stroke-linecap="round" '
+                'stroke-linejoin="round"/>' for p, w in strokes]
+        out += [f'<circle cx="{x}" cy="{y}" r="{r + grow / 2:.2f}" fill="{colour}"/>' for x, y, r in dots]
+    return "".join(out)
+
+
 def a_preferences(t):
+    # Casper stands up at the left and reaches for the gear with both front paws, just touching
+    # its teeth like a toy; one short arc says it is turning
+    gx, gy, g = 45.5, 27, 0.62
     teeth = "".join(f'<rect x="28.5" y="7" width="7" height="10" rx="1.5" fill="{SLATE}" transform="rotate({a} 32 32)"/>'
                     for a in range(0, 360, 45))
-    gear = (teeth + f'<circle cx="32" cy="32" r="17" fill="{SLATE}"/><circle cx="32" cy="32" r="7.5" fill="{FRONT}"/>'
-            f'<circle cx="32" cy="32" r="3.5" fill="{SLATE_DEEP}"/>')
-    return svg(gear)
+    gear = (f'<g transform="translate({gx - 32 * g:.2f} {gy - 32 * g:.2f}) scale({g})">'
+            + teeth + f'<circle cx="32" cy="32" r="17" fill="{SLATE}"/><circle cx="32" cy="32" r="7.5" fill="{FRONT}"/>'
+            f'<circle cx="32" cy="32" r="3.5" fill="{SLATE_DEEP}"/></g>')
+    spin = (f'<path d="M{gx + 4:.1f} {gy - 18.5:.1f} A19 19 0 0 1 {gx + 14.5:.1f} {gy - 11:.1f}" fill="none" '
+            f'stroke="{SLATE_LIGHT}" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>')
+    far_foot = (f'<path d="M9.5 56.2 L15 57.6" fill="none" stroke="{t["rim"] or t["shade"]}" stroke-width="5.4" '
+                'stroke-linecap="round"/>' if t["rim"] else "") + \
+               f'<path d="M9.5 56.2 L15 57.6" fill="none" stroke="{t["shade"]}" stroke-width="3.4" stroke-linecap="round"/>'
+    body = silhouette(t, [
+        ([(10, 51.5), (5, 54), (2.8, 48.5), (4.2, 42.5)], 3.0),      # tail, out behind and curling up
+        ([(13, 49), (15.6, 41), (17.4, 33.5), (17.8, 29)], 9.0),     # torso and neck, upright, one piece up to the chin
+        ([(14, 55.4), (21, 57.4)], 3.6),                            # near hind foot, flat on the floor
+        ([(19.5, 35.5), (24.5, 32), (28.6, 29.6)], 3.2),              # front legs out from the chest, paws on the teeth
+        ([(19, 39), (24, 37.2), (28.8, 36)], 3.2),
+    ], [(13.2, 50.2, 6.4)])                                         # haunch
+    detail = (f'<path d="M10.6 47.5 Q12.5 52.8 17.6 53.4" fill="none" stroke="{t["shade"]}" stroke-width="1.4" '
+              'stroke-linecap="round"/>')
+    floor = (f'<path d="M5 59.4 Q15 58 25 59.4" fill="none" stroke="{SLATE_LIGHT}" stroke-width="1.1" '
+             'stroke-linecap="round" opacity="0.55"/>')
+    return svg(gear + spin + floor + far_foot + body + detail + head(t, 17.6, 23.5, 0.64, eyes="open", tilt=10))
 
 
 def a_search(t):
@@ -505,15 +541,98 @@ CONTEXTS = {"places": "Places", "apps": "Applications", "devices": "Devices", "a
             "mimetypes": "MimeTypes"}
 
 
-def index_theme(meta):
-    dirs = [f"{c}/{s}" for c in CONTEXTS for s in ("16", "22", "scalable")]
+def index_theme(meta, extra=None):
+    """extra: {dir: {key: value}} for the Breeze icons copied in by keep_breeze()."""
+    extra = extra or {}
+    dirs = [f"{c}/{s}" for c in CONTEXTS for s in ("16", "22", "scalable")] + sorted(extra)
     out = [f"[Icon Theme]\nName={meta['name']}\nComment={meta['comment']}\nInherits={meta['inherits']}\n"
            f"Example=folder\nFollowsColorScheme=true\nDirectories={','.join(dirs)}\n"]
     for c, label in CONTEXTS.items():
         for s in ("16", "22"):
             out.append(f"\n[{c}/{s}]\nSize={s}\nContext={label}\nType=Fixed\n")
         out.append(f"\n[{c}/scalable]\nSize=64\nMinSize=32\nMaxSize=512\nContext={label}\nType=Scalable\n")
+    for d in sorted(extra):
+        out.append(f"\n[{d}]\n" + "".join(f"{k}={v}\n" for k, v in extra[d].items()))
     return "".join(out)
+
+
+# ---------------------------------------------------------------- Breeze names we must not capture
+# KDE's icon loader (KIconLoaderPrivate::findMatchingIcon in kiconthemes) finishes every fallback in
+# a theme before it looks in the inherited one: "audio-volume-high" -> "audio-volume" -> "audio" ->
+# "audio-x-generic". So a partial theme that ships audio-x-generic turns Breeze's speaker icons into
+# a music file, folder-blue into our plain folder, and so on. For every Breeze name that would land
+# on one of ours, we copy Breeze's own icon in, so the exact name is found first. Breeze icons are
+# LGPL-3.0-or-later (credited in NOTICE). BREEZE_ICONS overrides where Breeze is read from.
+MEDIA_TYPES = {"text", "application", "image", "audio", "inode", "video", "message", "model", "multipart",
+               "x-content", "x-epoc"}
+BREEZE_ICONS = Path(os.environ.get("BREEZE_ICONS", "/usr/share/icons"))
+FALLBACK = "breeze"   # folder inside our theme that holds the copied Breeze icons
+
+
+def lands_on(name, ours):
+    """The icon of ours that KIconLoader picks for `name` inside our theme, or None (mirrors kiconthemes)."""
+    generic, sym, cur = name.endswith("-x-generic"), name.endswith("-symbolic"), name
+    while cur:
+        if cur in ours:
+            return cur
+        if generic:
+            return None
+        if sym:
+            cur = cur[:-len("-symbolic")]
+            if cur in ours:
+                return cur
+        r = cur.rfind("-")
+        if r > 1:
+            cur = cur[:r]
+            if cur.endswith("-x"):
+                cur = cur[:-2]
+            if sym:
+                cur += "-symbolic"
+        elif cur in MEDIA_TYPES:
+            cur, generic = cur + "-x-generic", True
+        else:
+            return None
+    return None
+
+
+def breeze_index(theme):
+    cp = configparser.ConfigParser(interpolation=None, strict=False)
+    cp.optionxform = str
+    cp.read(BREEZE_ICONS / theme / "index.theme", encoding="utf-8")
+    return cp
+
+
+def keep_breeze(root, sources):
+    """Copy every Breeze icon that our names would otherwise capture. Returns {dir: index.theme keys}."""
+    ours = {p.stem for p in root.rglob("*.svg")}
+    where = {}   # name -> (theme, [relative dirs]) from the first theme that has it, as Plasma would
+    for theme in sources:
+        base = BREEZE_ICONS / theme
+        if not (base / "index.theme").exists():
+            sys.exit(f"Breeze icons not found at {base}: install breeze-icon-theme or set BREEZE_ICONS")
+        for f in base.rglob("*.svg"):
+            if f.stem in where and where[f.stem][0] != theme:
+                continue
+            where.setdefault(f.stem, (theme, []))[1].append(f.parent.relative_to(base).as_posix())
+    extra, copied = {}, 0
+    for name, (theme, dirs) in where.items():
+        if name in ours or not lands_on(name, ours):
+            continue
+        idx = breeze_index(theme)
+        for d in dirs:
+            if not idx.has_section(d):
+                continue
+            dst = root / FALLBACK / d
+            dst.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(BREEZE_ICONS / theme / d / f"{name}.svg", dst / f"{name}.svg")
+            extra[f"{FALLBACK}/{d}"] = dict(idx[d])
+            copied += 1
+    now = {p.stem for p in root.rglob("*.svg")}
+    left = sorted(n for n in where if n not in now and lands_on(n, now))
+    if left:
+        sys.exit(f"{root.name}: still captured: {', '.join(left[:20])}")
+    print(f"{root.name}: kept {copied} Breeze files for {len({p.stem for p in (root / FALLBACK).rglob('*.svg')})} names")
+    return extra
 
 
 def build(theme_id, meta):
@@ -533,7 +652,8 @@ def build(theme_id, meta):
             p = root / SYMBOLIC_CONTEXT[name] / size
             p.mkdir(parents=True, exist_ok=True)
             (p / f"{name}.svg").write_text(symbolic(d), encoding="utf-8")
-    (root / "index.theme").write_text(index_theme(meta), encoding="utf-8")
+    extra = keep_breeze(root, meta["breeze"])
+    (root / "index.theme").write_text(index_theme(meta, extra), encoding="utf-8")
 
 
 def main():

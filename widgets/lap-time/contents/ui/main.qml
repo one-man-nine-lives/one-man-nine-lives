@@ -415,11 +415,14 @@ PlasmoidItem {
             }
         }
 
+        // Casper curled up asleep inside the countdown ring
         Kirigami.Icon {
             anchors.centerIn: parent
             width: parent.width - 8
             height: parent.height - 8
-            source: "chronometer"
+            source: Qt.resolvedUrl("../icons/lap-time-symbolic.svg")
+            isMask: true
+            color: Kirigami.Theme.textColor
         }
     }
 
@@ -428,10 +431,13 @@ PlasmoidItem {
     // ----------------------------------------------------
     fullRepresentation: Item {
         id: popupRoot
-        implicitWidth: Kirigami.Units.gridUnit * 20
-        implicitHeight: Math.max(Kirigami.Units.gridUnit * 23, popupLayout.implicitHeight + Kirigami.Units.gridUnit * 2)
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 18
-        Layout.minimumHeight: Kirigami.Units.gridUnit * 20
+        // sized to its content: no empty space, and it can't be dragged bigger than that
+        implicitWidth: Math.max(Kirigami.Units.gridUnit * 17, popupLayout.implicitWidth + Kirigami.Units.gridUnit * 2)
+        implicitHeight: popupLayout.implicitHeight + Kirigami.Units.gridUnit * 2
+        Layout.minimumWidth: implicitWidth
+        Layout.maximumWidth: implicitWidth
+        Layout.minimumHeight: implicitHeight
+        Layout.maximumHeight: implicitHeight
         Layout.preferredWidth: implicitWidth
         Layout.preferredHeight: implicitHeight
 
@@ -447,7 +453,7 @@ PlasmoidItem {
                 spacing: Kirigami.Units.smallSpacing
 
                 Kirigami.Icon {
-                    source: "chronometer"
+                    source: Qt.resolvedUrl("../icons/lap-time-symbolic.svg")
                     Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                     Layout.preferredHeight: Layout.preferredWidth
                     isMask: true
@@ -502,7 +508,7 @@ PlasmoidItem {
             // Card 1: Eye Break
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: eyeCardLayout.implicitHeight + Kirigami.Units.largeSpacing
+                implicitHeight: eyeCardLayout.implicitHeight + Kirigami.Units.largeSpacing * 2 + 2
                 radius: Kirigami.Units.cornerRadius
                 clip: true
                 color: root.tint(root.monoFg, 0.04)
@@ -512,19 +518,23 @@ PlasmoidItem {
                 RowLayout {
                     id: eyeCardLayout
                     anchors.fill: parent
-                    anchors.margins: Kirigami.Units.smallSpacing * 1.5
+                    anchors.margins: Kirigami.Units.largeSpacing
+                    anchors.bottomMargin: Kirigami.Units.largeSpacing + 2
 
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
 
                         PlasmaComponents3.Label {
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
                             text: root.eyeLabel
                             font.weight: Font.Medium
                             color: root.monoFg
                         }
 
                         PlasmaComponents3.Label {
+                            Layout.fillWidth: true
                             text: root.eyeEnabled ? i18n("in %1", root.formatTimeRemaining(root.eyeSecRemaining)) : i18n("Disabled")
                             color: root.eyeEnabled ? root.monoFg : root.monoMuted
                             font: Kirigami.Theme.smallFont
@@ -532,6 +542,8 @@ PlasmoidItem {
                     }
 
                     PlasmaComponents3.Button {
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        icon.name: "media-playback-start"
                         text: i18n("Take Now")
                         enabled: root.eyeEnabled && root.activeBreakType === ""
                         onClicked: root.triggerEyeBreak()
@@ -552,7 +564,7 @@ PlasmoidItem {
             // Card 2: Stretch Break
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: stretchCardLayout.implicitHeight + Kirigami.Units.largeSpacing
+                implicitHeight: stretchCardLayout.implicitHeight + Kirigami.Units.largeSpacing * 2 + 2
                 radius: Kirigami.Units.cornerRadius
                 clip: true
                 color: root.tint(root.monoFg, 0.04)
@@ -562,19 +574,23 @@ PlasmoidItem {
                 RowLayout {
                     id: stretchCardLayout
                     anchors.fill: parent
-                    anchors.margins: Kirigami.Units.smallSpacing * 1.5
+                    anchors.margins: Kirigami.Units.largeSpacing
+                    anchors.bottomMargin: Kirigami.Units.largeSpacing + 2
 
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
 
                         PlasmaComponents3.Label {
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
                             text: root.stretchLabel
                             font.weight: Font.Medium
                             color: root.monoFg
                         }
 
                         PlasmaComponents3.Label {
+                            Layout.fillWidth: true
                             text: root.stretchEnabled ? i18n("in %1", root.formatTimeRemaining(root.stretchSecRemaining)) : i18n("Disabled")
                             color: root.stretchEnabled ? root.monoFg : root.monoMuted
                             font: Kirigami.Theme.smallFont
@@ -582,6 +598,8 @@ PlasmoidItem {
                     }
 
                     PlasmaComponents3.Button {
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        icon.name: "media-playback-start"
                         text: i18n("Take Now")
                         enabled: root.stretchEnabled && root.activeBreakType === ""
                         onClicked: root.triggerStretchBreak()
@@ -629,8 +647,6 @@ PlasmoidItem {
                     onClicked: root.resumeWork()
                 }
             }
-
-            Item { Layout.fillHeight: true }
 
             // Today's Ergonomics Stats
             Rectangle {

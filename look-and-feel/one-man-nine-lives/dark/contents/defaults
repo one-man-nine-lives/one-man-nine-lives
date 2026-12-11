@@ -14,8 +14,8 @@ name=night-shift
 cursorTheme=laser-pointer-dark
 
 [kwinrc][org.kde.kdecoration2]
-library=com.github.techonerd.windowperch
-theme=Window Perch
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__window-perch-dark
 
 [ksplashrc][KSplash]
 Theme=com.github.techonerd.morningstretch

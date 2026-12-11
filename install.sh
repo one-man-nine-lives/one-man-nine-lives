@@ -140,12 +140,9 @@ old_paths=(
   "${DATA_DIR}/aurorae/themes/WindowPerch"
   "${DATA_DIR}/aurorae/themes/WindowPerchLight"
   "${DATA_DIR}/aurorae/themes/WindowPerchDark"
-  "${DATA_DIR}/konsole/Night Shift Light.profile"
-  "${DATA_DIR}/konsole/Night Shift Dark.profile"
-  "${DATA_DIR}/konsole/NightShiftLight.colorscheme"
-  "${DATA_DIR}/konsole/NightShiftDark.colorscheme"
-  "${DATA_DIR}/plasma/desktoptheme/night-shift"
 )
+# (only paths nothing installs any more: current files are replaced by their own section, so a
+# partial install such as `./install.sh lap-time` never removes another component)
 for old_p in "${old_paths[@]}"; do
   if [[ -e "$old_p" ]]; then
     if (( dry_run )); then
@@ -338,6 +335,11 @@ fi
 # 7. Window Decoration: Window Perch
 if (( install_window_perch )); then
   echo "Installing Window Perch window decoration..."
+  # The Aurorae edition (SVG, Light + Dark) installs per user; pick it in System Settings ->
+  # Window Decorations. The compiled edition needs sudo, so its commands are printed at the end.
+  for v in light dark; do
+    install_dir "window-decoration/window-perch-aurorae/window-perch-$v" "$DATA_DIR/aurorae/themes/window-perch-$v"
+  done
   # Window Perch is a compiled KWin plugin (Breeze fork): it installs system-wide with sudo,
   # so this script only prints the commands (see the summary at the end).
   if [[ ! -e /usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3/com.github.techonerd.windowperch.so ]]; then
@@ -354,6 +356,9 @@ if (( install_widgets )); then
   fi
 
   install_dir "widgets/lap-time" "$DATA_DIR/plasma/plasmoids/com.github.techonerd.laptime"
+  # its icon by name, for the widget list and About page
+  install_file "widgets/lap-time/contents/icons/lap-time.svg" "$DATA_DIR/icons/hicolor/scalable/apps/lap-time.svg" 644
+  install_file "widgets/lap-time/contents/icons/lap-time-symbolic.svg" "$DATA_DIR/icons/hicolor/scalable/apps/lap-time-symbolic.svg" 644
   if (( ! dry_run )); then
     rm -rf "$DATA_DIR/plasma/plasmoids/com.github.techonerd.laptime/tools" "$DATA_DIR/plasma/plasmoids/com.github.techonerd.laptime/preview" \
            "$DATA_DIR/plasma/plasmoids/com.github.techonerd.laptime/README.md" "$DATA_DIR/plasma/plasmoids/com.github.techonerd.laptime/REVIEW.md" \

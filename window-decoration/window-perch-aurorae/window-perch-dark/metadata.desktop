@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Window Perch Dark
+Comment=Window Perch for Get New: cat-head title-bar buttons, part of One Man Nine Lives
+X-KDE-PluginInfo-Author=techonerd
+X-KDE-PluginInfo-Email=techonerd1.0@gmail.com
+X-KDE-PluginInfo-Name=window-perch-dark
+X-KDE-PluginInfo-Version=0.1.0
+X-KDE-PluginInfo-Website=https://github.com/one-man-nine-lives/one-man-nine-lives
+X-KDE-PluginInfo-Category=
+X-KDE-PluginInfo-Depends=
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+X-KDE-PluginInfo-EnabledByDefault=true
