@@ -26,7 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "color-scheme" / "tabby-and-tweed" / "tools"))
-from generate import CASPER_DARK, CASPER_LIGHT, DARK, LIGHT  # noqa: E402
+from generate import CASPER_DARK, CASPER_LIGHT, DARK, LIGHT, WINDOW_BUTTONS  # noqa: E402
 sys.path.append(str(ROOT / "sddm" / "doorstep" / "tools"))
 import casper_parts  # noqa: E402
 
@@ -52,6 +52,8 @@ SCREEN = DARK["view"]
 ROSE = CASPER_LIGHT["inner_ear"]
 EYE = CASPER_LIGHT["eye"]
 LED = DARK["positive"]
+BLUE, TEAL = WINDOW_BUTTONS["keep_below"], WINDOW_BUTTONS["shade"]
+RED = LIGHT["negative"]
 TYPE = {"text": SLATE, "image": LIGHT["positive"], "audio": LIGHT["neutral"], "video": LIGHT["negative"],
         "pdf": LIGHT["negative"], "script": LIGHT["link"]}
 
@@ -104,14 +106,16 @@ def paw(t, cx, cy, k=1.0):
                       f'stroke-width="{0.6 * k:.2f}" stroke-linecap="round"/>' for d in (-1.1, 1.1)))
 
 
+TOES = ((-5.3, -2.3, 1.35, 2.0, -24), (-2.1, -5.5, 1.45, 2.2, -7), (2.1, -5.5, 1.45, 2.2, 7), (5.3, -2.3, 1.35, 2.0, 24))
+
+
 def paw_print(cx, cy, k, color):
-    """The suite mark: main pad and four toes."""
-    toes = [(-4.6, -3.4, 1.6), (-1.6, -6.0, 1.7), (1.6, -6.0, 1.7), (4.6, -3.4, 1.6)]
-    return (f'<path d="M{cx - 4.2 * k:.2f} {cy + 2.6 * k:.2f} q0 {-4.6 * k:.2f} {4.2 * k:.2f} {-4.6 * k:.2f} '
-            f'q{4.2 * k:.2f} 0 {4.2 * k:.2f} {4.6 * k:.2f} q0 {1.8 * k:.2f} {-2 * k:.2f} {1.8 * k:.2f} '
-            f'q{-2.2 * k:.2f} {-0.8 * k:.2f} {-4.4 * k:.2f} 0 q{-2 * k:.2f} 0 {-2 * k:.2f} {-1.8 * k:.2f} Z" fill="{color}"/>'
-            + "".join(f'<ellipse cx="{cx + x * k:.2f}" cy="{cy + y * k:.2f}" rx="{r * k:.2f}" ry="{r * 1.25 * k:.2f}" '
-                      f'fill="{color}"/>' for x, y, r in toes))
+    """A cat's paw print: a three-lobed main pad and four separate oval toes fanned round it."""
+    pad = ("M0 -2.3 C1.8 -2.3 2.6 -0.8 3.8 0.5 C5.2 2 4.9 4.6 2.9 4.7 C1.8 4.75 1.1 4 0 4 C-1.1 4 -1.8 4.75 -2.9 4.7 "
+           "C-4.9 4.6 -5.2 2 -3.8 0.5 C-2.6 -0.8 -1.8 -2.3 0 -2.3 Z")
+    return (f'<g transform="translate({cx} {cy}) scale({k})" fill="{color}"><path d="{pad}"/>'
+            + "".join(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" transform="rotate({a} {x} {y})"/>' for x, y, rx, ry, a in TOES)
+            + "</g>")
 
 
 # ---------------------------------------------------------------- emblem glyphs (16-unit box, stroked)
@@ -131,8 +135,39 @@ GLYPHS = {
     "public": "M3 13.6 A5 5 0 0 1 13 13.6",
     "locked": "M3.6 7.2 H12.4 V14 H3.6 Z M5.4 7.2 V5.2 A2.6 2.6 0 0 1 10.6 5.2 V7.2",
     "temp": "M8 4.8 V8.2 L10.6 9.6",
+    "games": "M4.8 4.2 H11.2 C13 4.2 14 5.4 14.2 7.2 L14.7 10.8 C14.9 12.6 12.9 13.2 12 11.8 L10.9 10.2 H5.1 L4 11.8 "
+             "C3.1 13.2 1.1 12.6 1.3 10.8 L1.8 7.2 C2 5.4 3 4.2 4.8 4.2 Z",
+    "mail": "M2 3.8 H14 V12.4 H2 Z M2.4 4.4 L8 9 L13.6 4.4",
+    "book": "M8 4.4 C6.4 3.2 4 3 2 3.4 V12.2 C4 11.8 6.4 12 8 13.2 C9.6 12 12 11.8 14 12.2 V3.4 C12 3 9.6 3.2 8 4.4 Z M8 4.4 V13",
+    "phone": "M4.8 1.8 H11.2 V14.2 H4.8 Z M7.4 11.9 H8.6",
+    "script": "M3 4 L7 8 L3 12 M8.6 12.4 H13.4",
+    "print": "M4.4 6 V2.2 H11.6 V6 M4.4 11.4 H2.2 V6 H13.8 V11.4 H11.6 M4.4 9.2 H11.6 V14 H4.4 Z",
+    "root": "M10.6 2.2 L5.4 13.8",
+    "important": "M8 2.2 V9.4",
+    "server": "M2.4 2.6 H13.6 V7 H2.4 Z M2.4 9 H13.6 V13.4 H2.4 Z M8.4 4.8 H11 M8.4 11.2 H11",
+    "activities": "M2.6 2.6 H6.6 V6.6 H2.6 Z M9.4 2.6 H13.4 V6.6 H9.4 Z M2.6 9.4 H6.6 V13.4 H2.6 Z M9.4 9.4 H13.4 V13.4 H9.4 Z",
+    "calculate": "M3.4 2 H12.6 V14 H3.4 Z M6 5 H10",
+    "chart": "M2.4 2.4 V13.6 H13.8 M5.8 10.8 V8.4 M8.8 10.8 V4.8 M11.8 10.8 V6.6",
+    "database": "M3 4 C3 1.6 13 1.6 13 4 C13 6.4 3 6.4 3 4 Z M3 4 V12 C3 14.4 13 14.4 13 12 V4 M3 8 C3 10.4 13 10.4 13 8",
+    "package": "M2.4 5 L8 2 L13.6 5 V11 L8 14 L2.4 11 Z M2.4 5 L8 8 L13.6 5 M8 8 V14",
+    "design": "M2.8 13.2 L3.6 9.8 L10.8 2.6 L13.4 5.2 L6.2 12.4 Z M9 4.4 L11.6 7",
+    "extension": "M2.6 5.6 H5.4 A1.9 1.9 0 1 1 9 5.6 H11 V8 A1.9 1.9 0 1 1 11 11.4 V14 H2.6 Z",
+    "globe": "M8 2 A6 6 0 1 1 7.99 2 Z M2.2 8 H13.8 M8 2 C4.6 5.6 4.6 10.4 8 14 C11.4 10.4 11.4 5.6 8 2",
+    "language": "M3 13.2 L8 2.8 L13 13.2 M4.9 9.4 H11.1",
+    "notes": "M2.6 2.6 H13.4 V9.6 L9.6 13.4 H2.6 Z M9.6 13.4 V9.6 H13.4 M5.4 6 H10.6",
+    "podcast": "M6 3.8 A2 2 0 0 1 10 3.8 V7.4 A2 2 0 0 1 6 7.4 Z M3.4 7.4 A4.6 4.6 0 0 0 12.6 7.4 M8 12 V14.2",
+    "presentation": "M1.8 2.6 H14.2 M3 2.6 V10.2 H13 V2.6 M8 10.2 V11.8 L5.4 14.2 M8 11.8 L10.6 14.2",
+    "sign": "M2.2 9.6 C3.4 3.4 6.6 2 6 5.6 C5.4 9.4 3.8 11.2 5.8 9.6 C7.8 7.8 8 10.6 9.6 9.4 C10.8 8.4 11.6 9.8 13.8 9 M2.4 13.4 H13.6",
+    "table": "M2.2 3 H13.8 V13 H2.2 Z M2.2 6.4 H13.8 M2.2 9.7 H13.8 M6.2 3 V13",
+    "trash": "M3 4.4 H13 M6.2 4.4 V2.4 H9.8 V4.4 M4.2 4.4 L5 14 H11 L11.8 4.4",
+    "unlocked": "M3.6 7.2 H12.4 V14 H3.6 Z M5.4 7.2 V4.6 A2.6 2.6 0 0 1 10.4 3.6",
+    "build": "M2.8 13.2 L8.6 7.4 M6.4 4.4 L9 1.8 L14.2 7 L11.6 9.6 Z",
 }
 GLYPH_FILLS = {  # filled details on top of the stroked lines
+    "games": '<circle cx="5.2" cy="7.2" r="1.15"/><circle cx="10.8" cy="7.2" r="1.15"/>',
+    "important": '<circle cx="8" cy="13.2" r="1.3"/>',
+    "server": '<circle cx="5" cy="4.8" r="0.9"/><circle cx="5" cy="11.2" r="0.9"/>',
+    "calculate": "".join(f'<circle cx="{x}" cy="{y}" r="0.9"/>' for x in (6, 10) for y in (8.4, 11.4)),
     "pictures": '<circle cx="11" cy="6" r="1.3"/>',
     "music": '<ellipse cx="4.6" cy="12.2" rx="2" ry="1.7"/><ellipse cx="11.4" cy="10.8" rx="2" ry="1.7"/>',
     "videos": '<path d="M6.4 5.6 V10.4 L10.6 8 Z"/>',
@@ -450,6 +485,207 @@ def d_drive(t, removable=False):
     return svg(dev + silhouette(t, [], paths=[loaf]) + crease + head(t, 21, 22, 0.9, tilt=-8) + paw(t, 26, 27, 0.9))
 
 
+def sitting_front(t, cx, floor, k=1.0):
+    """Casper sitting and facing us: both front paws together in front, haunches either side, tail round him."""
+    def q(x, y):
+        return (cx + x * k, floor + y * k)
+    # one outline round everything, paws included; inside it only three lines, for the two front legs
+    body = silhouette(t, [(curve(q(5.4, -1.8), q(12, -0.4), q(14, -4.4), q(10.8, -8.4)), 2.7 * k)],
+                      dots=[(*q(x, -1.5), r * k) for x, r in ((-6.6, 2.0), (-2.5, 2.5), (2.5, 2.5), (6.6, 2.0))],
+                      paths=[placed("M-4.2 -14 C-4.6 -11 -7.8 -8.2 -8.2 -4.2 C-8.4 -1.6 -7.4 0 -5.6 0 L5.6 0 C7.4 0 8.4 -1.6 8.2 -4.2 "
+                                    "C7.8 -8.2 4.6 -11 4.2 -14 Z", cx, floor, k)])
+    legs = placed("M-3.9 -7.2 C-3.5 -5 -5.2 -3.6 -5 -0.6 M3.9 -7.2 C3.5 -5 5.2 -3.6 5 -0.6 M0 -5.4 L0 0.2", cx, floor, k)
+    return (body + f'<path d="{legs}" fill="none" stroke="{t["rim"] or t["inside"]}" stroke-width="{LINE * 0.85:.2f}" stroke-linecap="round"/>'
+            + head(t, *q(0, -17.6), 0.84 * k, eyes="open"))
+
+
+def bubble(text_path, cx, cy, r, fill, stroke, width):
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}"/>'
+            f'<path d="{text_path}" fill="none" stroke="{stroke}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def a_browser(t):
+    # the world is a ball of wool: the strands run along its meridians and parallels, and one has come loose
+    deep, light = blend(BLUE, INK, 0.42), blend(BLUE, PAPER, 0.45)
+    cx, cy, r = 32, 29.5, 25.5
+    def meridian(w):
+        return f"M{cx} {cy - r} A{abs(w):.2f} {r} 0 0 {1 if w > 0 else 0} {cx} {cy + r}"
+    def parallel(y, bend):
+        x = math.sqrt(r * r - y * y)
+        return f"M{cx - x:.2f} {cy + y:.2f} Q{cx} {cy + y + bend:.2f} {cx + x:.2f} {cy + y:.2f}"
+    winds = " ".join(meridian(w) for w in (-21.5, -17.5, -9.5, -5.5, 5.5, 9.5, 17.5, 21.5))
+    bands = [(-14, 5), (0, 0), (14, -5)]
+    belt = "".join(f'<path d="{" ".join(parallel(y + d, b) for d in (-2.4, 0, 2.4))}" fill="none" stroke="{c}" stroke-width="{w}"/>'
+                   for y, b in bands for c, w in ((deep, 3.6), (light, 1.5)))
+    return svg(f'<path d="M47 49 C53 54 59 52 58 57 C57 60.6 46 60 36 60 C24 60 18 57.4 8 59.6" fill="none" stroke="{deep}" stroke-width="2.6" stroke-linecap="round"/>'
+               f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{BLUE}"/>'
+               f'<path d="{winds}" fill="none" stroke="{deep}" stroke-width="1.3"/>' + belt
+               + f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{deep}" stroke-width="1.4"/>')
+
+
+def a_mail(t):
+    # Casper has posted himself
+    back = (f'<path d="M5 27 L30 7.4 a3.2 3.2 0 0 1 4 0 L59 27 V40 H5 Z" fill="{BLUE}" stroke="{PAPER_EDGE}" stroke-width="1.2" stroke-linejoin="round"/>')
+    front = (f'<path d="M5 27 L32 45 L59 27 V54 a3.5 3.5 0 0 1 -3.5 3.5 H8.5 a3.5 3.5 0 0 1 -3.5 -3.5 Z" fill="{PAPER}" '
+             f'stroke="{PAPER_EDGE}" stroke-width="1.2" stroke-linejoin="round"/>'
+             f'<path d="M7 56 L25.6 41.2 M57 56 L38.4 41.2" fill="none" stroke="{PAPER_EDGE}" stroke-width="1.2" stroke-linecap="round"/>')
+    chest = silhouette(t, [([(32, 34), (32, 44)], 13)])
+    return svg(back + chest + head(t, 32, 26, 1.25, eyes="open") + front + paw(t, 22, 37.2, 1.15) + paw(t, 42, 37.2, 1.15))
+
+
+def a_calculator(t):
+    # the buttons are the pads of a paw; the display shows his lives
+    k, cx, cy = 2.4, 32, 45
+    def at(x, y):
+        return cx + x * k, cy + y * k
+    marks = ""
+    for (x, y), m in zip((at(x, y) for x, y, *_ in TOES), "+-x/"):
+        r = 1.7
+        d = {"+": f"M{x - r} {y} H{x + r} M{x} {y - r} V{y + r}", "-": f"M{x - r} {y} H{x + r}",
+             "x": f"M{x - 1.4} {y - 1.4} L{x + 1.4} {y + 1.4} M{x + 1.4} {y - 1.4} L{x - 1.4} {y + 1.4}",
+             "/": f"M{x - 1.2} {y + 1.8} L{x + 1.2} {y - 1.8}"}[m]
+        marks += f'<path d="{d}" stroke="{INK}" stroke-width="1.2" stroke-linecap="round"/>'
+    marks += f'<path d="M28.8 47 H35.2 M28.8 50.6 H35.2" stroke="{INK}" stroke-width="1.6" stroke-linecap="round"/>'
+    return svg(f'<rect x="11" y="4" width="42" height="56" rx="5" fill="{SLATE}"/>'
+               f'<rect x="16" y="9" width="32" height="13" rx="2" fill="{LED}"/>'
+               f'<path d="M43.6 14.6 A2.4 2.4 0 1 1 38.8 14.6 A2.4 2.4 0 1 1 43.6 14.6 C43.6 17.4 42.8 18.8 40.6 19.2" fill="none" '
+               f'stroke="{INK}" stroke-width="1.6" stroke-linecap="round"/>' + paw_print(cx, cy, k, ROSE) + marks)
+
+
+def a_calendar(t):
+    # a paw print marks the day
+    days = "".join(f'<rect x="{x - 2.4}" y="{y - 2.4}" width="4.8" height="4.8" rx="1.2" fill="{SLATE_LIGHT}" fill-opacity="0.7"/>'
+                   for y in (30.5, 40.5, 50.5) for x in (16, 26.6, 37.4, 48) if not (y > 35 and x > 30))
+    return svg(f'<rect x="7" y="9" width="50" height="50" rx="5" fill="{PAPER}" stroke="{PAPER_EDGE}" stroke-width="1.2"/>'
+               f'<path d="M7 23 V14 a5 5 0 0 1 5 -5 H52 a5 5 0 0 1 5 5 V23 Z" fill="{RED}"/>'
+               + "".join(f'<rect x="{x}" y="4" width="4.4" height="11" rx="2.2" fill="{SLATE_LIGHT}"/>' for x in (17, 42.6))
+               + days + paw_print(43, 47.4, 1.75, FRONT))
+
+
+def a_discover(t):
+    # any bag left open has a cat in it
+    deep = blend(TEAL, INK, 0.4)
+    handle = f'<path d="M15 30 V17 a11 11 0 0 1 11 -11 H38 a11 11 0 0 1 11 11 V30" fill="none" stroke="{deep}" stroke-width="3"/>'
+    bag = (f'<path d="M10 31 H54 L57 55.6 a3.4 3.4 0 0 1 -3.4 3.9 H10.4 a3.4 3.4 0 0 1 -3.4 -3.9 Z" fill="{TEAL}"/>'
+           f'<path d="M10 31 H54 L54.4 34.4 H9.6 Z" fill="{deep}" fill-opacity="0.35"/>')
+    return svg(handle + head(t, 32, 22.6, 1.4, eyes="open") + bag + paw(t, 22.6, 31.6, 1.2) + paw(t, 41.4, 31.6, 1.2)
+               + paw_print(32, 50, 1.5, PAPER))
+
+
+def a_screenshot(t):
+    # a camera in the capture frame; the lens is his eye
+    corners = "M12 21 V16.5 H16.5 M47.5 16.5 H52 V21 M52 38 V42.5 H47.5 M16.5 42.5 H12 V38"
+    return svg(f'<path d="M26 50 H38 L40 57 H24 Z" fill="{SLATE}"/><rect x="18" y="55.5" width="28" height="3.5" rx="1.7" fill="{SLATE_LIGHT}"/>'
+               f'<rect x="4" y="8" width="56" height="43" rx="4.5" fill="{SLATE}"/><rect x="7" y="11" width="50" height="37" rx="2.4" fill="{SCREEN}"/>'
+               f'<path d="{corners}" fill="none" stroke="{FRONT}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+               f'<path d="M20 24.4 H25.4 L27.4 20.8 H36.6 L38.6 24.4 H44 a2.4 2.4 0 0 1 2.4 2.4 V37 a2.4 2.4 0 0 1 -2.4 2.4 H20 a2.4 2.4 0 0 1 -2.4 -2.4 V26.8 a2.4 2.4 0 0 1 2.4 -2.4 Z" fill="{PAPER}"/>'
+               f'<circle cx="32" cy="31" r="6.8" fill="{INK}"/><circle cx="32" cy="31" r="5.2" fill="{EYE}"/>'
+               f'<ellipse cx="32" cy="31" rx="1.5" ry="4.3" fill="{INK}"/><circle cx="33.8" cy="28.8" r="0.9" fill="{PAPER}"/>'
+               f'<circle cx="42.6" cy="28" r="1.2" fill="{ROSE}"/>')
+
+
+QUESTION = "M{x0} {y0} C{x0} {y1} {x2} {y1} {x2} {y2} C{x2} {y3} {cx} {y4} {cx} {y5}"
+
+
+def question(cx, cy, k, color, width):
+    d = QUESTION.format(x0=cx - 3 * k, y0=cy - 2.6 * k, y1=cy - 7 * k, x2=cx + 3 * k, y2=cy - 2.8 * k, y3=cy - 0.6 * k,
+                        cx=cx, y4=cy - 0.6 * k, y5=cy + 1.8 * k)
+    return (f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round"/>'
+            f'<circle cx="{cx}" cy="{cy + 5.2 * k}" r="{width * 0.6:.2f}" fill="{color}"/>')
+
+
+def a_help(t):
+    # the head tilt every cat gives a question
+    return svg(head(t, 27, 41, 1.95, eyes="open", tilt=-14)
+               + f'<path d="M50 4 a11 11 0 1 1 -5.4 20.6 L39.6 27 L41 21.4 A11 11 0 0 1 50 4 Z" fill="{BLUE}"/>'
+               + question(50, 15.4, 1.0, INK, 2.4))
+
+
+def s_warning(t):
+    # back arched, tail like a bottle brush
+    def brush(pts, w0, w1):
+        left, right = [], []
+        for i, (x, y) in enumerate(pts):
+            (ax, ay), (bx, by) = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+            n, u = math.hypot(bx - ax, by - ay), i / (len(pts) - 1)
+            h = (w0 + (w1 - w0) * math.sin(math.pi * min(1, 0.12 + u * 0.8)) ** 0.8) / 2 * (1 if i % 2 else 0.8)
+            left.append((x - (by - ay) / n * h, y + (bx - ax) / n * h))
+            right.append((x + (by - ay) / n * h, y - (bx - ax) / n * h))
+        tip = (pts[-1][0] * 1.6 - pts[-2][0] * 0.6, pts[-1][1] * 1.6 - pts[-2][1] * 0.6)
+        return "M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in left + [tip] + right[::-1]) + " Z"
+    sign = (f'<path d="M32 9 L57 54 H7 Z" fill="{FRONT}" stroke="{FRONT}" stroke-width="8" stroke-linejoin="round"/>')
+    # far legs start inside the body, so they hang from it; every leg ends in a paw pointing forward
+    far = silhouette(t, [], paths=[
+        "M25 34 L33 33.6 C31.6 38 31 43 31.2 48.4 C31.2 50.2 30.6 51 29.6 51 L26 51 C23.8 51 23.8 48.2 25.8 47.9 L27.2 47.6 C27.2 43 26.4 38 25 34 Z",
+        "M34 32 L45 34 C43.6 38 42.4 41 42.8 43.6 C43.2 45.4 42.2 47 41.8 49 C41.6 50.4 41 51 40 51 L36.6 51 C34.4 51 34.4 48.2 36.4 47.9 "
+        "L37.6 47.6 C38 45.8 37.4 44.6 36.6 43.2 C35.2 40.6 34.4 36.6 34 32 Z"], fill=t["inside"])
+    cat_ = ("M17 37 C17.6 33 19.6 30.6 21.4 28.8 L21.8 26.4 L24.2 26.8 L25.2 24.4 L27.6 25.4 L29.2 23 L31.2 24.6 L33.4 22.6 L35 24.8 "
+            "L37.8 23.8 L38.8 26.2 L41.4 26 L41.8 28.4 C46 31 48.6 34.6 48.8 38.8 C48.9 41.4 48 43 48.6 45 C49.1 46.6 47.9 48.2 47.6 50.4 "
+            "C47.5 51.9 46.9 52.6 45.8 52.6 L41.8 52.6 C39.4 52.6 39.4 49.5 41.6 49.2 L43 48.9 C43.4 47 43 45.8 41.8 44.4 C39.8 42 40 38.8 37.8 36.8 "
+            "C35.6 35 31 35 28.6 37 C26.4 39 25.4 41.6 25 44.4 C24.8 46.4 24.9 48.4 24.9 50.4 C24.9 51.9 24.2 52.6 23.2 52.6 "
+            "L18.8 52.6 C16.4 52.6 16.4 49.5 18.6 49.2 L20.2 48.9 C20.4 45 19.6 42 18 40 Z")
+    body = silhouette(t, [], paths=[cat_, brush(curve((44.6, 33), (50, 31), (52.6, 20), (51.4, 7), 10), 3.6, 10.4)])
+    body += line("M18.5 52 V50.8 M20.5 52 V50.8 M41.5 52 V50.8 M43.5 52 V50.8", t["rim"] or t["inside"], 0.7)
+    body += line("M41.4 34.6 C39.6 37 40 40 42 42.4", t["inside"], 1)
+    return svg(sign + far + body + head(t, 19.6, 35.4, 0.82, eyes="open"))
+
+
+def s_error(t):
+    # who pushed the cup over? the prints lead away
+    mug = (f'<path d="M30 25 C30 15.5 43 15.5 43 25" fill="none" stroke="{PAPER_EDGE}" stroke-width="5.4"/>'
+           f'<path d="M30 25 C30 15.5 43 15.5 43 25" fill="none" stroke="{PAPER}" stroke-width="3"/>'
+           f'<path d="M18 23 H42 C48 23 50 29 50 36 C50 43 48 49 42 49 H18 Z" fill="{PAPER}" stroke="{PAPER_EDGE}" stroke-width="1.2"/>'
+           f'<path d="M30 23.6 V48.4 M35 23.6 V48.4" stroke="{FRONT}" stroke-width="2.4"/>'
+           f'<ellipse cx="18" cy="36" rx="5.4" ry="13" fill="{PAPER}" stroke="{PAPER_EDGE}" stroke-width="1.2"/>'
+           f'<ellipse cx="17.6" cy="37" rx="3.6" ry="10.4" fill="{EMBLEM}"/>')
+    spill = (f'<path d="M15.6 44 C15 50 12 52.4 7 53 C2.6 53.6 3 58.6 9 58.8 C16 59 18 57.6 25 58.6 C32 59.6 42 59.4 42.4 56 '
+             f'C42.6 53 34 53.4 28 52.6 C22.6 52 20 50 19.6 45 Z" fill="{EMBLEM}"/>')
+    prints = "".join(f'<g transform="rotate({a} {x} {y})">{paw_print(x, y, 0.62, EMBLEM)}</g>' for x, y, a in ((50.4, 56.4, 62), (59.4, 49.4, 30)))
+    badge = bubble("M43.2 10.2 L53.2 20.2 M53.2 10.2 L43.2 20.2", 48.2, 15.2, 12.4, RED, PAPER, 3.6)
+    return svg(mug + spill + prints + badge)
+
+
+def s_password(t):
+    # nobody gets past the guard
+    lock = (f'<path d="M14 30 V19 a12 12 0 0 1 24 0 V30" fill="none" stroke="{SLATE_LIGHT}" stroke-width="5.6"/>'
+            f'<rect x="5" y="27" width="42" height="32" rx="5" fill="{FRONT}"/><path d="M5 32 a5 5 0 0 1 5 -5 H42 a5 5 0 0 1 5 5 Z" fill="{LIP}"/>'
+            f'<circle cx="20" cy="41" r="4" fill="{EMBLEM}"/><path d="M20 42 V50" stroke="{EMBLEM}" stroke-width="3.8" stroke-linecap="round"/>')
+    return svg(lock + sitting_front(t, 44.4, 59, 1.24))
+
+
+def tiny(body):
+    """Small drawing on a 16 unit grid."""
+    return lambda n, t: svg(f'<g transform="scale({n / 16:g})">{body(t) if callable(body) else body}</g>', n)
+
+
+def line(d, color, width):
+    return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>'
+
+
+TINY = {
+    "browser": f'<circle cx="8" cy="8" r="7" fill="{BLUE}"/>'
+               + line("M8 1.4 C4.4 5 4.4 11 8 14.6 C11.6 11 11.6 5 8 1.4 M1.4 8 H14.6", blend(BLUE, INK, 0.5), 1),
+    "mail": f'<rect x="1" y="3" width="14" height="10.5" rx="1.2" fill="{PAPER}" stroke="{SLATE_LIGHT}" stroke-width="0.8"/>'
+            f'<path d="M1.2 3.8 L8 9.4 L14.8 3.8 a1 1 0 0 0 -1 -0.8 H2.2 a1 1 0 0 0 -1 0.8 Z" fill="{BLUE}"/>',
+    "calculator": f'<rect x="2" y="1" width="12" height="14" rx="1.4" fill="{SLATE}"/><rect x="3.5" y="2.5" width="9" height="3" fill="{LED}"/>'
+                  + "".join(f'<rect x="{x}" y="{y}" width="2.2" height="2" rx="0.6" fill="{ROSE}"/>' for x in (3.5, 6.9, 10.3) for y in (7.4, 11)),
+    "calendar": f'<rect x="1.5" y="2" width="13" height="13" rx="1.3" fill="{PAPER}" stroke="{SLATE_LIGHT}" stroke-width="0.8"/>'
+                f'<path d="M1.1 6 V3.2 a1.6 1.6 0 0 1 1.6 -1.6 H13.3 a1.6 1.6 0 0 1 1.6 1.6 V6 Z" fill="{RED}"/>' + paw_print(8, 11.6, 0.62, SLATE),
+    "discover": line("M5 6 V4.4 a3 3 0 0 1 6 0 V6", blend(TEAL, INK, 0.4), 1.2)
+                + f'<path d="M2.5 5.5 H13.5 L14.3 14 a1 1 0 0 1 -1 1 H2.7 a1 1 0 0 1 -1 -1 Z" fill="{TEAL}"/>' + paw_print(8, 11.4, 0.62, PAPER),
+    "screenshot": f'<rect x="0.6" y="1.6" width="14.8" height="12.8" rx="1.6" fill="{SLATE}"/><rect x="1.6" y="2.6" width="12.8" height="10.8" rx="0.8" fill="{SCREEN}"/>'
+                  + line("M3 6 V4 H5 M11 4 H13 V6 M13 10 V12 H11 M5 12 H3 V10", FRONT, 1)
+                  + f'<circle cx="8" cy="8" r="2.4" fill="{EYE}"/><ellipse cx="8" cy="8" rx="0.7" ry="1.9" fill="{INK}"/>',
+    "help": f'<circle cx="8" cy="8" r="7" fill="{BLUE}"/>' + question(8, 7.8, 0.82, INK, 1.6),
+    "warning": f'<path d="M8 2.2 L14 13.4 H2 Z" fill="{FRONT}" stroke="{FRONT}" stroke-width="2" stroke-linejoin="round"/>'
+               + line("M8 5.6 V9", INK, 1.6) + f'<circle cx="8" cy="11.8" r="0.95" fill="{INK}"/>',
+    "error": f'<circle cx="8" cy="8" r="7" fill="{RED}"/>' + line("M5.4 5.4 L10.6 10.6 M10.6 5.4 L5.4 10.6", PAPER, 1.7),
+    "password": line("M4.8 8 V5 a3.2 3.2 0 0 1 6.4 0 V8", SLATE_LIGHT, 1.7)
+                + f'<rect x="2.5" y="7" width="11" height="8" rx="1.3" fill="{FRONT}"/><circle cx="8" cy="10.2" r="1.1" fill="{EMBLEM}"/>'
+                + line("M8 10.4 V12.6", EMBLEM, 1.1),
+}
+
+
 # ---------------------------------------------------------------- file types
 def page64(kind, glyph_svg):
     edge = TYPE[kind]
@@ -601,29 +837,67 @@ def fs(emblem=None):
 
 
 ICONS = {
-    "folder": ("places", f_folder, fs(), ["inode-directory", "folder-open"]),
+    "folder": ("places", f_folder, fs(), ["inode-directory", "folder-open", "stock_folder"]),
     "folder-home": ("places", f_home, fs("home"), ["user-home"]),
-    "folder-documents": ("places", f_documents, fs("documents"), []),
+    "folder-documents": ("places", f_documents, fs("documents"), ["folder-text", "folder-txt", "folder-log"]),
     "folder-downloads": ("places", f_downloads, fs("download"), ["folder-download"]),
-    "folder-pictures": ("places", f_pictures, fs("pictures"), ["folder-images"]),
-    "folder-music": ("places", f_music, fs("music"), []),
-    "folder-videos": ("places", f_videos, fs("videos"), []),
+    "folder-pictures": ("places", f_pictures, fs("pictures"), ["folder-images", "folder-image", "folder-picture"]),
+    "folder-music": ("places", f_music, fs("music"), ["folder-sound"]),
+    "folder-videos": ("places", f_videos, fs("videos"), ["folder-video"]),
     "folder-desktop": ("places", f_desktop, fs("desktop"), ["user-desktop"]),
     "folder-favorites": ("places", f_favorites, fs("favorites"), ["folder-bookmark"]),
     "folder-git": ("places", plain("git"), fs("git"), []),
-    "folder-development": ("places", plain("development"), fs("development"), ["folder-code"]),
+    "folder-development": ("places", plain("development"), fs("development"), ["folder-code", "folder-java"]),
     "folder-network": ("places", plain("network"), fs("network"), ["folder-remote"]),
-    "folder-cloud": ("places", plain("cloud"), fs("cloud"), []),
+    "folder-cloud": ("places", plain("cloud"), fs("cloud"), ["folder-dropbox", "folder-gdrive", "folder-onedrive", "folder-owncloud"]),
     "folder-templates": ("places", plain("templates"), fs("templates"), []),
-    "folder-public": ("places", plain("public"), fs("public"), ["folder-publicshare"]),
-    "folder-locked": ("places", plain("locked"), fs("locked"), ["folder-lock"]),
-    "folder-temp": ("places", plain("temp"), fs("temp"), []),
+    "folder-public": ("places", plain("public"), fs("public"), ["folder-publicshare", "folder-image-people"]),
+    "folder-locked": ("places", plain("locked"), fs("locked"), ["folder-lock", "folder-encrypted"]),
+    "folder-temp": ("places", plain("temp"), fs("temp"), ["folder-recent"]),
+    "folder-games": ("places", plain("games"), fs("games"), ["folder-godot"]),
+    "folder-mail": ("places", plain("mail"), fs("mail"), []),
+    "folder-book": ("places", plain("book"), fs("book"), ["folder-library", "folder-comic"]),
+    "folder-android": ("places", plain("phone"), fs("phone"), []),
+    "folder-script": ("places", plain("script"), fs("script"), []),
+    "folder-print": ("places", plain("print"), fs("print"), []),
+    "folder-root": ("places", plain("root"), fs("root"), []),
+    "folder-important": ("places", plain("important"), fs("important"), ["folder-crash"]),
+    "folder-activities": ("places", plain("activities"), fs("activities"), []),
+    "folder-build": ("places", plain("build"), fs("build"), []),
+    "folder-calculate": ("places", plain("calculate"), fs("calculate"), []),
+    "folder-chart": ("places", plain("chart"), fs("chart"), []),
+    "folder-database": ("places", plain("database"), fs("database"), []),
+    "folder-tar": ("places", plain("package"), fs("package"), ["folder-deb", "folder-rpm", "folder-appimage", "folder-flatpak", "folder-snap", "folder-docker"]),
+    "folder-design": ("places", plain("design"), fs("design"), ["folder-drawing", "folder-paint", "folder-blender"]),
+    "folder-extension": ("places", plain("extension"), fs("extension"), []),
+    "folder-html": ("places", plain("globe"), fs("globe"), ["folder_html"]),
+    "folder-language": ("places", plain("language"), fs("language"), []),
+    "folder-notes": ("places", plain("notes"), fs("notes"), []),
+    "folder-podcast": ("places", plain("podcast"), fs("podcast"), []),
+    "folder-presentation": ("places", plain("presentation"), fs("presentation"), []),
+    "folder-sign": ("places", plain("sign"), fs("sign"), []),
+    "folder-table": ("places", plain("table"), fs("table"), []),
+    "folder-trash": ("places", plain("trash"), fs("trash"), []),
+    "folder-unlocked": ("places", plain("unlocked"), fs("unlocked"), ["folder-decrypted"]),
+    "folder-windows": ("places", plain("desktop"), fs("desktop"), ["folder-mac"]),
+    "network-server": ("places", plain("server"), fs("server"), []),
+    "network-workgroup": ("places", plain("network"), fs("network"), []),
     "user-trash": ("places", f_trash, small_trash, []),
     "user-trash-full": ("places", lambda t: f_trash(t, True), lambda n, t: small_trash(n, t, True), []),
     "utilities-terminal": ("apps", a_terminal, lambda n, t: small_simple(n, t, "terminal"), ["org.kde.konsole"]),
     "system-file-manager": ("apps", a_file_manager, lambda n, t: small_simple(n, t, "files"), ["org.kde.dolphin"]),
     "preferences-system": ("apps", a_preferences, lambda n, t: small_simple(n, t, "settings"),
                            ["org.kde.systemsettings", "systemsettings"]),
+    "internet-web-browser": ("apps", a_browser, tiny(TINY["browser"]), ["webbrowser"]),
+    "internet-mail": ("apps", a_mail, tiny(TINY["mail"]), ["mail-client", "kmail", "org.kde.kmail2"]),
+    "accessories-calculator": ("apps", a_calculator, tiny(TINY["calculator"]), ["kcalc", "org.kde.kcalc"]),
+    "office-calendar": ("apps", a_calendar, tiny(TINY["calendar"]), ["korganizer", "org.kde.korganizer"]),
+    "plasmadiscover": ("apps", a_discover, tiny(TINY["discover"]), ["muondiscover", "org.kde.discover"]),
+    "spectacle": ("apps", a_screenshot, tiny(TINY["screenshot"]), ["ksnapshot", "org.kde.spectacle", "accessories-screenshot-tool"]),
+    "system-help": ("apps", a_help, tiny(TINY["help"]), ["help-browser", "org.kde.khelpcenter"]),
+    "dialog-warning": ("status", s_warning, tiny(TINY["warning"]), []),
+    "dialog-error": ("status", s_error, tiny(TINY["error"]), []),
+    "dialog-password": ("status", s_password, tiny(TINY["password"]), []),
     "system-search": ("actions", a_search, lambda n, t: small_simple(n, t, "search"), ["edit-find"]),
     "drive-harddisk": ("devices", d_drive, lambda n, t: small_simple(n, t, "drive"), ["drive-harddisk-root"]),
     "drive-removable-media": ("devices", lambda t: d_drive(t, True), lambda n, t: small_simple(n, t, "removable"),
@@ -650,7 +924,7 @@ ICONS = {
 SYMBOLIC_CONTEXT = {"folder-symbolic": "places", "user-home-symbolic": "places", "user-trash-symbolic": "places",
                     "system-search-symbolic": "actions"}
 CONTEXTS = {"places": "Places", "apps": "Applications", "devices": "Devices", "actions": "Actions",
-            "mimetypes": "MimeTypes"}
+            "status": "Status", "mimetypes": "MimeTypes"}
 
 
 def index_theme(meta, extra=None):
@@ -770,7 +1044,7 @@ def build(theme_id, meta):
 
 def main():
     # the old single-theme layout lived directly in icons/thumbs-and-paws/
-    for old in ("places", "apps", "devices", "actions", "mimetypes", "index.theme"):
+    for old in ("places", "apps", "devices", "actions", "status", "mimetypes", "index.theme"):
         p = HERE / old
         if p.is_dir():
             shutil.rmtree(p)
