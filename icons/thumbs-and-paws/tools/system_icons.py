@@ -391,6 +391,7 @@ def icons(folders=None, glyphs=None, fills=None):
     put(Icon([(cut(shield, R(9.9, 5.8, 2.2, 6.2, 1.1), C(11, 14.6, 1.3)), "NeutralText", 1)]), "security-medium")
     put(Icon([(cut(shield, S("M8 7.8 L14 13.8 M14 7.8 L8 13.8", 2)), "NegativeText", 1)]), "security-low")
     cloud = soft("M6 16.8 A3.9 3.9 0 0 1 5.6 9 A5.6 5.6 0 0 1 16.2 8.4 A4.2 4.2 0 0 1 16.4 16.8 Z", 0.8)
+    cloud = at(cloud, -0.2, 0.2, 0.95)
 
     def sky(mark, colour="Text", o=1):
         return Icon([(cut(cloud, mark), colour, o)], True)
@@ -408,7 +409,7 @@ def icons(folders=None, glyphs=None, fills=None):
     power = add(S("M8 7.4 A5 5 0 1 0 14 7.4", 1.9), R(10.05, 4.6, 1.9, 6.6, 0.95))
     put(solid(cut(disc, power)), "system-shutdown")
     put(badge(solid(cut(disc, power)), DOT, "Highlight"), "system-shutdown-update")
-    again = add(S("M15.3 9 A4.8 4.8 0 1 0 15.8 11.6", 1.9), soft("M16.6 5.4 V9.9 H12.1 Z", 0.4))
+    again = add(S("M15 8.3 A4.8 4.8 0 1 0 15.28 13.18", 1.9), soft("M16.6 5.4 V9.9 H12.1 Z", 0.4))
     put(solid(cut(disc, again)), "system-reboot")
     put(badge(solid(cut(disc, again)), DOT, "Highlight"), "system-reboot-update")
     moon = soft(moon_d, 0.5)
@@ -435,15 +436,15 @@ def icons(folders=None, glyphs=None, fills=None):
         return at(add(C(11, 7, 4.4), soft("M4 18.8 C4 14.8 7 13.4 11 13.4 C15 13.4 18 14.8 18 18.8 Z", 0.7)), x, y, k)
     put(solid(person()), "user-identity")
     front = person(-3.2, 1.8, 0.8)
-    put(Icon([(cut(person(4.6, -0.6, 0.72), grow(front, 1)), "Text", 0.6), (front, "Text", 1)], True), "system-switch-user")
+    put(Icon([(cut(person(4, -0.6, 0.7), grow(front, 1)), "Text", 0.6), (front, "Text", 1)], True), "system-switch-user")
 
     # ---- places, for the dock, Dolphin's sidebar and menus
     lid = add(R(2.8, 4.2, 16.4, 2.6, 1.2), cut(R(7.4, 2, 7.2, 4, 1.4), R(9, 3.5, 4, 3, 0.4)))
     pail = cut(soft("M5 8.6 H17 L16 18.8 H6 Z", 0.9), *(R(x, 10.4, 1.5, 6.8, 0.75) for x in (7.4, 10.25, 13.1)))
     put(solid(lid, pail), "user-trash-symbolic")
     # full: Casper went in head first, so only his hind legs and tail show
-    legs = add(S("M8 9.4 C6.6 8 5.9 6.6 5.6 4.6", 2.9, LineCap.BUTT_CAP), S("M14 9.4 C15.4 8 16.1 6.8 16.4 5", 2.9, LineCap.BUTT_CAP),
-               C(5.4, 4, 2.2), C(16.6, 4.4, 2.2), S("M11 9 C10.4 6.4 12.6 5.6 11.2 2.8", 1.6), R(6.6, 7.9, 8.8, 1.7))
+    legs = cut(add(S("M8.2 12 C7.6 9 5.8 8 5.6 4.6", 2.9), S("M13.8 12 C14.4 9 16.2 8 16.4 5", 2.9), C(5.4, 4, 2.2), C(16.6, 4.4, 2.2),
+                   S("M11 12 C11 7.6 12.6 6 11.2 2.8", 1.6)), R(0, 9.5, 22, 5))
     low = cut(soft("M5.5 13.4 H16.5 L15.8 19.2 H6.2 Z", 0.8), *(R(x, 14.2, 1.5, 4.2, 0.75) for x in (7.5, 10.25, 13)))
     put(solid(legs, R(2.8, 10.4, 16.4, 1.6, 0.8), low), "user-trash-full-symbolic")
     house = add(soft("M11 3.2 L19.4 10.8 H2.6 Z", 0.9), R(4.4, 9.4, 13.2, 10, 1.4))
@@ -453,7 +454,7 @@ def icons(folders=None, glyphs=None, fills=None):
     put(solid(lens, S("M15.6 15.6 L18.6 18.6", 2.8)), "system-search-symbolic")
     back = soft("M3 8 V5 H8.4 L10.2 6.8 H19 V8 Z", 0.9)
     front_ = R(1.6, 8.2, 18.8, 10.8, 2)
-    plain = cut(add(back, front_), R(1, 8.1, 20, 0.01))
+    plain = add(back, front_)
     made = {}
     for name, emblem in (folders or {}).items():
         if emblem not in made:
@@ -494,7 +495,7 @@ def to_svg(icon, size, colours):
     if size == 22:
         box, px = "0 0 22 22", 22
     else:
-        box, px = ("1 1 20 20" if icon.wide else "2 2 18 18") if size == 16 else "1 1 20 20", 16 if size == 16 else 32
+        box, px = "1 1 20 20", 16 if size == 16 else 32
     used = [c for c in colours if any(k == c for _, k, _ in icon.layers)]
     css = " ".join(f".ColorScheme-{c} {{ color:{colours[c]}; }}" for c in used)
     body = "\n".join(f'<path class="ColorScheme-{c}" fill="currentColor" fill-rule="evenodd"' + (f' fill-opacity="{o:g}"' if o < 1 else "")
