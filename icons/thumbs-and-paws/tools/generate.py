@@ -3,19 +3,22 @@
 # SPDX-FileCopyrightText: techonerd
 """Generate the Thumbs & Paws icon themes: thumbs-and-paws (light) and thumbs-and-paws-dark.
 
-Every icon is a normal, instantly recognisable icon plus one small cat interrupting your work.
+Every icon is a normal, instantly recognisable icon. Casper appears only where a real cat would be
+(at the door, in the box, in front of the screen, head first in the full bin); the rest have no cat.
 Casper is the same cat as in Doorstep and Catnap (his head comes from sddm/doorstep/tools/casper_parts.py):
 outlined in the light theme, no outline in the dark one. That outline is the only difference between
 the two themes.
 
-Sizes: scalable/ (drawn on a 64 canvas, used from 32 px up), 22/ and 16/ (on the pixel grid; at 22 the
-cat shrinks to two ears, at 16 it is gone). Symbolic icons use ColorScheme-Text and recolour themselves.
+Sizes: scalable/ (drawn on a 64 canvas, used from 32 px up), 22/ and 16/ (on the pixel grid; where
+the cat is left out so the icon stays clear). Symbolic icons use ColorScheme-Text and recolour themselves.
 Colours: Tabby & Tweed palette only (color-scheme/tabby-and-tweed/tools/generate.py).
 
 Run: python3 -I icons/thumbs-and-paws/tools/generate.py
 """
 import configparser
+import math
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -63,12 +66,19 @@ def inner(text):
 
 
 # ---------------------------------------------------------------- Casper parts
+def blend(a, b, u):
+    return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - u) + int(b[i:i + 2], 16) * u):02X}" for i in (1, 3, 5))
+
+
 def cat(dark):
     c = CASPER_DARK if dark else CASPER_LIGHT
-    return dict(coat=c["coat"], shade=c["coat_shade"], rim=None if dark else c["rim"], dark=dark)
+    return dict(inside=blend(c["coat_shade"], PAPER_EDGE, 0.35), coat=c["coat"], shade=c["coat_shade"], rim=None if dark else c["rim"], dark=dark)
 
 
-def coat(t, width=1.4):
+LINE = 1.1   # Casper's outline in the light theme: the same width on every part of every 64 px icon
+
+
+def coat(t, width=LINE):
     rim = f' stroke="{t["rim"]}" stroke-width="{width}" stroke-linejoin="round"' if t["rim"] else ""
     return f'fill="{t["coat"]}"{rim}'
 
@@ -81,7 +91,7 @@ def head(t, cx, cy, k=1.0, eyes="closed", tilt=0):
     sc = 0.30 * k
     rot = f" rotate({tilt} 40 44)" if tilt else ""
     return (f'<g transform="translate({cx - 40 * sc:.2f} {cy - 44 * sc:.2f}) scale({sc:.3f}){rot}">'
-            + "".join(inner(f(st)) for f in layers) + "</g>")
+            + "".join(inner(f(st)) for f in layers).replace('stroke-width="2.5"', f'stroke-width="{LINE / sc:.2f}"') + "</g>")
 
 
 def paw(t, cx, cy, k=1.0):
@@ -89,30 +99,9 @@ def paw(t, cx, cy, k=1.0):
     crease = t["rim"] or CASPER_DARK["coat_shade"]
     return (f'<path d="M{cx - 3.4 * k:.2f} {cy + 1.6 * k:.2f} q0 {-3.6 * k:.2f} {3.4 * k:.2f} {-3.6 * k:.2f} '
             f'q{3.4 * k:.2f} 0 {3.4 * k:.2f} {3.6 * k:.2f} q0 {1.2 * k:.2f} {-1.2 * k:.2f} {1.2 * k:.2f} '
-            f'h{-4.4 * k:.2f} q{-1.2 * k:.2f} 0 {-1.2 * k:.2f} {-1.2 * k:.2f} Z" {coat(t, 1.0)}/>'
+            f'h{-4.4 * k:.2f} q{-1.2 * k:.2f} 0 {-1.2 * k:.2f} {-1.2 * k:.2f} Z" {coat(t)}/>'
             + "".join(f'<path d="M{cx + d * k:.2f} {cy + 2.6 * k:.2f} v{-1.5 * k:.2f}" stroke="{crease}" '
                       f'stroke-width="{0.6 * k:.2f}" stroke-linecap="round"/>' for d in (-1.1, 1.1)))
-
-
-def ears(t, cx, cy, k=1.0):
-    """Two ears peeking over an edge, base centred at (cx, cy)."""
-    out = []
-    for s in (-1, 1):
-        x = cx + s * 5.0 * k
-        out.append(f'<path d="M{x - 4.2 * k:.2f} {cy:.2f} Q{x - s * 1.4 * k:.2f} {cy - 4 * k:.2f} '
-                   f'{x - s * 1.0 * k:.2f} {cy - 8 * k:.2f} Q{x + s * 2.8 * k:.2f} {cy - 4.6 * k:.2f} '
-                   f'{x + 4.2 * k:.2f} {cy:.2f} Z" {coat(t, 1.2)}/>'
-                   f'<path d="M{x - 2.2 * k:.2f} {cy - 0.4 * k:.2f} Q{x - s * 0.9 * k:.2f} {cy - 3 * k:.2f} '
-                   f'{x - s * 0.8 * k:.2f} {cy - 5.4 * k:.2f} Q{x + s * 1.6 * k:.2f} {cy - 3 * k:.2f} '
-                   f'{x + 2.2 * k:.2f} {cy - 0.4 * k:.2f} Z" fill="{ROSE}"/>')
-    return "".join(out)
-
-
-def ears_px(t, cx, cy, n):
-    """Ears for 22 px: two crisp triangles on the pixel grid, no inner detail."""
-    return "".join(f'<path d="M{x - 2} {cy} L{x + (0.5 if x < cx else -0.5)} {cy - 3.5} L{x + 2} {cy} Z" '
-                   f'fill="{t["coat"]}" stroke="{SLATE}" stroke-width="0.7" stroke-linejoin="round"/>'
-                   for x in (cx - 3, cx + 3))
 
 
 def paw_print(cx, cy, k, color):
@@ -181,12 +170,10 @@ def emblem64(name):
     return glyph(name, 22, 28, 20, EMBLEM, 2.6)
 
 
-def folder_small(n, t, emblem=None, peek=True):
+def folder_small(n, t, emblem=None):
     k = n / 16
     body = (f'<path d="M{1 * k} {3.5 * k} a{0.8 * k} {0.8 * k} 0 0 1 {0.8 * k} {-0.8 * k} h{3.6 * k} '
             f'l{1.2 * k} {1.2 * k} h{8 * k} a{0.8 * k} {0.8 * k} 0 0 1 {0.8 * k} {0.8 * k} v{9.6 * k} H{1 * k} Z" fill="{BACK}"/>')
-    if peek and n >= 22:
-        body += ears_px(t, 15, 7, n)
     body += (f'<rect x="{0.5 * k}" y="{5.5 * k}" width="{15 * k}" height="{9 * k}" rx="{1.1 * k}" fill="{FRONT}"/>'
              f'<rect x="{0.5 * k}" y="{5.5 * k}" width="{15 * k}" height="{0.75 * k}" fill="{LIP}"/>')
     if emblem:
@@ -195,17 +182,36 @@ def folder_small(n, t, emblem=None, peek=True):
     return svg(body, n)
 
 
-def quiet(name):
-    """Folder with its emblem and Casper's ears peeking over the back."""
-    return lambda t: svg(folder64(front=emblem64(name), behind=ears(t, 47, 13.2, 1.0)))
+def plain(name):
+    """Folder with its emblem only: no cat where a cat has no business."""
+    return lambda t: svg(folder64(front=emblem64(name)))
 
 
 def f_folder(t):
     return svg(folder64(behind=head(t, 44, 14.5), over=paw(t, 39.5, 21.5) + paw(t, 48.5, 21.5)))
 
 
+def sitting(t, cx, floor, k=1.0):
+    """Casper sitting, small: tail round his side, pear-shaped body, head on top (26 px tall at k=1)."""
+    def q(x, y):
+        return (cx + x * k, floor + y * k)
+    body = silhouette(t, [(curve(q(3, -2), q(9, -0.6), q(11.5, -3), q(10, -7)), 2.8 * k), ([q(0, -6.4), q(0, -11)], 8.6 * k)],
+                      [(*q(0, -5.4), 5.6 * k)])
+    return body + head(t, *q(0, -15.5), 0.72 * k, eyes="open")
+
+
 def f_home(t):
-    return svg(folder64(front=emblem64("home"), behind=ears(t, 47, 13.2)))
+    # a cat waits at the door
+    house = (f'<path d="M32 24.5 L17.5 37 a1.6 1.6 0 0 0 1 2.8 H20.5 V51 a1.5 1.5 0 0 0 1.5 1.5 H42 a1.5 1.5 0 0 0 1.5 -1.5 '
+             f'V39.8 H45.5 a1.6 1.6 0 0 0 1 -2.8 Z" fill="{EMBLEM}" stroke="{EMBLEM}" stroke-width="1" stroke-linejoin="round"/>')
+    return svg(folder64(front=house + sitting(t, 31.4, 52, 0.82)))
+
+
+def f_desktop(t):
+    # he sits in front of the screen you are trying to read
+    monitor = (f'<rect x="16" y="26.5" width="32" height="20" rx="2" fill="none" stroke="{EMBLEM}" stroke-width="2.8"/>'
+               f'<path d="M32 47 V51 M25 52 H39" stroke="{EMBLEM}" stroke-width="2.8" stroke-linecap="round"/>')
+    return svg(folder64(front=monitor + sitting(t, 32, 53, 0.82)))
 
 
 def f_documents(t):
@@ -217,29 +223,79 @@ def f_documents(t):
 
 
 def f_downloads(t):
-    return svg(folder64(front=emblem64("download"), behind=ears(t, 47, 13.2)))
+    # a parcel has arrived
+    box = (f'<rect x="20" y="5" width="24" height="20" rx="1.6" fill="{LIP}" stroke="{EMBLEM}" stroke-width="1.2"/>'
+           f'<rect x="29" y="5" width="6" height="20" fill="{PAPER}" stroke="{EMBLEM}" stroke-width="0.8"/>')
+    return svg(folder64(front=emblem64("download"), behind=box))
 
 
 def f_pictures(t):
-    return svg(folder64(front=emblem64("pictures"), behind=ears(t, 47, 13.2)))
+    # a photo print sticks out; of course it is of the cat
+    photo = (f'<g transform="rotate(-5 32 14)"><rect x="18" y="2.5" width="28" height="26" rx="1.4" fill="{PAPER}" '
+             f'stroke="{PAPER_EDGE}" stroke-width="1"/><rect x="20.5" y="5" width="23" height="20" fill="{LIGHT["positive"]}" '
+             f'/></g>')
+    return svg(folder64(front=emblem64("pictures"), behind=photo + head(t, 32, 14.2, 0.78, eyes="open", tilt=-5)))
 
 
 def f_music(t):
-    # an ear between the notes
-    return svg(folder64(front=emblem64("music"), behind=ears(t, 30, 13.2, 1.0)))
+    record = (f'<circle cx="32" cy="19" r="14.6" fill="{INK}" stroke="{SLATE}" stroke-width="1"/>'
+              + "".join(f'<circle cx="32" cy="19" r="{r}" fill="none" stroke="{SLATE}" stroke-width="0.9"/>' for r in (12.4, 9.8))
+              + f'<circle cx="32" cy="19" r="6" fill="{ROSE}"/><circle cx="32" cy="19" r="1.3" fill="{PAPER}"/>')
+    return svg(folder64(front=emblem64("music"), behind=record))
 
 
 def f_videos(t):
-    return svg(folder64(front=emblem64("videos"), behind=ears(t, 47, 13.2)))
-
-
-def f_desktop(t):
-    # Casper's ears over the top of the monitor
-    return svg(folder64(front=emblem64("desktop") + ears(t, 32, 30.4, 0.55)))
+    # a clapperboard
+    stripes = "".join(f'<path d="M{x} 6.4 h4.4 l-3 5.6 h-4.4 Z" fill="{PAPER}"/>' for x in (22.4, 30.4, 38.4, 46))
+    clap = (f'<rect x="16" y="13" width="32" height="14" rx="1.5" fill="{SLATE_DEEP}"/>'
+            f'<g transform="rotate(-7 17 12)"><rect x="16" y="6" width="33" height="6.4" rx="1.4" fill="{SLATE_DEEP}"/>{stripes}</g>')
+    return svg(folder64(front=emblem64("videos"), behind=clap))
 
 
 def f_favorites(t):
-    return svg(folder64(front=glyph("favorites", 22, 27, 20, ROSE, 0), behind=ears(t, 47, 13.2)))
+    # his favourite things: the wool and the fish treat
+    ball = (f'<circle cx="20" cy="15.5" r="9.4" fill="{ROSE}"/>'
+            f'<path d="M12.4 10.4 C17 9.4 24 13 27.6 20 M11 14 C16 13 21.4 16.6 24.4 23 M16.4 7 C21.4 7 27 11 29.2 15.4 '
+            f'M14.6 22 C14.6 16 18 10 24.4 7.4" fill="none" stroke="{LIGHT["negative"]}" stroke-width="1.2" stroke-linecap="round"/>')
+    fish = (f'<g transform="rotate(14 43 14)"><path d="M43 19.5 L38.6 25 H47.4 Z" fill="{PAPER}" stroke="{PAPER_EDGE}" stroke-width="1" '
+            f'stroke-linejoin="round"/><path d="M43 3.4 C48.6 8 48.6 16 43 21.4 C37.4 16 37.4 8 43 3.4 Z" fill="{PAPER}" '
+            f'stroke="{PAPER_EDGE}" stroke-width="1" stroke-linejoin="round"/><circle cx="44.6" cy="8.8" r="1" fill="{INK}"/>'
+            f'<path d="M40.4 12.6 Q43 14.6 45.6 12.6 M40.6 16 Q43 18 45.4 16" fill="none" stroke="{PAPER_EDGE}" stroke-width="1" '
+            'stroke-linecap="round"/></g>')
+    return svg(folder64(front=glyph("favorites", 22, 27, 20, EMBLEM, 0), behind=ball + fish))
+
+
+def crumpled(cx, cy, r):
+    """A ball of scrunched-up paper: uneven corners and a few creases."""
+    pts = [(-0.95, -0.2), (-0.6, -0.85), (0.05, -0.75), (0.6, -0.95), (1.0, -0.25), (0.8, 0.45), (0.95, 0.75), (0.2, 1.0),
+           (-0.5, 0.8), (-0.9, 0.5)]
+    d = " L".join(f"{cx + x * r:.2f} {cy + y * r:.2f}" for x, y in pts)
+    def c(*q):
+        return "M" + " L".join(f"{cx + x * r:.2f} {cy + y * r:.2f}" for x, y in q)
+    creases = " ".join((c((-0.6, -0.85), (-0.2, -0.1), (0.6, -0.95)), c((-0.2, -0.1), (-0.5, 0.8)), c((-0.2, -0.1), (0.8, 0.45))))
+    return (f'<path d="M{d} Z" fill="{PAPER}" stroke="{PAPER_EDGE}" stroke-width="1" stroke-linejoin="round"/>'
+            f'<path d="{creases}" fill="none" stroke="{PAPER_EDGE}" stroke-width="0.8" stroke-linejoin="round"/>')
+
+
+def curve(p0, p1, p2, p3, n=14):
+    """Points along a cubic, for silhouette()."""
+    return [tuple((1 - u) ** 3 * a + 3 * (1 - u) ** 2 * u * b + 3 * (1 - u) * u * u * c + u ** 3 * d
+                  for a, b, c, d in zip(p0, p1, p2, p3)) for u in (i / n for i in range(n + 1))]
+
+
+def diving(t):
+    """Casper head first in the bin: round rump, hind legs in the air, tail up."""
+    feet = ((20.4, 7.6, -16), (43.6, 9.4, 18))
+    body = silhouette(t, [
+        (curve((32, 17), (31, 9.4), (37, 9.4), (34, 3.6)), 3.4),                      # tail
+        (curve((27, 22), (22.5, 19), (21.4, 14), (20.8, 9)), 6.2),                # hind legs kicking
+        (curve((37, 22), (41.5, 20), (42.8, 15), (43.3, 11)), 6.2),
+    ], [(32, 24, 9.6), (27, 22, 6.6), (37, 22, 6.6)] + [(x, y, 3.9) for x, y, _ in feet])
+    pads = "".join(f'<g transform="translate({x} {y}) rotate({a})"><ellipse cx="0" cy="1" rx="1.9" ry="1.4" fill="{ROSE}"/>'
+                   + "".join(f'<circle cx="{dx}" cy="{-1.3 + abs(dx) * 0.35:.2f}" r="0.75" fill="{ROSE}"/>' for dx in (-1.9, 0, 1.9))
+                   + "</g>" for x, y, a in feet)
+    seam = f'<path d="M32 19.5 V26" stroke="{t["shade"]}" stroke-width="1.3" stroke-linecap="round"/>'
+    return body + seam + pads
 
 
 def f_trash(t, full=False):
@@ -250,11 +306,9 @@ def f_trash(t, full=False):
     hole = f'<rect x="15" y="17.5" width="34" height="3" rx="1.5" fill="{SLATE_DEEP}"/>'
     if not full:   # Casper sits in the empty bin
         return svg(body + rim + hole + head(t, 32, 13.5, 0.95, eyes="open") + paw(t, 26, 18.6) + paw(t, 38, 18.6))
-    paper = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{PAPER}" stroke="{PAPER_EDGE}" stroke-width="1"/>'
-                    for x, y, r in ((24, 15, 5), (33, 12, 6), (41, 15.5, 4.6)))
-    # ... and knocks a paper ball off the edge
-    ball = f'<circle cx="8" cy="52" r="4.2" fill="{PAPER}" stroke="{PAPER_EDGE}" stroke-width="1"/>'
-    return svg(paper + body + rim + ball + paw(t, 14.5, 18.4, 1.1))
+    # so full that he has gone in head first; the bin is a little smaller to leave room for his legs
+    small = f'<g transform="translate(6.4 11.52) scale(0.8)">{body}{rim}</g>'
+    return svg(diving(t) + crumpled(21.4, 22.6, 4.4) + crumpled(42.8, 23, 4.2) + small + crumpled(8.5, 53.2, 4.8))
 
 
 # ---------------------------------------------------------------- apps, devices, actions
@@ -277,45 +331,93 @@ def a_file_manager(t):
     return svg(cab + inside + head(t, 25, 30.4, 0.8) + paw(t, 34, 34.6, 0.9) + cab[cab.index('<rect x="8"'):])
 
 
-def silhouette(t, strokes, dots):
+def silhouette(t, strokes, dots=(), paths=(), fill=None):
     """Coat shapes with one outline round the lot: every rim first, then every fill.
-    strokes: [(points, width)], dots: [(cx, cy, r)]."""
+    strokes: [(points, width)], dots: [(cx, cy, r)], paths: closed shapes as path data."""
     def d(pts):
         return "M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in pts)
     out = []
-    for colour, grow in (((t["rim"], 2.2),) if t["rim"] else ()) + ((t["coat"], 0),):
+    for colour, grow in (((t["rim"], 2 * LINE),) if t["rim"] else ()) + ((fill or t["coat"], 0),):
+        edge = f' stroke="{colour}" stroke-width="{grow}" stroke-linejoin="round"' if grow else ""
+        out += [f'<path d="{p}" fill="{colour}"{edge}/>' for p in paths]
         out += [f'<path d="{d(p)}" fill="none" stroke="{colour}" stroke-width="{w + grow:.2f}" stroke-linecap="round" '
                 'stroke-linejoin="round"/>' for p, w in strokes]
         out += [f'<circle cx="{x}" cy="{y}" r="{r + grow / 2:.2f}" fill="{colour}"/>' for x, y, r in dots]
     return "".join(out)
 
 
+def placed(d, x, y, k=1.0, deg=0.0):
+    """Path data (absolute M/L/C only) scaled by k, turned by deg and moved to (x, y)."""
+    c, n = math.cos(math.radians(deg)) * k, math.sin(math.radians(deg)) * k
+    return re.sub(r"(-?[\d.]+) (-?[\d.]+)", lambda m: f"{x + float(m[1]) * c - float(m[2]) * n:.2f} "
+                  f"{y + float(m[1]) * n + float(m[2]) * c:.2f}", d)
+
+
+def taper(pts, w0, w1):
+    """Closed path along pts, w0 wide at the start narrowing to w1 at the end."""
+    left, right = [], []
+    for i, (x, y) in enumerate(pts):
+        (ax, ay), (bx, by) = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
+        n = math.hypot(bx - ax, by - ay)
+        h = (w0 + (w1 - w0) * i / (len(pts) - 1)) / 2
+        left.append((x - (by - ay) / n * h, y + (bx - ax) / n * h))
+        right.append((x + (by - ay) / n * h, y - (bx - ax) / n * h))
+    return "M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in left + right[::-1]) + " Z"
+
+
+# Casper's head from the side, facing right, centred on (0, 0): round skull, short blunt muzzle, big ears
+SIDE_SKULL = ("M-5.6 2.8 C-6.6 -1 -5 -5 -1.2 -5.8 C2 -6.4 4.6 -4.8 5.2 -1.9 C5.5 -1.2 6.6 -0.9 6.8 0.2 "
+              "C6.9 1.2 6.5 1.8 6.3 2.6 C6 4.6 4 5.5 1.6 5.7 C-2 6 -4.6 5.2 -5.6 2.8 Z")
+SIDE_EAR = "M-4.9 -2.8 C-5.2 -5.6 -4.9 -8.4 -4 -10.8 C-1.6 -9.6 0.6 -7.8 2 -5.2 Z"
+SIDE_EAR_FAR = "M0.6 -5.4 C1.2 -7.4 2.4 -9.2 4 -10.4 C5 -8.4 5.2 -6 4.7 -3.4 Z"
+
+
 def a_preferences(t):
-    # Casper stands up at the left and reaches for the gear with both front paws, just touching
-    # its teeth like a toy; one short arc says it is turning
-    gx, gy, g = 45.5, 27, 0.62
+    # Casper stretches up on his hind legs, as at a scratching post, and pushes a gear bigger than
+    # himself round by one tooth; the arc says it is turning
+    gx, gy, g = 41.5, 25, 0.74
     teeth = "".join(f'<rect x="28.5" y="7" width="7" height="10" rx="1.5" fill="{SLATE}" transform="rotate({a} 32 32)"/>'
                     for a in range(0, 360, 45))
     gear = (f'<g transform="translate({gx - 32 * g:.2f} {gy - 32 * g:.2f}) scale({g})">'
             + teeth + f'<circle cx="32" cy="32" r="17" fill="{SLATE}"/><circle cx="32" cy="32" r="7.5" fill="{FRONT}"/>'
             f'<circle cx="32" cy="32" r="3.5" fill="{SLATE_DEEP}"/></g>')
-    spin = (f'<path d="M{gx + 4:.1f} {gy - 18.5:.1f} A19 19 0 0 1 {gx + 14.5:.1f} {gy - 11:.1f}" fill="none" '
+    spin = (f'<path d="M{gx - 1} {gy + 22} A22 22 0 0 0 {gx + 14.5} {gy + 16.6}" fill="none" '
             f'stroke="{SLATE_LIGHT}" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>')
-    far_foot = (f'<path d="M9.5 56.2 L15 57.6" fill="none" stroke="{t["rim"] or t["shade"]}" stroke-width="5.4" '
-                'stroke-linecap="round"/>' if t["rim"] else "") + \
-               f'<path d="M9.5 56.2 L15 57.6" fill="none" stroke="{t["shade"]}" stroke-width="3.4" stroke-linecap="round"/>'
+    hx, hy, hk, tilt = 14.2, 31.2, 0.98, -20
+    # hind leg: full thigh, hock, then up on his toes
+    leg = ("M6.2 45.6 C5.2 49.2 5.8 51.6 7.2 53.4 L9.2 57.4 C9.7 58.5 10.5 59 11.5 59 L14.6 59 C16.6 59 16.7 56.2 14.8 55.9 "
+           "L12.9 55.5 C12.3 54.8 12 54.1 12 53.3 C15 51.8 16.6 49.4 16.4 45.6 Z")
+    toes = "".join(f'<path d="M{x} 58.4 V57.3" stroke="{t["rim"] or t["inside"]}" stroke-width="0.55" stroke-linecap="round"/>'
+                   for x in (13.2, 14.7))
+    # left side, seen from inside: a darker coat, and the pads of the front paw
+    far_leg = leg.replace("49.4 16.4 45.6 Z", "49.4 15.6 46.4 C14.4 43.6 11 42 6.2 45.6 Z")
+    px, py = 28.2, 36.2
+    far_arm = taper(curve((17.6, 41.4), (21, 41), (24.4, 39.6), (27, 37.2)), 5.0, 2.8)
+    far = silhouette(t, [], dots=[(px, py, 2.5)], paths=[placed(far_leg, 4.4, -0.4), far_arm], fill=t["inside"])
+    far += (f'<g transform="translate({px} {py}) rotate(38)"><ellipse cx="0" cy="0.7" rx="1.25" ry="0.95" fill="{ROSE}"/>'
+            + "".join(f'<circle cx="{x}" cy="{y}" r="0.52" fill="{ROSE}"/>' for x, y in ((-1.45, -0.6), (0, -1.15), (1.45, -0.6))) + "</g>")
+    far += silhouette(t, [], paths=[placed(SIDE_EAR_FAR, hx, hy, hk, tilt)], fill=t["inside"])
+    torso = ("M9.2 34 C8 38.4 6.4 42.2 6.2 45.8 C6.2 49.4 8.4 51.4 11 51.4 C14 51.4 16.2 49.4 16.4 46.2 "
+             "C16.6 44.4 18.4 42.6 19 39.8 C19.4 37.6 19 35.4 18 33.6 Z")
+    nx, ny = 26.4, 30.4
+    near_arm = taper(curve((16.6, 38.8), (20.4, 38), (23.4, 35), (25.4, 31.8)), 5.8, 3.1)   # fuller at the shoulder
     body = silhouette(t, [
-        ([(10, 51.5), (5, 54), (2.8, 48.5), (4.2, 42.5)], 3.0),      # tail, out behind and curling up
-        ([(13, 49), (15.6, 41), (17.4, 33.5), (17.8, 29)], 9.0),     # torso and neck, upright, one piece up to the chin
-        ([(14, 55.4), (21, 57.4)], 3.6),                            # near hind foot, flat on the floor
-        ([(19.5, 35.5), (24.5, 32), (28.6, 29.6)], 3.2),              # front legs out from the chest, paws on the teeth
-        ([(19, 39), (24, 37.2), (28.8, 36)], 3.2),
-    ], [(13.2, 50.2, 6.4)])                                         # haunch
-    detail = (f'<path d="M10.6 47.5 Q12.5 52.8 17.6 53.4" fill="none" stroke="{t["shade"]}" stroke-width="1.4" '
+        (curve((7.8, 48.4), (3.6, 50), (2, 45.4), (4.4, 40.4)), 2.6),                        # tail
+    ], dots=[(nx, ny, 2.4)], paths=[torso, leg, near_arm, placed(SIDE_SKULL, hx, hy, hk, tilt), placed(SIDE_EAR, hx, hy, hk, tilt)])
+    body += toes + (f'<g transform="translate({nx} {ny}) rotate(38)">' + "".join(
+        f'<path d="M{x} -2.2 V-0.9" stroke="{t["rim"] or t["inside"]}" stroke-width="0.55" stroke-linecap="round"/>' for x in (-0.8, 0.8)) + "</g>")
+    face = (f'<g transform="translate({hx} {hy}) rotate({tilt}) scale({hk})">'
+            f'<path d="M-3.8 -4 C-3.9 -5.8 -3.7 -7.4 -3.3 -8.8 C-1.9 -7.9 -0.7 -6.8 0.2 -5.6 Z" fill="{ROSE}" fill-opacity="0.5"/>'
+            f'<ellipse cx="2.5" cy="-0.9" rx="1.75" ry="1.9" fill="{EYE}" stroke="{INK}" stroke-width="0.55"/>'
+            f'<ellipse cx="3" cy="-0.9" rx="0.75" ry="1.45" fill="{INK}"/><circle cx="3.2" cy="-1.5" r="0.4" fill="{t["coat"]}"/>'
+            f'<path d="M5.7 -0.7 L6.9 0 L6.3 1 Z" fill="{ROSE}" stroke="{ROSE}" stroke-width="0.4" stroke-linejoin="round"/>'
+            f'<path d="M6.2 1.5 C5.8 2.6 4.8 2.9 3.9 2.4" fill="none" stroke="{INK}" stroke-width="0.55" stroke-linecap="round"/>'
+            + "".join(f'<path d="{w}" fill="none" stroke="{SLATE_LIGHT}" stroke-width="0.45" stroke-linecap="round"/>'
+                      for w in ("M3.6 1.5 L-3 1.2", "M3.6 2.1 L-2.6 3.4")) + "</g>")
+    haunch = (f'<path d="M9.2 44.4 C13 43.6 15.4 46.4 13.8 50" fill="none" stroke="{t["inside"]}" stroke-width="0.9" '
               'stroke-linecap="round"/>')
-    floor = (f'<path d="M5 59.4 Q15 58 25 59.4" fill="none" stroke="{SLATE_LIGHT}" stroke-width="1.1" '
-             'stroke-linecap="round" opacity="0.55"/>')
-    return svg(gear + spin + floor + far_foot + body + detail + head(t, 17.6, 23.5, 0.64, eyes="open", tilt=10))
+    floor = f'<path d="M5 60.6 H23" fill="none" stroke="{SLATE_LIGHT}" stroke-width="1" stroke-linecap="round" opacity="0.5"/>'
+    return svg(spin + floor + gear + far + body + haunch + face)
 
 
 def a_search(t):
@@ -341,15 +443,17 @@ def d_drive(t, removable=False):
            f'<rect x="13" y="40" width="26" height="3" rx="1.5" fill="{SLATE_DEEP}"/>'
            f'<circle cx="49" cy="41.5" r="2.4" fill="{LED}"/>')
     # Casper asleep on the warm drive: a loaf with his head at one end
-    loaf = f'<path d="M22 29 Q22 17 36 17 Q50 17 50 29 Z" {coat(t)}/>'
-    return svg(dev + loaf + head(t, 21, 22, 0.9, tilt=-8) + paw(t, 26, 27, 0.9))
+    loaf = "M22 29 Q22 17 36 17 Q48.4 17 50.6 24 Q52 29 47.6 29 Z"
+    # asleep, tail wrapped round his side on the warm lid, the tip by his paws
+    crease = (f'<path d="M49.4 21.2 C48.8 24 46.6 25 43 25 C39.6 25 37 24.7 34.2 24.3 C31.6 24 31 27 33.2 28" fill="none" '
+              f'stroke="{t["rim"] or t["inside"]}" stroke-width="{LINE}" stroke-linecap="round"/>')
+    return svg(dev + silhouette(t, [], paths=[loaf]) + crease + head(t, 21, 22, 0.9, tilt=-8) + paw(t, 26, 27, 0.9))
 
 
 # ---------------------------------------------------------------- file types
-def page64(kind, glyph_svg, t, peek=True):
+def page64(kind, glyph_svg):
     edge = TYPE[kind]
-    return svg((ears(t, 24, 10.5, 0.85) if peek else "")
-               + f'<path d="M13 8 H40 L51 19 V59 a2 2 0 0 1 -2 2 H15 a2 2 0 0 1 -2 -2 Z" fill="{PAPER}" '
+    return svg(f'<path d="M13 8 H40 L51 19 V59 a2 2 0 0 1 -2 2 H15 a2 2 0 0 1 -2 -2 Z" fill="{PAPER}" '
                f'stroke="{PAPER_EDGE}" stroke-width="1.2" stroke-linejoin="round"/>'
                f'<path d="M40 8 V17 a2 2 0 0 0 2 2 H51" fill="{CREAM_FOLD}" stroke="{PAPER_EDGE}" stroke-width="1.2" '
                'stroke-linejoin="round"/>'
@@ -362,41 +466,46 @@ CREAM_FOLD = LIGHT["view_alt"]
 def m_text(t):
     lines = "".join(f'<path d="M19 {y} h{w}" stroke="{SLATE_LIGHT}" stroke-width="2.2" stroke-linecap="round"/>'
                     for y, w in ((26, 22), (32, 26), (38, 24), (44, 16)))
-    return page64("text", lines, t)
+    return page64("text", lines)
 
 
 def m_image(t):
-    pic = (f'<rect x="18" y="24" width="28" height="22" rx="2" fill="{TYPE["image"]}" fill-opacity="0.18"/>'
-           + glyph("pictures", 17, 22, 30, TYPE["image"], 2.4))
-    return page64("image", pic, t)
+    # a picture of the cat
+    pic = (f'<rect x="18" y="23" width="28" height="25" rx="2" fill="{TYPE["image"]}"/>' + head(t, 32, 37.6, 0.98, eyes="open"))
+    return page64("image", pic)
 
 
 def m_audio(t):
-    return page64("audio", glyph("music", 19, 24, 26, TYPE["audio"], 2.6), t)
+    return page64("audio", glyph("music", 19, 24, 26, TYPE["audio"], 2.6))
 
 
 def m_video(t):
-    return page64("video", glyph("videos", 18, 24, 28, TYPE["video"], 2.4), t)
+    return page64("video", glyph("videos", 18, 24, 28, TYPE["video"], 2.4))
 
 
 def m_pdf(t):
     mark = (f'<path d="M20 29 h24 M20 35 h24 M20 41 h14" stroke="{SLATE_LIGHT}" stroke-width="2.2" stroke-linecap="round"/>'
             f'<rect x="36" y="39" width="10" height="7" rx="1.5" fill="{TYPE["pdf"]}"/>')
-    return page64("pdf", mark, t)
+    return page64("pdf", mark)
 
 
 def m_script(t):
-    return page64("script", glyph("development", 18, 25, 28, TYPE["script"], 2.6), t)
+    return page64("script", glyph("development", 18, 25, 28, TYPE["script"], 2.6))
+
+
+def open_box(cat_svg="", paws=""):
+    """An open cardboard box seen from the front: back wall, side flaps, then the front panel over the cat."""
+    return (f'<path d="M12 35 L17 28 H47 L52 35 V42 H12 Z" fill="{EMBLEM}"/>'
+            f'<path d="M12 35 L17 28 L8 23.5 L2.5 30 Z" fill="{LIP}"/><path d="M52 35 L47 28 L56 23.5 L61.5 30 Z" fill="{LIP}"/>'
+            + cat_svg +
+            f'<path d="M12 35 H52 V57 a2.5 2.5 0 0 1 -2.5 2.5 H14.5 a2.5 2.5 0 0 1 -2.5 -2.5 Z" fill="{FRONT}"/>'
+            f'<path d="M12 35 H52 L54.5 41.5 H9.5 Z" fill="{LIP}"/><path d="M9.5 41.5 H54.5" stroke="{BACK}" stroke-width="1.2"/>'
+            f'<rect x="28.5" y="42.1" width="7" height="17.4" fill="{BACK}" fill-opacity="0.75"/>' + paws)
 
 
 def m_archive(t):
-    box = (f'<path d="M8 26 L32 18 L56 26 V50 L32 58 L8 50 Z" fill="{BACK}"/>'
-           f'<path d="M32 34 L56 26 V50 L32 58 Z" fill="{EMBLEM}" fill-opacity="0.35"/>'
-           f'<path d="M8 26 L32 34 L56 26" fill="none" stroke="{EMBLEM}" stroke-width="1.2"/>'
-           f'<path d="M32 34 V58" stroke="{EMBLEM}" stroke-width="1.2"/>'
-           f'<path d="M20 30 L20 37 L44 29 V22" fill="none" stroke="{LIP}" stroke-width="3"/>')
-    # Casper in the box, as cats are
-    return svg(head(t, 32, 18, 1.05, eyes="open") + box + paw(t, 26, 30, 1.0) + paw(t, 38, 30, 1.0))
+    # if it fits, he sits
+    return svg(open_box(head(t, 32, 23.5, 1.5, eyes="open"), paw(t, 24.5, 35.4, 1.25) + paw(t, 39.5, 35.4, 1.25)))
 
 
 # ---------------------------------------------------------------- small sizes
@@ -419,11 +528,12 @@ def small_trash(n, t, full=False):
     k = n / 16
     s = (f'<path d="M{3.5 * k} {4.5 * k} h{9 * k} l{-0.9 * k} {9.5 * k} H{4.4 * k} Z" fill="{SLATE}"/>'
          f'<rect x="{2.5 * k}" y="{3.2 * k}" width="{11 * k}" height="{2 * k}" rx="{0.8 * k}" fill="{SLATE_LIGHT}"/>')
-    if full:
-        s = "".join(f'<circle cx="{x * k}" cy="{y * k}" r="{r * k}" fill="{PAPER}" stroke="{PAPER_EDGE}" stroke-width="0.6"/>'
-                    for x, y, r in ((6, 3, 1.8), (10, 2.6, 2))) + s
-    elif n >= 22:
-        s += ears_px(t, n / 2, 4.4, n)
+    if full:   # hind legs and tail out of the top
+        line = "M{} {} L{} {} M{} {} L{} {} M{} {} L{} {}".format(
+            *(v * k for v in (6.4, 4, 4.6, 1.2, 9.6, 4, 11.4, 1.2, 8, 4, 8.4, 0.9)))
+        w = 1.5 * k
+        s = (f'<path d="{line}" fill="none" stroke="{SLATE if t["rim"] else t["shade"]}" stroke-width="{w + 0.9:.2f}" stroke-linecap="round"/>'
+             f'<path d="{line}" fill="none" stroke="{t["coat"]}" stroke-width="{w:.2f}" stroke-linecap="round"/>') + s
     return svg(s, n)
 
 
@@ -459,16 +569,18 @@ def small_simple(n, t, what):
                    f'<rect x="{3 * k}" y="{8 * k}" width="{6 * k}" height="{1 * k}" fill="{SLATE_DEEP}"/>'
                    f'<circle cx="{12 * k}" cy="{8.5 * k}" r="{0.9 * k}" fill="{LED}"/>', n)
     if what == "archive":
-        return svg(f'<path d="M{1.5 * k} {5 * k} L{8 * k} {2.5 * k} L{14.5 * k} {5 * k} V{12 * k} L{8 * k} {14.5 * k} '
-                   f'L{1.5 * k} {12 * k} Z" fill="{BACK}"/>'
-                   f'<path d="M{1.5 * k} {5 * k} L{8 * k} {7.5 * k} L{14.5 * k} {5 * k} M{8 * k} {7.5 * k} V{14.5 * k}" '
-                   f'fill="none" stroke="{EMBLEM}" stroke-width="{0.6 * k:.2f}"/>', n)
+        return svg(f'<path d="M{3 * k} {6.5 * k} L{4.5 * k} {4.5 * k} H{11.5 * k} L{13 * k} {6.5 * k} Z" fill="{EMBLEM}"/>'
+                   f'<path d="M{3 * k} {6.5 * k} L{4.5 * k} {4.5 * k} L{2 * k} {3 * k} L{0.5 * k} {5 * k} Z '
+                   f'M{13 * k} {6.5 * k} L{11.5 * k} {4.5 * k} L{14 * k} {3 * k} L{15.5 * k} {5 * k} Z" fill="{LIP}"/>'
+                   f'<rect x="{3 * k}" y="{6.5 * k}" width="{10 * k}" height="{8 * k}" rx="{0.7 * k}" fill="{FRONT}"/>'
+                   f'<rect x="{3 * k}" y="{6.5 * k}" width="{10 * k}" height="{1.5 * k}" fill="{LIP}"/>'
+                   f'<rect x="{7 * k}" y="{8 * k}" width="{2 * k}" height="{6.5 * k}" fill="{BACK}"/>', n)
     raise ValueError(what)
 
 
 # ---------------------------------------------------------------- symbolic (16 px, ColorScheme-Text)
 SYMBOLIC = {
-    "folder-symbolic": "M1.5 3.5 h4 l1.5 1.5 h7.5 v8.5 h-13 Z M3.5 4.6 l1 -2.6 l1 2.6 M9.5 4.6 l1 -2.6 l1 2.6",
+    "folder-symbolic": "M1.5 3.5 h4 l1.5 1.5 h7.5 v8.5 h-13 Z",
     "user-home-symbolic": "M2 8 L8 2.5 L14 8 M3.8 6.6 V13.8 H12.2 V6.6 M6.8 13.8 V10 H9.2 V13.8",
     "user-trash-symbolic": "M2.5 4 H13.5 M6 4 V2.5 H10 V4 M3.8 4 L4.6 14 H11.4 L12.2 4 M6.6 6.5 V11.5 M9.4 6.5 V11.5",
     "system-search-symbolic": "M6.8 2.2 A4.6 4.6 0 1 1 6.79 2.2 Z M10.2 10.2 L14 14",
@@ -484,8 +596,8 @@ def symbolic(d):
 
 # ---------------------------------------------------------------- the set
 # name: (context, 64 px drawing, small drawing(n, t), aliases)
-def fs(emblem=None, peek=True):
-    return lambda n, t: folder_small(n, t, emblem, peek)
+def fs(emblem=None):
+    return lambda n, t: folder_small(n, t, emblem)
 
 
 ICONS = {
@@ -496,16 +608,16 @@ ICONS = {
     "folder-pictures": ("places", f_pictures, fs("pictures"), ["folder-images"]),
     "folder-music": ("places", f_music, fs("music"), []),
     "folder-videos": ("places", f_videos, fs("videos"), []),
-    "folder-desktop": ("places", f_desktop, fs("desktop", False), ["user-desktop"]),
+    "folder-desktop": ("places", f_desktop, fs("desktop"), ["user-desktop"]),
     "folder-favorites": ("places", f_favorites, fs("favorites"), ["folder-bookmark"]),
-    "folder-git": ("places", quiet("git"), fs("git"), []),
-    "folder-development": ("places", quiet("development"), fs("development"), ["folder-code"]),
-    "folder-network": ("places", quiet("network"), fs("network"), ["folder-remote"]),
-    "folder-cloud": ("places", quiet("cloud"), fs("cloud"), []),
-    "folder-templates": ("places", quiet("templates"), fs("templates"), []),
-    "folder-public": ("places", quiet("public"), fs("public"), ["folder-publicshare"]),
-    "folder-locked": ("places", quiet("locked"), fs("locked"), ["folder-lock"]),
-    "folder-temp": ("places", quiet("temp"), fs("temp"), []),
+    "folder-git": ("places", plain("git"), fs("git"), []),
+    "folder-development": ("places", plain("development"), fs("development"), ["folder-code"]),
+    "folder-network": ("places", plain("network"), fs("network"), ["folder-remote"]),
+    "folder-cloud": ("places", plain("cloud"), fs("cloud"), []),
+    "folder-templates": ("places", plain("templates"), fs("templates"), []),
+    "folder-public": ("places", plain("public"), fs("public"), ["folder-publicshare"]),
+    "folder-locked": ("places", plain("locked"), fs("locked"), ["folder-lock"]),
+    "folder-temp": ("places", plain("temp"), fs("temp"), []),
     "user-trash": ("places", f_trash, small_trash, []),
     "user-trash-full": ("places", lambda t: f_trash(t, True), lambda n, t: small_trash(n, t, True), []),
     "utilities-terminal": ("apps", a_terminal, lambda n, t: small_simple(n, t, "terminal"), ["org.kde.konsole"]),

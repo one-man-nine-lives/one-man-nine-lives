@@ -1,11 +1,11 @@
 # Thumbs & Paws
 
-*Thumbs for the human, paws for the cat.* The icon theme of the One Man Nine Lives suite: every icon is a normal, instantly recognisable icon, plus one small cat who won't let you work. Casper only shows up where a real cat would: loafing on the folder, sitting in the empty bin, knocking paper out of the full one, asleep on the warm hard disk, napping in a drawer, in the archive box, ears peeking over the back of a folder. Standard symbols stay standard (the terminal is a plain `>_`, settings a plain gear).
+*Thumbs for the human, paws for the cat.* The icon theme of the One Man Nine Lives suite: every icon is a normal, instantly recognisable icon. Casper only shows up where a real cat would: peeking out of a folder, waiting at the door (Home), sitting in front of the screen (Desktop), in the photo (Pictures, images), in the empty bin and head first in the full one, asleep on the warm hard disk, napping in a drawer, sitting in the open box. Other folders show what is inside (a record, a clapperboard, a parcel, his toys and treats) and have no cat. Standard symbols stay standard (the terminal is a plain `>_`; Settings is a gear he is pawing at).
 
 ![preview](preview.png)
 
 - **Two themes:** `thumbs-and-paws` for light colour schemes (Casper outlined) and `thumbs-and-paws-dark` for dark ones (no outline, as in Doorstep and Catnap). The global themes pick the matching one. Anything not drawn here comes from Breeze (light) or Breeze Dark. Plasma looks for shorter names inside a theme before it asks the parent theme, so without help `audio-volume-high` would land on our `audio-x-generic` and `folder-blue` on our plain folder; the generator copies Breeze's own icon for every such name (543 of them) into `breeze/`, unchanged and credited in `NOTICE`.
-- **Sizes:** `scalable/` from 32 px up; `22/` and `16/` are drawn on the pixel grid. At 22 px Casper shrinks to two ears, at 16 px he's gone so the icon stays clear.
+- **Sizes:** `scalable/` from 32 px up; `22/` and `16/` are drawn on the pixel grid. Casper is left out of them so the icon stays clear (only his legs stick out of the full bin).
 - **Symbolic icons** (`folder-symbolic`, `user-home-symbolic`, `user-trash-symbolic`, `system-search-symbolic`) use `ColorScheme-Text` and recolour themselves.
 - **Original artwork:** drawn in code by `tools/generate.py` from the Tabby & Tweed palette; Casper's head is the same drawing as Doorstep's (`sddm/doorstep/tools/casper_parts.py`).
 
