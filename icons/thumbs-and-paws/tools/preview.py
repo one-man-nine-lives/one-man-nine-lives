@@ -19,7 +19,13 @@ HERE = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("icons_generate", HERE / "tools" / "generate.py")
 gen = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gen)
-ICONS, SYMBOLIC, SYMBOLIC_CONTEXT = gen.ICONS, gen.SYMBOLIC, gen.SYMBOLIC_CONTEXT
+ICONS = gen.ICONS
+SYMBOLIC = ("folder-symbolic folder-downloads-symbolic user-home-symbolic user-desktop-symbolic user-trash-symbolic user-trash-full-symbolic "
+            "system-search-symbolic configure color-picker yakuake-symbolic network-wireless-100 network-wireless-60-locked network-wired "
+            "network-bluetooth audio-volume-medium audio-volume-muted microphone-sensitivity-high audio-headphones battery-060 "
+            "battery-060-charging battery-profile-performance brightness-high redshift-status-on notifications notifications-disabled "
+            "klipper-symbolic device-notifier-symbolic kdeconnect-tray update-low security-high state-sync clock system-shutdown system-reboot "
+            "system-suspend system-lock-screen system-log-out system-switch-user user-identity").split()   # a sample of the solid system icons
 
 HARNESS = Path("/tmp/wk/bin/render_harness")
 BANDS = [("thumbs-and-paws", "#EFF0F1", "#232629"), ("thumbs-and-paws-dark", "#202326", "#FCFCFC")]
@@ -50,7 +56,7 @@ def main():
                      f'font.pixelSize: 10; width: {CELL_W - 12}; elide: Text.ElideRight }}')
         y = y0 + 22 + rows * ROW_H
         for j, name in enumerate(SYMBOLIC):
-            src = (HERE / theme / SYMBOLIC_CONTEXT[name] / "16" / f"{name}.svg").as_uri()
+            src = (HERE / theme / "system" / "22" / f"{name}.svg").as_uri()
             q.append(f'    Image {{ x: {8 + j * 40}; y: {y}; width: 16; height: 16; source: "{src}"; sourceSize: Qt.size(16, 16) }}')
     q.append("}")
     with tempfile.TemporaryDirectory() as tmp:

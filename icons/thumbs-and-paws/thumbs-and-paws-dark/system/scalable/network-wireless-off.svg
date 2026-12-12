@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="1 1 20 20">
+<style id="current-color-scheme" type="text/css">.ColorScheme-Text { color:#E6E6E6; }</style>
+<path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" fill-opacity="0.6" d="M10.4 18.93 2 9.53Q1.47 8.94 2.07 8.4Q3.13 7.45 4.29 6.77L13.89 16.37L11.6 18.93Q11.06 19.53 10.47 19Q10.43 18.97 10.4 18.93ZM16.23 13.75 7.82 5.35Q9.34 4.99 11 4.99Q16.12 4.99 19.93 8.4Q20.53 8.94 20 9.53Z"/>
+<path class="ColorScheme-Text" fill="currentColor" fill-rule="evenodd" d="M4.2 3 19 17.8Q19.6 18.4 19 19Q18.4 19.6 17.8 19L3 4.2Q2.4 3.6 3 3Q3.6 2.4 4.2 3Z"/>
+</svg>

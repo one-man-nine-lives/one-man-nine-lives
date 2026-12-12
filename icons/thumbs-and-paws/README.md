@@ -4,9 +4,9 @@
 
 ![preview](preview.png)
 
-- **Two themes:** `thumbs-and-paws` for light colour schemes (Casper outlined) and `thumbs-and-paws-dark` for dark ones (no outline, as in Doorstep and Catnap). The global themes pick the matching one. Anything not drawn here comes from Breeze (light) or Breeze Dark. Plasma looks for shorter names inside a theme before it asks the parent theme, so without help `audio-volume-high` would land on our `audio-x-generic` and `folder-blue` on our plain folder; the generator copies Breeze's own icon for every such name (496 of them) into `breeze/`, unchanged and credited in `NOTICE`.
+- **Two themes:** `thumbs-and-paws` for light colour schemes (Casper outlined) and `thumbs-and-paws-dark` for dark ones (no outline, as in Doorstep and Catnap). The global themes pick the matching one. Anything not drawn here comes from Breeze (light) or Breeze Dark. Plasma looks for shorter names inside a theme before it asks the parent theme, so without help `audio-volume-change` would land on our `audio-x-generic` and `folder-blue` on our plain folder; the generator copies Breeze's own icon for every such name (394 of them) into `breeze/`, unchanged and credited in `NOTICE`.
 - **Sizes:** `scalable/` from 32 px up; `22/` and `16/` are drawn on the pixel grid. Casper is left out of them so the icon stays clear (only his legs stick out of the full bin).
-- **Symbolic icons** (`folder-symbolic`, `user-home-symbolic`, `user-trash-symbolic`, `system-search-symbolic`) use `ColorScheme-Text` and recolour themselves.
+- **Solid system icons:** 260 one-colour drawings for the panel, its pop-ups, the power menu, the dock and Dolphin's sidebar (Wi-Fi, Bluetooth, sound, battery, notifications, power, trash, folders and more), in `system/`. Filled shapes with the details cut out; the unused part of a level is faded, off is a slash, other states are a small corner badge. They use the `ColorScheme` classes, so Plasma recolours them. Where Breeze has a large colour version of a device (printer, mouse, headphones…), that one stays from 32 px up.
 - **Original artwork:** drawn in code by `tools/generate.py` from the Tabby & Tweed palette; Casper's head is the same drawing as Doorstep's (`sddm/doorstep/tools/casper_parts.py`).
 
 ## Icons (0.1.0)
@@ -16,6 +16,7 @@
 - **actions:** `system-search` (edit-find)
 - **status:** `dialog-warning`; `dialog-error`; `dialog-password`
 - **mimetypes:** `text-x-generic` (text-plain, text-x-readme); `image-x-generic` (image-png, image-jpeg, image-svg+xml, image-webp, image-gif); `audio-x-generic` (audio-mpeg, audio-x-wav, audio-flac, audio-ogg); `video-x-generic` (video-mp4, video-x-matroska, video-webm); `application-pdf`; `text-x-script` (application-x-shellscript, text-x-python, text-x-csrc, text-x-c++src, application-javascript, text-x-java, application-json, text-html); `package-x-generic` (application-x-archive, application-zip, application-x-compressed-tar, application-x-tar, application-x-7z-compressed, application-x-xz-compressed-tar)
+- **system:** 663 names for the solid system icons; the list is in `tools/system_icons.py`
 
 Names in brackets are aliases (symlinks), so apps asking for those names get the same icon.
 
@@ -24,6 +25,7 @@ Names in brackets are aliases (symlinks), so apps asking for those names get the
 
 ## Add or change icons
 1. Add a drawing function and an entry in `ICONS` in `tools/generate.py` (64 px drawing, small-size drawing, aliases). Folder emblems are 16-unit glyphs in `GLYPHS`.
+   Solid system icons are in `tools/system_icons.py`; they need `python3-skia-pathops` and `python3-fonttools`.
 2. `python3 -I tools/generate.py && python3 -I tools/preview.py`
 3. Check `preview.png`: both themes, every size. With the cat covered the icon must still read; nothing may blur at 16 px.
 

@@ -25,7 +25,7 @@ The story behind the suite: <https://one-man-nine-lives.github.io>
 | Splash screen | **Morning Stretch** | waking up | the first big stretch | [`splash/morning-stretch`](splash/morning-stretch) | Plasma 6 Splashscreens | ✅ ready |
 | System watch | **Whiskers** | the beard you forgot to trim | senses trouble before it lands | [`whiskers`](whiskers) | Plasma 6 Widgets + CLI | ✅ ready |
 | Colour schemes | **Tabby & Tweed** (Light + Dark) | a tweed jacket | a tabby coat | [`color-scheme/tabby-and-tweed`](color-scheme/tabby-and-tweed) | Plasma 6 Color Schemes | ✅ ready |
-| Icons | **Thumbs & Paws** | thumbs | paws | [`icons/thumbs-and-paws`](icons/thumbs-and-paws) | Full Icon Themes | ✅ ready (32 icons + aliases, light and dark; Breeze fills the rest) |
+| Icons | **Thumbs & Paws** | thumbs | paws | [`icons/thumbs-and-paws`](icons/thumbs-and-paws) | Full Icon Themes | ✅ ready (70 icons, 260 solid system icons + aliases, light and dark; Breeze fills the rest) |
 | Login screen (SDDM) | **Doorstep** | coming home | waiting at the door | [`sddm/doorstep`](sddm/doorstep) | Plasma 6 SDDM Login Themes | ✅ ready (door scene, Casper on the doormat) |
 | Plasma style + Konsole | **Night Shift** | late-night work | a nocturnal hunter | [`plasma-style/night-shift`](plasma-style/night-shift) | Plasma 6 Themes | ✅ ready (Breeze in Tabby & Tweed colours) |
 | Window decoration | **Window Perch** | windows on the screen | the favourite windowsill | [`window-decoration/window-perch`](window-decoration/window-perch) | Plasma 6 Window Decorations | ✅ ready |

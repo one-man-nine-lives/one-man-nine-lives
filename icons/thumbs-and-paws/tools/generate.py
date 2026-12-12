@@ -29,6 +29,8 @@ sys.path.insert(0, str(ROOT / "color-scheme" / "tabby-and-tweed" / "tools"))
 from generate import CASPER_DARK, CASPER_LIGHT, DARK, LIGHT, WINDOW_BUTTONS  # noqa: E402
 sys.path.append(str(ROOT / "sddm" / "doorstep" / "tools"))
 import casper_parts  # noqa: E402
+sys.path.append(str(HERE / "tools"))
+import system_icons  # noqa: E402
 
 THEMES = {
     "thumbs-and-paws": dict(name="Thumbs & Paws", dark=False, inherits="breeze,hicolor", breeze=["breeze"],
@@ -813,26 +815,13 @@ def small_simple(n, t, what):
     raise ValueError(what)
 
 
-# ---------------------------------------------------------------- symbolic (16 px, ColorScheme-Text)
-SYMBOLIC = {
-    "folder-symbolic": "M1.5 3.5 h4 l1.5 1.5 h7.5 v8.5 h-13 Z",
-    "user-home-symbolic": "M2 8 L8 2.5 L14 8 M3.8 6.6 V13.8 H12.2 V6.6 M6.8 13.8 V10 H9.2 V13.8",
-    "user-trash-symbolic": "M2.5 4 H13.5 M6 4 V2.5 H10 V4 M3.8 4 L4.6 14 H11.4 L12.2 4 M6.6 6.5 V11.5 M9.4 6.5 V11.5",
-    "system-search-symbolic": "M6.8 2.2 A4.6 4.6 0 1 1 6.79 2.2 Z M10.2 10.2 L14 14",
-}
-
-
-def symbolic(d):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">\n'
-            '<style id="current-color-scheme" type="text/css">.ColorScheme-Text { color:#232629; }</style>\n'
-            f'<path class="ColorScheme-Text" d="{d}" fill="none" stroke="currentColor" stroke-width="1.3" '
-            'stroke-linecap="round" stroke-linejoin="round"/>\n</svg>\n')
-
-
 # ---------------------------------------------------------------- the set
 # name: (context, 64 px drawing, small drawing(n, t), aliases)
 def fs(emblem=None):
-    return lambda n, t: folder_small(n, t, emblem)
+    def draw(n, t):
+        return folder_small(n, t, emblem)
+    draw.emblem = emblem
+    return draw
 
 
 ICONS = {
@@ -920,10 +909,22 @@ ICONS = {
                           ["application-x-archive", "application-zip", "application-x-compressed-tar",
                            "application-x-tar", "application-x-7z-compressed", "application-x-xz-compressed-tar"]),
 }
-SYMBOLIC_CONTEXT = {"folder-symbolic": "places", "user-home-symbolic": "places", "user-trash-symbolic": "places",
-                    "system-search-symbolic": "actions"}
+
+
+def folder_symbols():
+    """{symbolic name: emblem} for every folder of ours, so the one-colour versions match the colour ones."""
+    out = {"folder-symbolic": None}
+    for name, (_, _, small, aliases) in ICONS.items():
+        if hasattr(small, "emblem"):
+            for n in (name, *aliases):
+                out.setdefault(f"{n}-symbolic", small.emblem)
+    for colour in ("black", "blue", "brown", "cyan", "green", "grey", "magenta", "orange", "red", "violet", "yellow"):
+        out[f"folder-{colour}-symbolic"] = None   # one colour anyway
+    return out
+
+
 CONTEXTS = {"places": "Places", "apps": "Applications", "devices": "Devices", "actions": "Actions",
-            "status": "Status", "mimetypes": "MimeTypes"}
+            "status": "Status", "mimetypes": "MimeTypes", "system": "Status"}
 
 
 def index_theme(meta, extra=None):
@@ -980,6 +981,47 @@ def lands_on(name, ours):
     return None
 
 
+def large_colour(sources):
+    """{name: [(theme, dir)]}: icons that Breeze draws in full colour from 32 px up and as a symbol below that.
+    We replace only the symbol, so a 64 px printer stays a printer and not a blown-up panel icon."""
+    out = {}
+    for theme in sources:
+        base = BREEZE_ICONS / theme
+        for f in base.rglob("*.svg"):
+            d = f.parent.relative_to(base).as_posix()
+            size = d.split("/")[-1]
+            if size.isdigit() and int(size) >= 32 and "radient" in f.read_text(encoding="utf-8", errors="ignore"):
+                if all(t == theme for t, _ in out.get(f.stem, [])):
+                    out.setdefault(f.stem, []).append((theme, d))
+    return out
+
+
+def write_system(root, meta, sources):
+    """The solid system icons. Returns {dir: index.theme keys} for the large Breeze versions that stay."""
+    c = DARK if meta["dark"] else LIGHT
+    colours = {"Text": c["text"], "NegativeText": c["negative"], "NeutralText": c["neutral"], "PositiveText": c["positive"],
+               "Highlight": c["accent"]}
+    large, extra, first = large_colour(sources), {}, {}
+    for name, icon in system_icons.icons(folder_symbols(), GLYPHS, GLYPH_FILLS).items():
+        keep = large.get(name, []) if name != "system-lock-screen" else []
+        for size in ("16", "22", "scalable"):
+            if size == "scalable" and keep:
+                continue
+            f = root / "system" / size / f"{name}.svg"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            if (id(icon), size) in first:
+                f.symlink_to(first[id(icon), size])
+            else:
+                f.write_text(system_icons.to_svg(icon, size if size == "scalable" else int(size), colours), encoding="utf-8")
+                first[id(icon), size] = f.name
+        for theme, d in keep:
+            dst = root / FALLBACK / d
+            dst.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(BREEZE_ICONS / theme / d / f"{name}.svg", dst / f"{name}.svg")
+            extra[f"{FALLBACK}/{d}"] = dict(breeze_index(theme)[d])
+    return extra
+
+
 def breeze_index(theme):
     cp = configparser.ConfigParser(interpolation=None, strict=False)
     cp.optionxform = str
@@ -1032,12 +1074,8 @@ def build(theme_id, meta):
             (d / f"{name}.svg").write_text(text, encoding="utf-8")
             for a in aliases:
                 (d / f"{a}.svg").symlink_to(f"{name}.svg")
-    for name, d in SYMBOLIC.items():
-        for size in ("16", "22", "scalable"):
-            p = root / SYMBOLIC_CONTEXT[name] / size
-            p.mkdir(parents=True, exist_ok=True)
-            (p / f"{name}.svg").write_text(symbolic(d), encoding="utf-8")
-    extra = keep_breeze(root, meta["breeze"])
+    extra = write_system(root, meta, meta["breeze"])
+    extra |= keep_breeze(root, meta["breeze"])
     (root / "index.theme").write_text(index_theme(meta, extra), encoding="utf-8")
 
 
