@@ -489,14 +489,13 @@ def sitting_front(t, cx, floor, k=1.0):
     """Casper sitting and facing us: both front paws together in front, haunches either side, tail round him."""
     def q(x, y):
         return (cx + x * k, floor + y * k)
-    # one outline round everything, paws included; inside it only three lines, for the two front legs
-    body = silhouette(t, [(curve(q(5.4, -1.8), q(12, -0.4), q(14, -4.4), q(10.8, -8.4)), 2.7 * k)],
-                      dots=[(*q(x, -1.5), r * k) for x, r in ((-6.6, 2.0), (-2.5, 2.5), (2.5, 2.5), (6.6, 2.0))],
-                      paths=[placed("M-4.2 -14 C-4.6 -11 -7.8 -8.2 -8.2 -4.2 C-8.4 -1.6 -7.4 0 -5.6 0 L5.6 0 C7.4 0 8.4 -1.6 8.2 -4.2 "
-                                    "C7.8 -8.2 4.6 -11 4.2 -14 Z", cx, floor, k)])
-    legs = placed("M-3.9 -7.2 C-3.5 -5 -5.2 -3.6 -5 -0.6 M3.9 -7.2 C3.5 -5 5.2 -3.6 5 -0.6 M0 -5.4 L0 0.2", cx, floor, k)
+    # haunches are only the outer outline; the two front legs come down in front and end in proper paws
+    body = silhouette(t, [(curve(q(5.4, -1.8), q(12, -0.4), q(14, -4.4), q(10.8, -8.4)), 2.7 * k)], paths=[placed(
+        "M-4.2 -14 C-4.6 -11 -7.6 -8.4 -8.2 -4.6 C-8.6 -1.6 -7.4 -0.2 -5.6 -0.2 L5.6 -0.2 C7.4 -0.2 8.6 -1.6 8.2 -4.6 "
+        "C7.6 -8.4 4.6 -11 4.2 -14 Z", cx, floor, k)])
+    legs = placed("M-4.3 -7.6 C-3.9 -5.6 -4.3 -3.8 -4.5 -2 M4.3 -7.6 C3.9 -5.6 4.3 -3.8 4.5 -2 M0 -5.8 L0 -1.6", cx, floor, k)
     return (body + f'<path d="{legs}" fill="none" stroke="{t["rim"] or t["inside"]}" stroke-width="{LINE * 0.85:.2f}" stroke-linecap="round"/>'
-            + head(t, *q(0, -17.6), 0.84 * k, eyes="open"))
+            + paw(t, *q(-2.5, -0.9), 0.78 * k) + paw(t, *q(2.5, -0.9), 0.78 * k) + head(t, *q(0, -17.6), 0.84 * k, eyes="open"))
 
 
 def bubble(text_path, cx, cy, r, fill, stroke, width):
