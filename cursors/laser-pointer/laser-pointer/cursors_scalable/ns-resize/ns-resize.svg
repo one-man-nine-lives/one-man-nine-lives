@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <path d="M16.00 5.00 L20.20 9.60 L17.40 9.60 L17.40 22.40 L20.20 22.40 L16.00 27.00 L11.80 22.40 L14.60 22.40 L14.60 9.60 L11.80 9.60Z" fill="#000000" fill-opacity="0.22" stroke="#000000" stroke-opacity="0.22" stroke-width="2.8" stroke-linejoin="round" transform="translate(0.6 1.1)"/>
-  <path d="M16.00 5.00 L20.20 9.60 L17.40 9.60 L17.40 22.40 L20.20 22.40 L16.00 27.00 L11.80 22.40 L14.60 22.40 L14.60 9.60 L11.80 9.60Z" fill="#F7F7F7" stroke="#F7F7F7" stroke-width="2.8" stroke-linejoin="round"/>
-  <path d="M16.00 5.00 L20.20 9.60 L17.40 9.60 L17.40 22.40 L20.20 22.40 L16.00 27.00 L11.80 22.40 L14.60 22.40 L14.60 9.60 L11.80 9.60Z" fill="#1C1C1C"/>
+  <path d="M 16.00 4.00 L 11.40 9.20 L 20.60 9.20 Z" fill="#000000" fill-opacity="0.16" stroke="#000000" stroke-opacity="0.16" stroke-width="2.8" stroke-linejoin="round" transform="translate(0.6 1.1)"/>
+  <path d="M 16.00 28.00 L 20.60 22.80 L 11.40 22.80 Z" fill="#000000" fill-opacity="0.16" stroke="#000000" stroke-opacity="0.16" stroke-width="2.8" stroke-linejoin="round" transform="translate(0.6 1.1)"/>
+  <path d="M 16.00 28.00 L 20.60 22.80 L 11.40 22.80 Z" fill="#F7F7F7" stroke="#F7F7F7" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M 16.00 4.00 L 11.40 9.20 L 20.60 9.20 Z" fill="#F7F7F7" stroke="#F7F7F7" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M 16.00 28.00 L 20.60 22.80 L 11.40 22.80 Z" fill="#1C1C1C" stroke="#1C1C1C" stroke-width="0.7" stroke-linejoin="round"/>
+  <path d="M 16.00 4.00 L 11.40 9.20 L 20.60 9.20 Z" fill="#1C1C1C" stroke="#1C1C1C" stroke-width="0.7" stroke-linejoin="round"/>
+  <circle cx="16.00" cy="16.00" r="2.80" fill="#F7F7F7"/><circle cx="16.00" cy="16.00" r="1.90" fill="#E5322D"/>
 </svg>

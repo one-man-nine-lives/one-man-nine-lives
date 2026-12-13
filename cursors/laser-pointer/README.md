@@ -4,7 +4,7 @@
 
 **Status:** ready (SVG cursors). The Xcursor files for X11 apps need `xcursorgen` at build time; see Build.
 
-A clean arrow with a red laser dot at its tip. Links get a cat paw reaching for the dot, grab and grabbing are an open and a closed paw, and the busy cursor is the dot running round a circle with a paw chasing it. Black, white and greys only (Casper Mono), apart from the laser dot.
+The normal cursor is a laser pointer pen whose beam ends in a red dot. Over a link, the paw print from Thumbs & Paws lands on the dot, which stays in the same place so the aim doesn't jump. The busy cursor is a paw turning after the dot, grab and grabbing are an open paw and a curled one holding the dot, and move and resize are arrowheads round it. Where there is a dot, it marks the click point (the busy chase and the pen's button are the exceptions). Black, white and greys only (Casper Mono), apart from the red.
 
 - **laser-pointer**: dark cursor with a light outline, for light desktops (the Light global theme uses it).
 - **laser-pointer-dark**: light cursor with a dark outline, for dark desktops (the Dark global theme uses it).
@@ -29,25 +29,25 @@ Drawn on a 32 × 32 canvas at nominal size 24, as Breeze does; hotspots are in c
 
 | Cursor | Frames | Hotspot |
 |---|---|---|
-| `alias` | 1 | (4.15, 3.2) |
+| `alias` | 1 | (4.6, 4.6) |
 | `all-scroll` | 1 | (16, 16) |
 | `cell` | 1 | (16, 16) |
 | `col-resize` | 1 | (16, 16) |
-| `context-menu` | 1 | (4.15, 3.2) |
-| `copy` | 1 | (4.15, 3.2) |
+| `context-menu` | 1 | (4.6, 4.6) |
+| `copy` | 1 | (4.6, 4.6) |
 | `crosshair` | 1 | (16, 16) |
-| `default` | 1 | (4.5, 3.5) |
+| `default` | 1 | (4.6, 4.6) |
 | `ew-resize` | 1 | (16, 16) |
 | `grab` | 1 | (16, 16) |
 | `grabbing` | 1 | (16, 16) |
-| `help` | 1 | (4.15, 3.2) |
+| `help` | 1 | (4.6, 4.6) |
 | `nesw-resize` | 1 | (16, 16) |
-| `no-drop` | 1 | (4.15, 3.2) |
+| `no-drop` | 1 | (4.6, 4.6) |
 | `not-allowed` | 1 | (16, 16) |
 | `ns-resize` | 1 | (16, 16) |
 | `nwse-resize` | 1 | (16, 16) |
-| `pointer` | 1 | (16.5, 5.0) |
-| `progress` | 12 | (3.9, 3.0) |
+| `pointer` | 1 | (4.6, 4.6) |
+| `progress` | 12 | (4.6, 4.6) |
 | `row-resize` | 1 | (16, 16) |
 | `text` | 1 | (16, 16) |
 | `vertical-text` | 1 | (16, 16) |

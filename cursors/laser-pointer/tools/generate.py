@@ -86,14 +86,14 @@ class Pen:
         if filled:
             self.under.append(f'<path d="{d}" fill="{t["line"]}" stroke="{t["line"]}" stroke-width="{2 * rim}" '
                               'stroke-linejoin="round"/>')
-            self.over.append(f'<path d="{d}" fill="{t["fill"]}"/>')
-            sh = f'<path d="{d}" fill="#000000" fill-opacity="0.22" stroke="#000000" stroke-opacity="0.22" ' \
+            self.over.append(f'<path d="{d}" fill="{t["fill"]}" stroke="{t["fill"]}" stroke-width="0.7" stroke-linejoin="round"/>')
+            sh = f'<path d="{d}" fill="#000000" fill-opacity="0.16" stroke="#000000" stroke-opacity="0.16" ' \
                  f'stroke-width="{2 * rim}" stroke-linejoin="round" transform="translate(0.6 1.1)"/>'
         else:
             common = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
             self.under.append(f'<path d="{d}" {common} stroke="{t["line"]}" stroke-width="{w + 2 * rim}"/>')
             self.over.append(f'<path d="{d}" {common} stroke="{t["fill"]}" stroke-width="{w}"/>')
-            sh = f'<path d="{d}" {common} stroke="#000000" stroke-opacity="0.22" stroke-width="{w + 2 * rim}" ' \
+            sh = f'<path d="{d}" {common} stroke="#000000" stroke-opacity="0.16" stroke-width="{w + 2 * rim}" ' \
                  'transform="translate(0.6 1.1)"/>'
         if shadow:
             self.under.insert(0, sh)
@@ -105,8 +105,8 @@ class Pen:
     def ellipse(self, cx, cy, rx, ry, rot=0.0, **kw):
         # as a path so the rim and shadow helpers apply; rotation via a point transform
         pts = []
-        for i in range(25):
-            a = 2 * math.pi * i / 24
+        for i in range(64):
+            a = 2 * math.pi * i / 64
             x, y = rx * math.cos(a), ry * math.sin(a)
             c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
             pts.append((cx + x * c - y * s, cy + x * s + y * c))
@@ -118,57 +118,71 @@ class Pen:
                 + body + "\n</svg>\n")
 
 
-def laser(t, cx, cy, r=2.3):
-    """The red laser dot, with a thin ring in the outline colour so it shows on red and on dark."""
-    return (f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r + 0.9:.2f}" fill="{t["line"]}"/>'
-            f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r:.2f}" fill="{t["laser"]}"/>')
+def dot(t, x, y, r=2.1):
+    """The laser dot, ringed in the outline colour so it shows on red and on dark. Where it is drawn, it marks
+    the hotspot (except on the pen's button and in the busy chase)."""
+    return (f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r + 0.9:.2f}" fill="{t["line"]}"/>'
+            f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{t["laser"]}"/>')
 
 
-ARROW = "M4.5 3.5 L4.5 22.5 L9.6 18.1 L13.1 25.8 L16.4 24.4 L13.0 16.9 L19.6 16.9 Z"
+TIP = (4.6, 4.6)      # where the dot sits on the pen, the link paw and the badge cursors
 
 
-def arrow(pen, dx=0.0, dy=0.0, k=1.0):
-    pts = [(4.5, 3.5), (4.5, 22.5), (9.6, 18.1), (13.1, 25.8), (16.4, 24.4), (13.0, 16.9), (19.6, 16.9)]
-    pen.path("M" + " L".join(f"{x * k + dx:.2f} {y * k + dy:.2f}" for x, y in pts) + "Z")
+def turn(ox, oy, deg, k=1.0):
+    c, s = math.cos(math.radians(deg)) * k, math.sin(math.radians(deg)) * k
+    return lambda x, y: (ox + x * c - y * s, oy + x * s + y * c)
 
 
-def paw(pen, cx, cy, k=1.0, rot=0.0, closed=False):
-    """A cat paw seen from below: main pad and four toes, toes pointing up before rotation."""
-    c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+def poly(at, d):
+    """Path d (absolute M, L, C, Z) moved through at()."""
+    out, nums = [], []
+    for tok in d.replace(",", " ").split():
+        if tok.isalpha():
+            out.append(tok)
+        else:
+            nums.append(float(tok))
+            if len(nums) == 2:
+                out.append("%.2f %.2f" % at(*nums))
+                nums = []
+    return " ".join(out)
 
-    def at(x, y):
-        return cx + (x * c - y * s) * k, cy + (x * s + y * c) * k
 
-    spread = 0.78 if closed else 1.0
-    toes = [(-6.0, -3.0, -28), (-2.3, -6.9, -8), (2.3, -6.9, 8), (6.0, -3.0, 28)]
-    for x, y, r in toes:
-        tx, ty = at(x * spread, y * spread + (1.2 if closed else 0))
-        pen.ellipse(tx, ty, 2.05 * k, 2.6 * k, rot + r, rim=1.2)
-    px, py = at(0, 3.2)
-    pen.ellipse(px, py, 5.4 * k, 4.4 * k, rot, rim=1.2)
+PAD = ("M 0 -2.3 C 1.8 -2.3 2.6 -0.8 3.8 0.5 C 5.2 2 4.9 4.6 2.9 4.7 C 1.8 4.75 1.1 4 0 4 C -1.1 4 -1.8 4.75 -2.9 4.7 "
+       "C -4.9 4.6 -5.2 2 -3.8 0.5 C -2.6 -0.8 -1.8 -2.3 0 -2.3 Z")
+TOES = [(-5.3, -2.3, 1.4, 2.0, -24), (-2.1, -5.5, 1.5, 2.2, -8), (2.1, -5.5, 1.5, 2.2, 8), (5.3, -2.3, 1.4, 2.0, 24)]
+
+
+def paw(pen, cx, cy, k=1.0, rot=0.0, curl=0.0, rim=1.3):
+    """The paw print of Thumbs & Paws, toes up before rotation; curl (0-1) draws the toes in."""
+    at = turn(cx, cy, rot, k)
+    pen.path(poly(at, PAD), rim=rim)
+    for x, y, rx, ry, a in TOES:
+        tx, ty = at(x * (1 - 0.16 * curl), y + 1.0 * curl)
+        pen.ellipse(tx, ty, rx * k, ry * k * (1 - 0.18 * curl), rot + a, rim=rim)
+
+
+def pen_body(pen, t, deg=-35, k=1.0):
+    """A laser pointer lying behind its dot: short beam, nose, barrel, button. Returns the details."""
+    at = turn(*TIP, deg, k)
+    # stepped like the real thing: narrow lens collar, then a straight barrel with a rounded end
+    pen.path(poly(at, "M -1.5 5.6 L 1.5 5.6 L 1.5 8 L 2.5 8 L 2.5 24.6 C 2.5 26.2 1.6 26.8 0 26.8 C -1.6 26.8 -2.5 26.2 -2.5 24.6 L -2.5 8 L -1.5 8 Z"))
+    a = f'<path d="{poly(at, "M 0 1 L 0 5")}" stroke="{t["laser"]}" stroke-width="{1.5 * k:.2f}"/>'
+    g = f'<path d="{poly(at, "M -3 22 L 3 22")}" stroke="{t["line"]}" stroke-width="{0.9 * k:.2f}"/>'
+    b = f'<circle cx="{at(0, 12.6)[0]:.2f}" cy="{at(0, 12.6)[1]:.2f}" r="{1.25 * k:.2f}" fill="{t["laser"]}"/>'
+    return a + g + b
+
+
+BADGE = (24, 8.2)     # upper right, clear of the pen
 
 
 def badge(pen, t):
-    """The round badge at the lower right for help, copy, alias, no-drop and context-menu."""
-    pen.circle(23, 23, 6.6, rim=1.2)
+    pen.circle(*BADGE, 5.6, rim=1.2)
 
 
-def dbl_arrow(pen, angle, length=10.5, bar=None):
-    """A double-headed arrow through the centre, at angle degrees (0 = left-right)."""
-    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-
-    def at(x, y):
-        return 16 + x * c - y * s, 16 + x * s + y * c
-
-    head, half = 4.6, 4.2
-    pts = [(-length, 0), (-length + head, -half), (-length + head, -1.4), (length - head, -1.4),
-           (length - head, -half), (length, 0), (length - head, half), (length - head, 1.4),
-           (-length + head, 1.4), (-length + head, half)]
-    pen.path("M" + " L".join("%.2f %.2f" % at(x, y) for x, y in pts) + "Z")
-    if bar:
-        x0, y0 = at(0, -bar)
-        x1, y1 = at(0, bar)
-        pen.path(f"M{x0:.2f} {y0:.2f} L{x1:.2f} {y1:.2f}", w=2.4, filled=False)
+def spread(pen, angles, reach):
+    """Arrowheads pointing away from the dot in the middle."""
+    for a in angles:
+        pen.path(poly(turn(16, 16, a), f"M {reach} 0 L {reach - 5.2} -4.6 L {reach - 5.2} 4.6 Z"))
 
 
 # ---------------------------------------------------------------- the cursors
@@ -176,14 +190,17 @@ def dbl_arrow(pen, angle, length=10.5, bar=None):
 
 def c_default(t):
     pen = Pen(t)
-    arrow(pen)
-    return [(pen.svg(laser(t, 4.9, 4.1)), 4.5, 3.5, None)]
+    more = pen_body(pen, t)
+    return [(pen.svg(more + dot(t, *TIP)), *TIP, None)]
 
 
 def c_pointer(t):
+    # the paw has landed on the dot: it sits between the two middle toes, at the same spot as on the pen
+    k, rot = 1.5, -40
+    cx, cy = turn(*TIP, rot, k)(0, 8.3)     # paw centre, so that the dot is 8.3 units above it
     pen = Pen(t)
-    paw(pen, 16.5, 19.5, 1.0)
-    return [(pen.svg(laser(t, 16.5, 5.0)), 16.5, 5.0, None)]
+    paw(pen, cx, cy, k, rot)
+    return [(pen.svg(dot(t, *TIP, 2.3)), *TIP, None)]
 
 
 def c_text(t):
@@ -203,7 +220,7 @@ def c_vertical_text(t):
 def c_crosshair(t):
     pen = Pen(t)
     pen.path("M16 4 V12 M16 20 V28 M4 16 H12 M20 16 H28", w=2.0, filled=False)
-    return [(pen.svg(laser(t, 16, 16, 1.9)), 16, 16, None)]
+    return [(pen.svg(dot(t, 16, 16, 1.9)), 16, 16, None)]
 
 
 def c_cell(t):
@@ -220,11 +237,12 @@ def c_not_allowed(t):
 
 
 def with_badge(t, glyph):
-    """Arrow plus a badge at the lower right; glyph(t) returns the badge's inner SVG."""
+    """The pen plus a badge; glyph(t) draws the badge's symbol round (23, 23)."""
     pen = Pen(t)
-    arrow(pen, k=0.92)
+    more = pen_body(pen, t)
     badge(pen, t)
-    return [(pen.svg(laser(t, 4.6, 3.8, 2.1) + glyph(t)), 4.15, 3.2, None)]
+    move = f'<g transform="translate({BADGE[0] - 23 * 0.86:.2f} {BADGE[1] - 23 * 0.86:.2f}) scale(0.86)">'
+    return [(pen.svg(more + dot(t, *TIP) + move + glyph(t) + "</g>"), *TIP, None)]
 
 
 def g_stroke(t, d, w=1.7):
@@ -257,28 +275,31 @@ def c_context_menu(t):
 
 def c_grab(t):
     pen = Pen(t)
-    paw(pen, 16, 17.5, 1.05)
+    paw(pen, 16, 17.4, 1.75)
     return [(pen.svg(), 16, 16, None)]
 
 
 def c_grabbing(t):
     pen = Pen(t)
-    paw(pen, 16, 17.5, 1.0, closed=True)
-    return [(pen.svg(), 16, 16, None)]
+    paw(pen, 16, 16.6, 1.6, curl=1)
+    return [(pen.svg(dot(t, 16, 18.8, 2)), 16, 16, None)]
 
 
 def c_all_scroll(t):
     pen = Pen(t)
-    dbl_arrow(pen, 0, 11)
-    dbl_arrow(pen, 90, 11)
-    return [(pen.svg(), 16, 16, None)]
+    spread(pen, (0, 90, 180, 270), 12.6)
+    return [(pen.svg(dot(t, 16, 16, 2.1)), 16, 16, None)]
 
 
 def c_resize(angle, bar=None):
     def f(t):
         pen = Pen(t)
-        dbl_arrow(pen, angle, 11 if angle % 90 == 0 else 10, bar)
-        return [(pen.svg(), 16, 16, None)]
+        spread(pen, (angle, angle + 180), 12)
+        if bar:
+            at = turn(16, 16, angle)
+            for x in (-3.6, 3.6):
+                pen.path(poly(at, f"M {x} {-bar} L {x} {bar}"), w=1.7, filled=False)
+        return [(pen.svg(dot(t, 16, 16, 1.9)), 16, 16, None)]
     return f
 
 
@@ -292,31 +313,35 @@ def c_zoom(sign):
     return f
 
 
-def spinner(t, cx, cy, radius, k, frame, dot_r):
-    """The dot runs round a circle; the paw follows 95 degrees behind, toes towards it."""
-    pen = Pen(t)
-    a = 2 * math.pi * frame / WAIT_FRAMES - math.pi / 2
-    b = a - math.radians(95)
-    # the paw's toes point along the circle, towards the dot
-    paw(pen, cx + radius * math.cos(b), cy + radius * math.sin(b), k, math.degrees(b) + 180)
-    return pen, laser(t, cx + radius * math.cos(a), cy + radius * math.sin(a), dot_r)
+def chase(t, pen, cx, cy, radius, k, frame, r):
+    """The paw turns on the spot after the dot, which runs round it with a fading tail."""
+    a = 360 * frame / WAIT_FRAMES
+    paw(pen, cx, cy, k, a - 24, rim=1.2)
+
+    def spot(deg):
+        return cx + radius * math.sin(math.radians(deg)), cy - radius * math.cos(math.radians(deg))
+
+    tail = "".join('<circle cx="%.2f" cy="%.2f" r="%.2f" fill="%s" fill-opacity="%.2f"/>'
+                   % (*spot(a - 13 * i), r * (1 - 0.13 * i), t["laser"], 0.5 - 0.09 * i) for i in (5, 4, 3, 2, 1))
+    return tail + dot(t, *spot(a), r)
 
 
 def c_wait(t):
     frames = []
     for i in range(WAIT_FRAMES):
-        pen, dot = spinner(t, 16, 16, 7.6, 0.8, i, 2.7)
-        frames.append((pen.svg(dot), 16, 16, WAIT_DELAY))
+        pen = Pen(t)
+        more = chase(t, pen, 16, 16, 12, 1.12, i, 2.1)
+        frames.append((pen.svg(more), 16, 16, WAIT_DELAY))
     return frames
 
 
 def c_progress(t):
     frames = []
     for i in range(WAIT_FRAMES):
-        pen, dot = spinner(t, 23, 22.6, 5.0, 0.42, i, 1.6)
-        arrow(pen, k=0.86)
-        # the arrow is drawn after the spinner so its outline layers sit under the spinner's fills
-        frames.append((pen.svg(laser(t, 4.3, 3.6, 1.9) + dot), 3.9, 3.0, WAIT_DELAY))
+        pen = Pen(t)
+        more = pen_body(pen, t) + dot(t, *TIP)
+        more += chase(t, pen, 23.4, 8.6, 6.4, 0.6, i, 1.3)
+        frames.append((pen.svg(more), *TIP, WAIT_DELAY))
     return frames
 
 
