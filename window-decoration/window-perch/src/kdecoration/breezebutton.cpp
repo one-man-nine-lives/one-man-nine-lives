@@ -242,10 +242,10 @@ void Button::drawIcon(QPainter *painter) const
         }
 
         case DecorationButtonType::OnAllDesktops: {
-            // . . (pinned: big round eyes)
+            // big round eyes, bigger while pinned
             painter->setPen(Qt::NoPen);
             painter->setBrush(foregroundColor);
-            const qreal r = isChecked() ? 1.5 : 0.9;
+            const qreal r = isChecked() ? 2.4 : 2.0;
             for (const qreal x : {lx, rx}) {
                 painter->drawEllipse(QPointF(x, ey), r, r);
             }
@@ -308,13 +308,23 @@ void Button::drawIcon(QPainter *painter) const
         }
 
         case DecorationButtonType::ContextHelp: {
-            QPainterPath path;
-            path.moveTo(5, 6);
-            path.arcTo(QRectF(5, 3.5, 8, 5), 180, -180);
-            path.cubicTo(QPointF(12.5, 9.5), QPointF(9, 7.5), QPointF(9, 11.5));
-            painter->drawPath(path);
+            // ? ? (help)
+            pen.setWidthF(pen.widthF() * 0.85);
+            for (const qreal x : {lx, rx}) {
+                QPainterPath path;
+                path.moveTo(x - 1.4, ey - 1.7);
+                path.quadTo(x - 1.4, ey - 3.1, x, ey - 3.1);
+                path.quadTo(x + 1.4, ey - 3.1, x + 1.4, ey - 1.8);
+                path.quadTo(x + 1.4, ey - 0.7, x, ey - 0.3);
+                path.lineTo(x, ey + 0.4);
+                painter->setPen(pen);
+                painter->setBrush(Qt::NoBrush);
+                painter->drawPath(path);
 
-            painter->drawRect(QRectF(9, 15, 0.5, 0.5));
+                painter->setPen(Qt::NoPen);
+                painter->setBrush(foregroundColor);
+                painter->drawEllipse(QPointF(x, ey + 2.2), 0.7, 0.7);
+            }
 
             break;
         }

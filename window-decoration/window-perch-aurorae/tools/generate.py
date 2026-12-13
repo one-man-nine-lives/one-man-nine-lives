@@ -206,16 +206,17 @@ def eyes(kind: str, colour: str, checked: bool) -> str:
         elif kind == "minimize":
             out.append(f'<path d="M{x - 1.7} {EY} H{x + 1.7}" {st}/>')
         elif kind == "alldesktops":
-            out.append(f'<circle cx="{x}" cy="{EY}" r="{1.5 if checked else 0.9}" fill="{colour}"/>')
+            out.append(f'<circle cx="{x}" cy="{EY}" r="{2.4 if checked else 2.0}" fill="{colour}"/>')
         elif kind == "shade":
             out.append(f'<path d="M{x - 1.6} {EY - 0.9} H{x + 1.6} M{x - 1.6} {EY + 0.9} H{x + 1.6}" {st}/>')
         elif kind == "keepbelow":
             out.append(f'<path d="M{x - 1.6} {EY - 0.8} L{x} {EY + 0.8} L{x + 1.6} {EY - 0.8}" {st}/>')
         elif kind == "keepabove":
             out.append(f'<path d="M{x - 1.6} {EY - 0.2} L{x} {EY - 1.8} L{x + 1.6} {EY - 0.2}" {st}/>')
-    if kind == "help":
-        out = [f'<path d="M7.2 8.4 Q7.2 6.2 9 6.2 Q10.8 6.2 10.8 8 Q10.8 9.4 9 10 V11.2" {st}/>'
-               f'<circle cx="9" cy="13.4" r="0.8" fill="{colour}"/>']
+        elif kind == "help":
+            out.append(f'<path d="M{x - 1.4} {EY - 1.7} Q{x - 1.4} {EY - 3.1} {x} {EY - 3.1} Q{x + 1.4} {EY - 3.1} {x + 1.4} {EY - 1.8} '
+                       f'Q{x + 1.4} {EY - 0.7} {x} {EY - 0.3} V{EY + 0.4}" {st.replace("1.3", "1.1")}/>'
+                       f'<circle cx="{x}" cy="{EY + 2.2:.1f}" r="0.7" fill="{colour}"/>')
     return "".join(out)
 
 

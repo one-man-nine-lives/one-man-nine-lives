@@ -18,7 +18,7 @@ Two themes: **Window Perch Light** and **Window Perch Dark**, in the Tabby & Twe
 | Settings page | no | yes (border size, button size...) |
 | After a Plasma upgrade | keeps working | rebuild |
 
-The global themes use the compiled edition when it is installed.
+The global themes use this edition, so they work without compiling anything.
 
 ## Install by hand
 ```bash

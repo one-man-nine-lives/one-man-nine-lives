@@ -13,8 +13,9 @@ grey silhouettes on inactive ones). On hover the head brightens and its "eyes" s
 | Maximise / Restore | green | `o o` / `^ ^` |
 | Keep above | orange, the rebel | `^ ^` raised |
 | Keep below | blue | `v v` |
-| On all desktops | violet | `. .` (big eyes when pinned) |
+| On all desktops | violet | `● ●` (bigger when pinned) |
 | Shade | teal | `= =` |
+| Help | title text colour | `? ?` |
 
 The colours come from the suite palette (`WINDOW_BUTTONS` in
 `color-scheme/tabby-and-tweed/tools/generate.py`, written to `src/kdecoration/perchcolors.h`).
