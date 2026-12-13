@@ -25,7 +25,7 @@ THEME_DIR = ROOT / "night-shift"
 KONSOLE_DIR = ROOT / "konsole"
 SCHEME_TOOLS = ROOT.parent.parent / "color-scheme" / "tabby-and-tweed" / "tools"
 sys.path.insert(0, str(SCHEME_TOOLS))
-from generate import LIGHT, DARK, MONO_LIGHT, MONO_DARK, CASPER_LIGHT, CASPER_DARK, contrast, luminance, kde
+from generate import LIGHT, DARK, MONO_LIGHT, MONO_DARK, CASPER_LIGHT, CASPER_DARK, TERMINAL_LIGHT, TERMINAL_DARK, contrast, luminance, kde
 
 # Palette Tokens for fallback stylesheet
 AMBER = DARK["accent"]                 # #E8A256
@@ -76,11 +76,19 @@ enabled=true
 # 4. KONSOLE COLOUR SCHEMES & PROFILES (Item 5 preparation)
 # =============================================================================
 
+def faint(colour: str, bg: str, keep: float = 0.72) -> str:
+    """Dimmed text (SGR 2): the colour mixed towards the background."""
+    a, b = (tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in (colour, bg))
+    return "#" + "".join(f"{round(x * keep + y * (1 - keep)):02X}" for x, y in zip(a, b))
+
+
 def konsole_scheme(name: str, dark: bool) -> str:
     """Generate a Konsole .colorscheme strictly from Tabby & Tweed tokens with WCAG >= 4.5:1 text and < 16:1 ceiling."""
     p = DARK if dark else LIGHT
     m = MONO_DARK if dark else MONO_LIGHT
     casper = CASPER_DARK if dark else CASPER_LIGHT
+
+    t = TERMINAL_DARK if dark else TERMINAL_LIGHT
 
     bg = m["bg"]
     fg = m["fg"]
@@ -89,20 +97,20 @@ def konsole_scheme(name: str, dark: bool) -> str:
 
     if dark:
         # Strict Tabby & Tweed Dark tokens (WCAG >= 4.5:1, ceiling < 16:1)
-        c0 = p["header_inactive"]           # #181818
+        c0 = t["black"]
         c0_intense = fg_muted               # #A0A0A0 (7.04:1)
         c1 = p["negative"]                  # #F0807A (7.08:1)
-        c1_intense = p["negative"]          # #F0807A (7.08:1)
+        c1_intense = t["red_intense"]
         c2 = p["positive"]                  # #73C694 (8.98:1)
-        c2_intense = p["positive"]          # #73C694 (8.98:1)
+        c2_intense = t["green_intense"]
         c3 = p["neutral"]                   # #F0B35B (9.92:1)
-        c3_intense = p["hover"]             # #F0B16B (9.83:1)
-        c4 = accent                         # #E8A256 (8.54:1)
-        c4_intense = p["visited"]           # #F0B875 (10.37:1)
-        c5 = p["visited"]                   # #F0B875 (10.37:1)
-        c5_intense = p["selection"]         # #D98A3D (6.71:1)
-        c6 = p["link"]                      # #E8A256 (8.54:1)
-        c6_intense = p["hover"]             # #F0B16B (9.83:1)
+        c3_intense = t["yellow_intense"]
+        c4 = t["blue"]
+        c4_intense = t["blue_intense"]
+        c5 = t["magenta"]
+        c5_intense = t["magenta_intense"]
+        c6 = t["cyan"]
+        c6_intense = t["cyan_intense"]
         c7 = fg                             # #E6E6E6 (14.76:1)
         c7_intense = casper["coat_shade"]   # #E8E8E8 (15.04:1, < 16:1 ceiling)
     else:
@@ -110,19 +118,23 @@ def konsole_scheme(name: str, dark: bool) -> str:
         c0 = fg                             # #1C1C1C (15.91:1)
         c0_intense = fg_muted               # #666666 (5.36:1)
         c1 = p["negative"]                  # #A83434 (6.11:1)
-        c1_intense = p["negative"]          # #A83434 (6.11:1)
+        c1_intense = t["red_intense"]
         c2 = p["positive"]                  # #2D6E46 (5.71:1)
-        c2_intense = p["positive"]          # #2D6E46 (5.71:1)
+        c2_intense = t["green_intense"]
         c3 = p["neutral"]                   # #8F560B (5.59:1)
-        c3_intense = accent                 # #964C12 (5.87:1)
-        c4 = p["link"]                      # #8A420B (6.84:1)
-        c4_intense = p["visited"]           # #7A3A0A (8.04:1)
-        c5 = p["visited"]                   # #7A3A0A (8.04:1)
-        c5_intense = p["visited"]           # #7A3A0A (8.04:1)
-        c6 = accent                         # #964C12 (5.87:1)
-        c6_intense = p["link"]              # #8A420B (6.84:1)
-        c7 = p["view_alt"]                  # #EDEDED
-        c7_intense = p["view"]              # #F7F7F7
+        c3_intense = t["yellow_intense"]
+        c4 = t["blue"]
+        c4_intense = t["blue_intense"]
+        c5 = t["magenta"]
+        c5_intense = t["magenta_intense"]
+        c6 = t["cyan"]
+        c6_intense = t["cyan_intense"]
+        c7 = t["white"]
+        c7_intense = t["white_intense"]
+
+    # Black on dark and white on light are already close to the background: dimming would hide them.
+    c0_faint = c0 if dark else faint(c0, bg)
+    c7_faint = faint(c7, bg) if dark else c7
 
     return f"""# {name} - Konsole colour scheme (One Man Nine Lives suite)
 # Sourced from Tabby & Tweed soft-mono palette. WCAG >= 4.5:1 verified.
@@ -136,11 +148,17 @@ Opacity=0.95
 [Background]
 Color={kde(bg)}
 
+[BackgroundFaint]
+Color={kde(bg)}
+
 [BackgroundIntense]
 Color={kde(bg)}
 
 [Foreground]
 Color={kde(fg)}
+
+[ForegroundFaint]
+Color={kde(faint(fg, bg))}
 
 [ForegroundIntense]
 Color={kde(fg)}
@@ -148,11 +166,17 @@ Color={kde(fg)}
 [Color0]
 Color={kde(c0)}
 
+[Color0Faint]
+Color={kde(c0_faint)}
+
 [Color0Intense]
 Color={kde(c0_intense)}
 
 [Color1]
 Color={kde(c1)}
+
+[Color1Faint]
+Color={kde(faint(c1, bg))}
 
 [Color1Intense]
 Color={kde(c1_intense)}
@@ -160,11 +184,17 @@ Color={kde(c1_intense)}
 [Color2]
 Color={kde(c2)}
 
+[Color2Faint]
+Color={kde(faint(c2, bg))}
+
 [Color2Intense]
 Color={kde(c2_intense)}
 
 [Color3]
 Color={kde(c3)}
+
+[Color3Faint]
+Color={kde(faint(c3, bg))}
 
 [Color3Intense]
 Color={kde(c3_intense)}
@@ -172,11 +202,17 @@ Color={kde(c3_intense)}
 [Color4]
 Color={kde(c4)}
 
+[Color4Faint]
+Color={kde(faint(c4, bg))}
+
 [Color4Intense]
 Color={kde(c4_intense)}
 
 [Color5]
 Color={kde(c5)}
+
+[Color5Faint]
+Color={kde(faint(c5, bg))}
 
 [Color5Intense]
 Color={kde(c5_intense)}
@@ -184,11 +220,17 @@ Color={kde(c5_intense)}
 [Color6]
 Color={kde(c6)}
 
+[Color6Faint]
+Color={kde(faint(c6, bg))}
+
 [Color6Intense]
 Color={kde(c6_intense)}
 
 [Color7]
 Color={kde(c7)}
+
+[Color7Faint]
+Color={kde(c7_faint)}
 
 [Color7Intense]
 Color={kde(c7_intense)}
@@ -232,7 +274,26 @@ def verify_contrasts() -> bool:
     print(f"  Dark accent ({DARK['accent']} on {MONO_DARK['bg']}): {c_accent_dark:.2f}:1")
     print(f"  Light accent ({LIGHT['accent']} on {MONO_LIGHT['bg']}): {c_accent_light:.2f}:1")
 
+    # 3. Terminal colours, and their dimmed versions
+    term = [(n, k, contrast(v, bg)) for n, t, bg in (("Light", TERMINAL_LIGHT, MONO_LIGHT["bg"]), ("Dark", TERMINAL_DARK, MONO_DARK["bg"]))
+            for k, v in t.items() if k not in ("black", "white", "white_intense")]
+    for n, k, c in term:
+        print(f"  {n} terminal {k}: {c:.2f}:1 (needs >= 4.5)")
+
+    dim = [(n, k, contrast(faint(v, bg), bg)) for n, p, t, bg in (("Light", LIGHT, TERMINAL_LIGHT, MONO_LIGHT["bg"]), ("Dark", DARK, TERMINAL_DARK, MONO_DARK["bg"]))
+           for k, v in dict(red=p["negative"], green=p["positive"], yellow=p["neutral"], blue=t["blue"], magenta=t["magenta"], cyan=t["cyan"]).items()]
+    for n, k, c in dim:
+        print(f"  {n} dimmed {k}: {c:.2f}:1 (needs >= 3.0)")
+
+    near = [("Light white", TERMINAL_LIGHT["white"], MONO_LIGHT["bg"]), ("Light bright white", TERMINAL_LIGHT["white_intense"], MONO_LIGHT["bg"]),
+            ("Dark black", TERMINAL_DARK["black"], MONO_DARK["bg"])]
+    for n, v, bg in near:
+        print(f"  {n}: {contrast(v, bg):.2f}:1 (needs >= 1.5)")
+
     passed = (
+        all(contrast(v, bg) >= 1.5 for _, v, bg in near) and
+        all(c >= 3.0 for _, _, c in dim) and
+        all(c >= 4.5 for _, _, c in term) and
         4.5 <= c_dark < 16.0
         and 4.5 <= c_light < 16.0
         and c_dark_intense < 16.0

@@ -65,6 +65,21 @@ WINDOW_BUTTONS = dict(
     eyes="#1C1C1C",
 )
 
+# Night Shift Konsole only: soft bright red, green and yellow, plus blue, magenta and cyan, kept well
+# apart so programs that tell things apart by colour stay readable.
+TERMINAL_LIGHT = dict(
+    white="#B0B0B0", white_intense="#C4C4C4",   # visible on the light background, still light on coloured ones
+    red_intense="#8C2626", green_intense="#225738", yellow_intense="#74450A",
+    blue="#2C55A6", blue_intense="#22448A", magenta="#8A3F9E", magenta_intense="#6F3180",
+    cyan="#0F6A80", cyan_intense="#0B5567",
+)
+TERMINAL_DARK = dict(
+    black="#484848",                            # visible on the dark background, still dark on coloured ones
+    red_intense="#F59E99", green_intense="#93D8AE", yellow_intense="#F5C682",
+    blue="#7C9FE3", blue_intense="#A0BAF0", magenta="#C08FD6", magenta_intense="#D3AFE4",
+    cyan="#5BC2D4", cyan_intense="#8AD8E5",
+)
+
 # Suite logo and banner scene only (art/logo): the developer, his desk and the two scarves
 ART = dict(
     paper="#FBF3E4", ink="#1C1C1C",
