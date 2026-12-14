@@ -10,6 +10,7 @@ Qt 6 SDDM theme: Casper waiting at the front door when you come home.
 - **Background:** the door scene, `background-light.jpg` (day, sunlight on the wall) and `background-dark.jpg` (night, wall lamp on). Light or dark comes from `variant=` in `theme.conf`; `background=` can point at another picture.
 - **Casper:** `CasperGrabber.qml` stacks the parts in `casper/<dark|light>/` (see `art/casper-parts/README.md`) on the doormat. His eyes follow the pointer and he catches it with the paw on its side; `playfulCat=false` keeps him still.
 - **Login:** clock and date, user picker or name field, password field with show/hide, Caps Lock warning, error message and a shake on a wrong password.
+- **Handover:** once the password is right, the screen goes black at once and stays black until the splash starts, so it works with any splash.
 - **Power:** Sleep, Hibernate (only when the system supports it), Restart, Shut Down.
 - **Session and keyboard layout** sit in the bottom-left corner.
 

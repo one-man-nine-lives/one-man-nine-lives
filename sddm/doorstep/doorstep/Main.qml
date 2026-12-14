@@ -42,6 +42,7 @@ Item {
     property string errorMessage: ""
     property string infoMessage: ""
     property bool loggingIn: false
+    property bool leaving: false
     property bool capsLockActive: !!(keyboard && keyboard.capsLock)
 
     // Same rule as SDDM's own themes: no picker when the list is partial or
@@ -68,12 +69,14 @@ Item {
         target: sddm
         function onLoginFailed() {
             root.loggingIn = false
+            root.leaving = false
             root.errorMessage = qsTr("Incorrect password. Please try again.")
             passwordBox.text = ""
             shakeAnim.restart()
             passwordBox.forceActiveFocus()
         }
         function onLoginSucceeded() {
+            root.leaving = true
             root.errorMessage = ""
             root.infoMessage = ""
         }
@@ -510,6 +513,31 @@ Item {
         playful: root.playfulCat
         forceState: (config && config.grabState) ? config.grabState : ""
         Accessible.ignored: true
+    }
+
+    // The handover. Plasma takes the screen about a tenth of a second after the password is accepted,
+    // and the last picture drawn here stays up until the splash starts. So go black at once: a fade
+    // would be caught halfway. Black suits any splash; Breeze and most others start from it.
+    Rectangle {
+        anchors.fill: parent
+        z: 1000
+        visible: root.leaving
+        color: "black"
+
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.BlankCursor
+        }
+    }
+    // Still here after a while: the session did not start, so show the login again
+    Timer {
+        interval: 12000
+        running: root.leaving
+        onTriggered: {
+            root.leaving = false
+            root.loggingIn = false
+        }
     }
 
     Component.onCompleted: {
