@@ -80,7 +80,7 @@ is_allowed_suite_path() {
       return 0 ;;
     */systemd/user/whiskers*)
       return 0 ;;
-    */wallpapers/com.github.techonerd.sunbeam|*/wallpapers/com.github.techonerd.sunbeam/*|*/bin/laptime-idle|*/systemd/user/laptime-idle.service|*/wallpapers/com.github.techonerd.catnap|*/wallpapers/com.github.techonerd.catnap/*|*/plasma/wallpapers/com.github.techonerd.catnap|*/plasma/wallpapers/com.github.techonerd.catnap/*)
+    */wallpapers/com.github.techonerd.sunbeam|*/wallpapers/com.github.techonerd.sunbeam/*|*/bin/laptime-idle|*/systemd/user/laptime-idle.service|*/wallpapers/com.github.techonerd.catnap|*/wallpapers/com.github.techonerd.catnap/*|*/plasma/wallpapers/com.github.techonerd.catnap|*/plasma/wallpapers/com.github.techonerd.catnap/*|*/plasma/wallpapers/com.github.techonerd.sunbeamlive|*/plasma/wallpapers/com.github.techonerd.sunbeamlive/*)
       return 0 ;;
     *)
       return 1 ;;

@@ -88,13 +88,16 @@ done
 V_CATNAP=$(version look-and-feel/one-man-nine-lives/catnap/metadata.json)
 pack look-and-feel/one-man-nine-lives catnap "dist/catnap-$V_CATNAP.tar.gz" "${ART[@]}"
 
-# Laser Pointer cursors (KDE Store: "Cursors"), one archive per variant
-for t in laser-pointer laser-pointer-dark; do
-  pack cursors/laser-pointer "$t" "dist/$t-$SUITE_VERSION.tar.gz" "${ART[@]}"
-done
+# Laser Pointer cursors (KDE Store: "Cursors"), both variants in one archive: the global themes
+# install the first file of the listing and need both
+"${TAR[@]}" --transform='s,^\(LICENSE\|LICENSE-ART\|NOTICE\)$,laser-pointer/&,' -czf "dist/laser-pointer-$SUITE_VERSION.tar.gz" \
+  -C cursors/laser-pointer laser-pointer laser-pointer-dark -C "$ROOT" "${ART[@]}"
 
 # Sunbeam wallpapers (KDE Store: "Wallpapers 16:9" / "Wallpapers 16:10")
 pack wallpapers/sunbeam Sunbeam "dist/sunbeam-$SUITE_VERSION.tar.gz" "${ART[@]}"
+# Sunbeam Live, the animated one (KDE Store: "Plasma 6 Wallpaper Plugins")
+"${TAR[@]}" --transform='s,^live,sunbeam-live,;s,^\(LICENSE\|LICENSE-ART\|NOTICE\)$,sunbeam-live/&,' -czf "dist/sunbeam-live-$SUITE_VERSION.tar.gz" \
+  -C wallpapers/sunbeam live -C "$ROOT" "${ART[@]}"
 
 # The whole suite in one download (GitHub release asset): the installable tree with install.sh and
 # uninstall.sh, so `./install.sh` sets everything up. Development files stay out (see DEV).

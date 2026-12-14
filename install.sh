@@ -315,6 +315,7 @@ fi
 if (( install_wallpapers )); then
   echo "Installing Sunbeam wallpapers..."
   install_dir "wallpapers/sunbeam/Sunbeam" "$DATA_DIR/wallpapers/com.github.techonerd.sunbeam"
+  install_dir "wallpapers/sunbeam/live" "$DATA_DIR/plasma/wallpapers/com.github.techonerd.sunbeamlive"
 fi
 
 # 5. Plasma Desktop Theme: Night Shift
