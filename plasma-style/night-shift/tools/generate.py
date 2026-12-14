@@ -60,7 +60,9 @@ def plasma_metadata() -> str:
             "Name": "Night Shift",
             "Version": "0.1.0",
             "Website": "https://github.com/one-man-nine-lives/one-man-nine-lives"
-        }
+        },
+        # Without this Plasma treats the style as an old one and draws dark text on the lock screen
+        "X-Plasma-API": "6.0"
     }
     return json.dumps(meta, indent=4) + "\n"
 

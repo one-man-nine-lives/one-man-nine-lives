@@ -15,5 +15,6 @@
         "Name": "Night Shift",
         "Version": "0.1.0",
         "Website": "https://github.com/one-man-nine-lives/one-man-nine-lives"
-    }
+    },
+    "X-Plasma-API": "6.0"
 }
