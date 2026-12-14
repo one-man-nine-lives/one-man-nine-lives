@@ -10,6 +10,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
 import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
@@ -19,8 +20,7 @@ PlasmoidItem {
 
     // Form factor & orientation (support real Plasma and test harnesses)
     property bool simulatedVertical: false
-    // Plasma formFactor: Planar = 0, Horizontal = 1, Vertical = 2
-    readonly property bool isVertical: simulatedVertical || ((typeof Plasmoid !== "undefined" && Plasmoid.formFactor) ? Plasmoid.formFactor === 2 : false)
+    readonly property bool isVertical: simulatedVertical || ((typeof Plasmoid !== "undefined" && Plasmoid.formFactor) ? Plasmoid.formFactor === PlasmaCore.Types.Vertical : false)
 
     // Safe configuration access (Plasma runtime or test harnesses)
     property var simulatedConfig: null

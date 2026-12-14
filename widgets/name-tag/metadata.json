@@ -9,7 +9,7 @@
         ],
         "Category": "Windows and Tasks",
         "Description": "Shows the active window's icon and title in the panel. A collar tag for your windows.",
-        "Icon": "name-tag",
+        "Icon": "tag",
         "Id": "com.github.techonerd.nametag",
         "License": "GPL-3.0-or-later AND CC-BY-SA-4.0",
         "Name": "Name Tag",
