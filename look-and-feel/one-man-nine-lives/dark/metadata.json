@@ -17,5 +17,13 @@
         "Website": "https://github.com/one-man-nine-lives/one-man-nine-lives"
     },
     "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Cat;Tabby;One Man Nine Lives;",
+    "X-KPackage-Dependencies": [
+        "kns://colorschemes.knsrc/api.kde-look.org/2384141",
+        "kns://icons.knsrc/api.kde-look.org/2384185",
+        "kns://plasma-themes.knsrc/api.kde-look.org/2384229",
+        "kns://icons.knsrc/api.kde-look.org/2384187",
+        "kns://window-decorations.knsrc/api.kde-look.org/2384143",
+        "kns://ksplash.knsrc/api.kde-look.org/2005164"
+    ],
     "X-Plasma-APIVersion": "2"
 }

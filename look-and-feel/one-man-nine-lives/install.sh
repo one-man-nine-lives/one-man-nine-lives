@@ -42,8 +42,11 @@ pkg() { # id dir
 }
 echo "Installing the Morning Stretch splash and the global themes..."
 pkg com.github.techonerd.morningstretch "$SUITE/splash/morning-stretch"
-pkg "$LIGHT_ID" light
-pkg "$DARK_ID" dark
+# copied, not installed with kpackagetool6: that would download the other parts from the KDE Store
+for v in light dark; do
+  dest=$DATA/plasma/look-and-feel/com.github.techonerd.onemanninelives.$v
+  rm -rf "$dest"; mkdir -p "$(dirname "$dest")"; cp -r "$v" "$dest"
+done
 
 # Remember what you used before, so uninstall.sh can put it back
 mkdir -p "$STATE"

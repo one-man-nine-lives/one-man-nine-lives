@@ -10,14 +10,14 @@
 | Part | Light | Dark | Status |
 |---|---|---|---|
 | Colours | Tabby & Tweed Light | Tabby & Tweed Dark | ✅ suite |
-| Icons | Thumbs & Paws (Breeze for icons not drawn yet) | same | 🚧 suite |
+| Icons | Thumbs & Paws (Breeze for icons not drawn yet) | Thumbs & Paws Dark | ✅ suite |
 | Splash | Morning Stretch | same | ✅ suite |
 | Window decoration | Window Perch Light (Aurorae edition) | Window Perch Dark (Aurorae edition) | ✅ suite |
-| Plasma style | Breeze (follows the colours) | same | ✅ Night Shift ready |
-| Cursors | Breeze | same | Laser Pointer planned |
+| Plasma style | Night Shift (Breeze shapes, follows the colours) | same | ✅ suite |
+| Cursors | Laser Pointer | Laser Pointer Dark | ✅ suite |
 | Lock screen | Breeze lock screen in Tabby & Tweed colours; Catnap wallpaper offered | same | ✅ Catnap ready |
 
-**What it never touches:** your panels and widgets (there's no layout script), and your wallpaper (Sunbeam will be offered separately).
+**What it never touches:** your panels and widgets (there's no layout script), and your wallpaper (Sunbeam is separate).
 
 ## Catnap (lock screen)
 Plasma 6 always uses its own Breeze lock screen, so Catnap is a **lock-screen wallpaper plugin** (`catnap/`, id `com.github.techonerd.catnap`): Doorstep's door at night with Casper asleep on the doormat: he breathes, twitches the tip of his tail now and then, and z's drift up from his face (small and clear by his nose, bigger and fainter as they rise). Unlocking leads to Doorstep's login, where he is already awake. The clock, password field and buttons are Breeze's, drawn in Tabby & Tweed colours. The lock screen draws its controls in the dark Complementary colours in both Light and Dark, so there is one dark theme. The installer copies it to `~/.local/share/plasma/wallpapers/`; choose it in System Settings → Screen Locking → Appearance: Configure… → Wallpaper type: Catnap.
@@ -54,8 +54,8 @@ Both packages are **generated** from the suite palette, so they can never drift 
 python3 -I tools/generate.py    # writes light/, dark/ (metadata, defaults, previews) and catnap/
 ```
 - Ids: `com.github.techonerd.onemanninelives.light` / `.dark`, version 0.1.0.
-- When Laser Pointer is ready, add them to `DEFAULTS` in `tools/generate.py` and regenerate.
-- KDE Store: upload both variants under "Plasma 6 Global Themes". Note in the listing that the Tabby & Tweed colours, Thumbs & Paws icons and Morning Stretch splash are separate downloads; the store can't install dependencies.
+- Previews are real screenshots: `preview/desktop-light.jpg` and `preview/desktop-dark.jpg`.
+- KDE Store: one listing under "Global Themes (Plasma 6)" with two files, Light and Dark. `X-KPackage-Dependencies` in `metadata.json` makes Plasma fetch the other parts from the store. It installs the first file of each listing and stops if one is missing, so every part needs a working first file with both variants in it.
 
 ## Licence and credit
 © 2026 techonerd, part of [One Man Nine Lives](https://github.com/one-man-nine-lives/one-man-nine-lives).
