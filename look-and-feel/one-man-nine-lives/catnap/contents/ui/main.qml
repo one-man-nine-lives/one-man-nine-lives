@@ -209,20 +209,20 @@ WallpaperItem {
             asynchronous: true
             cache: true
             transform: Rotation {
-                origin.x: tip.width * 86 / 200
-                origin.y: tip.height * 102 / 120
+                origin.x: tip.width * 116 / 200
+                origin.y: tip.height * 102.5 / 120
                 angle: root.tailTipAngle
             }
         }
 
-        // The head rides 60 % of the back's rise (the back is about 76 of the 120 units tall)
+        // The head rides 60 % of the back's rise (the back is about 81 of the 120 units tall)
         Image {
             anchors.fill: parent
             source: "../images/asleep-head.svg"
             sourceSize: cat.partSize
             asynchronous: true
             cache: true
-            transform: Translate { y: -0.6 * 0.025 * root.headBreath * cat.height * 76 / 120 }
+            transform: Translate { y: -0.6 * 0.025 * root.headBreath * cat.height * 81 / 120 }
         }
 
         Repeater {

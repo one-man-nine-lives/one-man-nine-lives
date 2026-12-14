@@ -8,6 +8,7 @@ round head, pale yellow-green gold eyes, slim sitting body, tail curling up behi
 Every colour comes from color-scheme/tabby-and-tweed/tools/generate.py.
 Run: python3 -I sddm/doorstep/tools/casper_parts.py
 """
+import math
 import sys
 from pathlib import Path
 
@@ -184,35 +185,79 @@ def tail(s):
 
 
 # --- asleep: curled up on the floor, from casper-refs/asleep.png --------------------------------------
-# All four parts share one 200 x 120 canvas (stack them at the same place), floor at y 106.
-# Pivots: body breathes from (112, 106); head from the neck (56, 86); tail tip twitches at (86, 102).
+# All four parts share one 200 x 120 canvas (stack them at the same place), floor at y 107.
+# Pivots: body breathes from (112, 106); tail tip twitches at (116, 102.5).
 def inner(text):
     return text[text.index(">", text.index("<svg")) + 1:text.rindex("</svg>")].strip()
 
 
+def soft(s, kind="fill"):
+    """The contour tone inside the white coat: the whisker grey mixed into the coat, so thigh, legs and
+    tail read apart. Solid, so shapes can overlap without darker patches."""
+    mix = (round(int(s["coat"][i:i + 2], 16) * 0.6 + int(s["whisker"][i:i + 2], 16) * 0.4) for i in (1, 3, 5))
+    return kind + '="#' + "".join(f"{v:02X}" for v in mix) + '"'
+
+
+def paw(x, y, s):
+    """A front paw seen from the front, resting on the floor, toes marked in the paw-pad colour."""
+    return [fill(f"M{x - 11} {y} C{x - 11} {y - 8} {x - 5} {y - 10} {x} {y - 10} C{x + 6} {y - 10} {x + 11} {y - 8} "
+                 f"{x + 11} {y} C{x + 11} {y + 5} {x + 6} {y + 6} {x} {y + 6} C{x - 7} {y + 6} {x - 11} {y + 5} {x - 11} {y} Z", s),
+            f'<path d="M{x - 4} {y - 1} C{x - 4.6} {y + 1} {x - 4.4} {y + 3} {x - 3.6} {y + 4.6} '
+            f'M{x + 3} {y - 1} C{x + 2.6} {y + 1} {x + 2.8} {y + 3} {x + 3.6} {y + 4.6}" fill="none" '
+            f'stroke="{s["bean"]}" stroke-width="1.3" stroke-linecap="round"/>']
+
+
 def asleep_body(s):
-    curl = ("M54 104 C38 100 38 80 52 64 C68 46 96 36 124 38 C156 40 178 60 180 84 "
-            "C181 100 172 106 158 106 L60 106 Z")
-    toe = s["rim"] or s["shade"]
+    curl = ("M78 44 C88 31 104 25 121 25 C152 25 174 52 174 78 C174 90 168 100 150 104 "
+            "L110 106 L62 106 C54 96 60 60 78 44 Z")
     return svg(200, 120, [
-        f'<ellipse cx="112" cy="107" rx="80" ry="6" {shadow(s)}/>',
+        f'<ellipse cx="108" cy="107" rx="80" ry="6.5" {shadow(s)}/>',
         fill(curl, s),
-        f'<path d="M134 56 C160 60 174 76 172 98 C156 94 140 80 134 56 Z" fill="{s["shade"]}"/>',   # haunch
-        f'<path d="M100 46 C120 41 144 44 158 54" fill="none" stroke="{s["shade"]}" stroke-width="3" stroke-linecap="round"/>',
-        # front paws tucked under the chin
-        fill("M46 96 C46 89 64 89 64 96 C64 102 46 102 46 96 Z", s),
-        fill("M62 98 C62 91 80 91 80 98 C80 103 62 103 62 98 Z", s),
-        f'<path d="M53 96 L53 99.5 M69 98 L69 101.5" stroke="{toe}" stroke-width="1.2" stroke-linecap="round"/>',
+        # the head's shadow on the shoulder, and the dark hollow the front legs come out of
+        f'<path d="M84 38 C101 44 108 62 104 78 C103 86 104 98 110 106 L54 106 L60 50 Z" {soft(s)}/>',
+        # the thigh, folded up in front of the belly
+        fill("M113 106 C102 90 100 68 111 57 C122 47 144 50 154 66 L154 106 Z", {**s, "rim": None}),
+        f'<path d="M109 103 C96 88 95 64 108 54 C117 47 130 46 140 51 C130 49.5 119 50.5 112 57 C101 67 101 88 109 103 Z" {soft(s)}/>',
+        # a few hairs on the back
+        f'<path d="M98 39 Q102 35.5 107 34.5 M117 34 Q121 32 126 32.5 M136 37 Q141 37 145 39.5" {soft(s, "stroke")} '
+        'fill="none" stroke-width="1.5" stroke-linecap="round"/>',
+        *paw(78, 101, s),
+        *paw(52, 101, s),
     ])
 
 
+def lying_tail(points, r0, r1, s, grow=0.0, tip=False):
+    """A stretch of tail lying against the body, radius r0 to r1, with a soft contour along its upper side.
+    The contour grows from nothing over the first `grow` of the length, so the base melts into the hip."""
+    n = len(points) - 1
+    up, down, line = [], [], []
+    for i, (x, y) in enumerate(points):
+        (x0, y0), (x1, y1) = points[max(0, i - 1)], points[min(n, i + 1)]
+        h = math.hypot(x1 - x0, y1 - y0)
+        r = r0 + (r1 - r0) * i / n
+        nx, ny = -(y1 - y0) / h * r, (x1 - x0) / h * r          # down or outwards for a tail running left
+        u = min(1.0, i / n / grow) if grow else 1.0
+        k = 1.5 * u * u * (3 - 2 * u)
+        up.append((x + nx, y + ny))
+        down.append((x - nx, y - ny))
+        line.append((x + nx * (1 + k / r), y + ny * (1 + k / r)))
+    def d(pts): return " L".join(f"{x:.2f} {y:.2f}" for x, y in pts)
+    def arc(r, to): return f" A{r:g} {r:g} 0 0 0 {to[0]:.2f} {to[1]:.2f} L"
+    end = arc(r1, down[-1]) if tip else " L"
+    wrap = arc(r1 + 0.75, down[-1]) + d(down[-8::-1]) if tip else " L" + d(up[::-1])    # thins out under the tip
+    contour = f'<path d="M{d(line)}{wrap} Z" {soft(s)}/>'
+    x, y = points[0]
+    return [contour, f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r0:g}" fill="{s["coat"]}"/>',
+            f'<path d="M{d(up)}{end}{d(down[::-1])} Z" fill="{s["coat"]}"/>']
+
+
 def asleep_tail(s):
-    return svg(200, 120, tube(curve((172, 92), (172, 110), (124, 108), (86, 102)), 12, s, edge=True))
+    """Leaves the hip along the body's own outline and wraps round the front, as far as the thigh."""
+    return svg(200, 120, lying_tail(curve((165.5, 78), (169, 107), (142, 102.5), (116, 102.5), 60), 8, 6.6, s, grow=0.45))
 
 
 def asleep_tail_tip(s):
-    """Starts inside the tail's end; its outline begins past the joint so no seam shows."""
-    return svg(200, 120, tube(curve((86, 102), (70, 101), (58, 98), (48, 90), 16), 12, s, rim_from=0.3, edge=True))
+    return svg(200, 120, lying_tail(curve((116, 102.5), (108, 102.5), (102, 102), (97, 100.5), 30), 6.6, 5.8, s, tip=True))
 
 
 def zzz(s):
@@ -222,9 +267,11 @@ def zzz(s):
 
 
 def asleep_head(s):
-    """The sitting head and closed eyes, a little smaller and tilted onto the paws."""
-    return svg(200, 120, [f'<g transform="translate(22 28.3) scale(0.85) rotate(-14 40 68)">'
-                          + inner(head(s)) + inner(eyes_closed(s)) + '</g>'])
+    """The sitting head and closed eyes, tilted and laid on the front paws. No chin shade or ear
+    tufts here: they read as smudges at this angle."""
+    face = "\n".join(line for line in inner(head(s)).split("\n") if 'cx="40" cy="60"' not in line and 'opacity="0.9"' not in line)
+    return svg(200, 120, ['<g transform="translate(28 18.6) scale(1.13) rotate(-14 40 68)">'
+                          + face + inner(eyes_closed(s)) + '</g>'])
 
 # --- pose parts for a cursor above or below Casper (not wired into the QML yet) --------------------
 def arm_high(s):

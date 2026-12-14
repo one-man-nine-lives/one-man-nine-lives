@@ -6,10 +6,10 @@ Casper asleep on the doormat of the door-at-night scene, used by `catnap/content
 | File | Canvas | Pivot | What |
 |---|---|---|---|
 | `background.jpg` | 2560 × 1440 | — | Doorstep's `background-dark.jpg`, scaled. Cropped from the left and top (aligned right and bottom), so the door, mat and plant stay in view on every screen shape. |
-| `asleep-body.svg` | 200 × 120 | Floor line `(112, 106)` | Curled body, haunch, paws, floor shadow. Breathing: scales up 2.5 % from the pivot, so the floor stays put. |
-| `asleep-tail.svg` | 200 × 120 | — | Tail wrapped round the front; still. |
-| `asleep-tail-tip.svg` | 200 × 120 | `(86, 102)` | Tail tip by his nose. A flick every 10–18 s: 10° out over 0.8 s, back over 1.0 s; one in four gets a second 5° flick 0.4 s later. |
-| `asleep-head.svg` | 200 × 120 | Neck `(56, 86)` | Head with closed eyes, tilted onto the paws. Rides 60 % of the back's rise, 150 ms behind it. |
+| `asleep-body.svg` | 200 × 120 | Floor line `(112, 106)` | Curled body, folded thigh, two front paws, floor shadow. Breathing: scales up 2.5 % from the pivot, so the floor stays put. |
+| `asleep-tail.svg` | 200 × 120 | — | Tail from the hip along the front; still. |
+| `asleep-tail-tip.svg` | 200 × 120 | `(116, 102.5)` | Tail tip, ending at the thigh, clear of the paws. A flick every 10–18 s: 10° out over 0.8 s, back over 1.0 s; one in four gets a second 5° flick 0.4 s later. |
+| `asleep-head.svg` | 200 × 120 | Chin `(73, 93)` | Head with closed eyes, resting on the paws. Rides 60 % of the back's rise, 150 ms behind it. |
 | `z.svg` | 20 × 20 | Centre | One "z" in the text colour of the dark palette. |
 
 The four `asleep-*` parts share one canvas: stack them at the same place in the order body, tail, tail tip, head. They are drawn by `asleep_parts()` in `sddm/doorstep/tools/casper_parts.py` (reference `casper-refs/asleep.png`).
