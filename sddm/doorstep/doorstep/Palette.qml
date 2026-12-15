@@ -22,4 +22,9 @@ QtObject {
     readonly property color darkFgMuted: "#A0A0A0" // plasma-polish: allow hard-colour generated from Tabby & Tweed palette
     readonly property color darkField: "#242424" // plasma-polish: allow hard-colour generated from Tabby & Tweed palette
     readonly property color darkRim: Qt.rgba(1, 1, 1, 0.12)
+
+    // Casper's coat and the soft contour round his legs (casper_parts.style), for the live front legs
+    readonly property color casperCoat: "#F5F5F5" // plasma-polish: allow hard-colour generated from Tabby & Tweed palette
+    readonly property color casperLineLight: "#BCBCBC" // plasma-polish: allow hard-colour generated from Tabby & Tweed palette
+    readonly property color casperLineDark: "#D3D3D3" // plasma-polish: allow hard-colour generated from Tabby & Tweed palette
 }

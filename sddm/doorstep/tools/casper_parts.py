@@ -21,10 +21,21 @@ DETAIL = LIGHT["text"]          # eyes, mouth and pupils sit on the white coat i
 
 
 def style(dark):
+    """No black outline in either mode. `line` is the soft contour tone inside the white coat (legs,
+    thighs, paws, chest); `edge` is the same tone round the silhouette, light mode only, so the
+    white cat still stands apart from a pale wall."""
     c, m = (CASPER_DARK, MONO_DARK) if dark else (CASPER_LIGHT, MONO_LIGHT)
-    return dict(coat=c["coat"], shade=c["coat_shade"], eye=c["eye"], ear=c["inner_ear"], bean=c["bean"],
-                rim=None if dark else m["outline"], shadow=m["shadow"], whisker=m["fg_muted"], text=m["fg"],
-                cursor_fill=m["fg"], cursor_rim=m["bg"])
+    s = dict(coat=c["coat"], shade=c["coat_shade"], eye=c["eye"], ear=c["inner_ear"], bean=c["bean"],
+             rim=None, shadow=m["shadow"], whisker=m["fg_muted"], text=m["fg"],
+             cursor_fill=m["fg"], cursor_rim=m["bg"])
+    s["line"] = mix(s["coat"], s["whisker"], 0.4)
+    s["edge"] = None if dark else s["line"]
+    return s
+
+
+def mix(a, b, k):
+    """a blended k of the way towards b (both #RRGGBB)."""
+    return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - k) + int(b[i:i + 2], 16) * k):02X}" for i in (1, 3, 5))
 
 
 def shadow(s):
@@ -38,28 +49,23 @@ def svg(w, h, body):
             + "\n".join("  " + line for line in body) + "\n</svg>\n")
 
 
-def fill(d, s, extra=""):
-    """A coat-coloured shape, outlined in light mode."""
-    rim = f' stroke="{s["rim"]}" stroke-width="2.5" stroke-linejoin="round"' if s["rim"] else ""
+def fill(d, s, extra="", edge=None):
+    """A coat-coloured shape with a thin soft edge (light mode, or wherever `edge` asks for one)."""
+    e = edge or s["edge"]
+    rim = f' stroke="{e}" stroke-width="1.6" stroke-linejoin="round"' if e else ""
     return f'<path d="{d}" fill="{s["coat"]}"{rim}{extra}/>'
 
 
 def tube(points, width, s, rim_from=0.0, edge=False):
-    """A limb or tail: round-capped thick stroke, light-mode rim only along the sides after rim_from.
-    edge: in dark mode (no rim) draw a coat-shade edge, for a tail lying over the white body."""
+    """A tail or limb of even width: a round-capped stroke with a soft contour along its sides after
+    rim_from, so it reads apart from the white body behind it. (`edge` is kept for old callers.)"""
     d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in points)
-    out = []
     start = max(0, int(round((len(points) - 1) * rim_from)))
     rd = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in points[start:])
-    if edge and not s["rim"]:
-        out.append(f'<path d="{rd}" fill="none" stroke="{s["shade"]}" stroke-width="{width + 3}" '
-                   'stroke-linecap="round" stroke-linejoin="round"/>')
-    if s["rim"]:
-        out.append(f'<path d="{rd}" fill="none" stroke="{s["rim"]}" stroke-width="{width + 5}" '
-                   'stroke-linecap="round" stroke-linejoin="round"/>')
-    out.append(f'<path d="{d}" fill="none" stroke="{s["coat"]}" stroke-width="{width}" '
-               'stroke-linecap="round" stroke-linejoin="round"/>')
-    return out
+    return [f'<path d="{rd}" fill="none" stroke="{s["line"]}" stroke-width="{width + 3.2}" '
+            'stroke-linecap="round" stroke-linejoin="round"/>',
+            f'<path d="{d}" fill="none" stroke="{s["coat"]}" stroke-width="{width}" '
+            'stroke-linecap="round" stroke-linejoin="round"/>']
 
 
 def curve(p0, p1, p2, p3, n=24):
@@ -72,18 +78,41 @@ def curve(p0, p1, p2, p3, n=24):
     return pts
 
 
-# --- body: 160 x 200, sitting, floor at y 177, neck under the head at (80, 76) ------------------------
+# --- body: 160 x 200, sitting, floor at y 177, neck under the head at (80, 60) ------------------------
+# Slim and upright like Morning Stretch: a narrow chest, the thighs only a soft bulge low at each side,
+# small hind feet peeking out. The front legs are not here: CasperGrabber.qml draws them live from the
+# shoulders at (69, 108) and (91, 108), as straight forelegs that swing, swat and pin.
 def body(s):
-    torso = ("M80 68 C95 68 104 80 106 96 C119 110 134 134 134 158 C134 170 127 177 116 177 "
-             "L44 177 C33 177 26 170 26 158 C26 134 41 110 54 96 C56 80 65 68 80 68 Z")
+    torso = ("M80 60 C86 60 90 64 90.5 71 C91 77 92.5 81 96 84 C100 87 102 92 102 100 "
+             "C102 112 101.5 121 103 132 C110 140 115 151 114 163 "
+             "C113 172 108 177 100 177 L60 177 C52 177 47 172 46 163 C45 151 50 140 57 132 "
+             "C58.5 121 58 112 58 100 C58 92 60 87 64 84 C67.5 81 69 77 69.5 71 C70 64 74 60 80 60 Z")
+    line = s["line"]
+    feet = []
+    for x, k in ((51, 1), (109, -1)):
+        feet += [fill(f"M{x - 8} 175 C{x - 8} 170.5 {x + 8} 170.5 {x + 8} 175 C{x + 8} 178.5 {x - 8} 178.5 {x - 8} 175 Z",
+                      s, edge=line),
+                 f'<path d="M{x - 2.2 * k} 174 L{x - 2.2 * k} 177.4 M{x + 2.2 * k} 174 L{x + 2.2 * k} 177.4" '
+                 f'stroke="{line}" stroke-width="1" stroke-linecap="round"/>']
     return svg(160, 200, [
-        f'<ellipse cx="82" cy="179" rx="62" ry="7" {shadow(s)}/>',
+        f'<ellipse cx="80" cy="179" rx="46" ry="5.5" {shadow(s)}/>',
         fill(torso, s),
-        # haunches and the shade under the chin
-        f'<path d="M114 118 C130 132 134 154 124 171 C114 158 110 138 114 118 Z" fill="{s["shade"]}"/>',
-        f'<path d="M46 118 C30 132 26 154 36 171 C46 158 50 138 46 118 Z" fill="{s["shade"]}"/>',
-        f'<ellipse cx="80" cy="86" rx="18" ry="6" fill="{s["shade"]}"/>',
-    ])                                  # both front legs are arm.svg copies laid over the body
+        # each thigh: shade on its outer curve and the soft line where it meets the belly
+        f'<path d="M103 130 C110 139 115 151 114 163 C113 168 111 172 108 174 C111 158 109 142 103 130 Z" fill="{s["shade"]}"/>',
+        f'<path d="M57 130 C50 139 45 151 46 163 C47 168 49 172 52 174 C49 158 51 142 57 130 Z" fill="{s["shade"]}"/>',
+        f'<path d="M101 127 C107 138 109 154 105 170 M59 127 C53 138 51 154 55 170" fill="none" stroke="{line}" '
+        'stroke-width="1.4" stroke-linecap="round"/>',
+        # the belly in shadow between the front legs, so the legs stand out in front of it
+        f'<path d="M80 116 C83 132 85 152 86 176 L74 176 C75 152 77 132 80 116 Z" fill="{s["shade"]}"/>',
+        # the neck: shadow under the chin, and where it meets the shoulders
+        f'<ellipse cx="80" cy="74" rx="9" ry="3" fill="{s["shade"]}"/>',
+        f'<path d="M70 77 C69.8 80.5 68 83 65 85 M90 77 C90.2 80.5 92 83 95 85" fill="none" stroke="{line}" '
+        'stroke-width="1.1" stroke-linecap="round"/>',
+        # a few hairs on the bib
+        f'<path d="M75 88 q1.6 3.4 0 6.8 M80 90 q1.6 3.4 0 6.8 M85 88 q-1.6 3.4 0 6.8" fill="none" stroke="{line}" '
+        'stroke-width="0.9" stroke-linecap="round" opacity="0.8"/>',
+        *feet,
+    ])
 
 
 # --- head: 80 x 80, neck pivot (40, 68); eyes go on a separate layer -------------------------------
@@ -136,46 +165,67 @@ def eyes_closed(s):
                         'stroke-width="1.7" stroke-linecap="round"/>' for cx in (29, 51)])
 
 
-# --- arm and paws: 60 x 80, shoulder (45, 10), wrist (16, 60) --------------------------------------
-def arm(s):
-    return svg(60, 80, tube(curve((45, 8), (40, 26), (26, 44), (17, 59)), 15, s, rim_from=0.3))
-
-
-def paw_base(s, cx=17, cy=67):
-    return fill(f"M{cx - 11} {cy} C{cx - 11} {cy - 9} {cx + 11} {cy - 9} {cx + 11} {cy} "
-                f"C{cx + 11} {cy + 8} {cx - 11} {cy + 8} {cx - 11} {cy} Z", s)
-
-
-def paw_closed(s):
-    line = s["rim"] or s["shade"]
-    return svg(60, 80, [
-        paw_base(s),
-        f'<path d="M13 70 L13 74 M17 70.5 L17 74.5 M21 70 L21 74" stroke="{line}" stroke-width="1.3" stroke-linecap="round"/>',
+# --- front paws for the live legs: 24 x 24, the wrist at (12, 4), toes pointing down (away from the
+# wrist). CasperGrabber.qml turns each paw with the forearm, so the toes always lead.
+def front_paw_rest(s):
+    """Standing on the floor, seen from the front: a round paw with two toe lines."""
+    line = s["line"]
+    return svg(24, 24, [
+        fill("M3.8 11.5 C3.8 6.6 7.6 4.6 12 4.6 C16.4 4.6 20.2 6.6 20.2 11.5 C20.2 15.6 16.6 17.6 12 17.6 "
+             "C7.4 17.6 3.8 15.6 3.8 11.5 Z", s, edge=line),
+        f'<path d="M9.3 13 L9.3 17 M14.7 13 L14.7 17" stroke="{line}" stroke-width="1.1" stroke-linecap="round"/>',
     ])
+
+
+def front_paw_spread(s):
+    """Reaching or striking: toes spread and the pads showing."""
+    line, bean = s["line"], s["bean"]
+    toes = [(5.2, 15.2), (9.4, 18.6), (14.6, 18.6), (18.8, 15.2)]
+    parts = [fill(f"M{x - 3.2} {y} C{x - 3.2} {y - 4.2} {x + 3.2} {y - 4.2} {x + 3.2} {y} C{x + 3.2} {y + 3.4} "
+                  f"{x - 3.2} {y + 3.4} {x - 3.2} {y} Z", s, edge=line) for x, y in toes]
+    parts.append(fill("M4.6 10.4 C4.6 6.2 8 4.4 12 4.4 C16 4.4 19.4 6.2 19.4 10.4 C19.4 14.4 16 16.2 12 16.2 "
+                      "C8 16.2 4.6 14.4 4.6 10.4 Z", s, edge=line))
+    parts += [f'<ellipse cx="{x}" cy="{y + 0.4}" rx="1.7" ry="1.5" fill="{bean}" fill-opacity="0.85"/>' for x, y in toes]
+    parts.append(f'<path d="M8.4 12.6 C8.4 9 15.6 9 15.6 12.6 C15.6 14.8 13.4 15.4 12 14.5 C10.6 15.4 8.4 14.8 8.4 12.6 Z" '
+                 f'fill="{bean}" fill-opacity="0.85"/>')
+    return svg(24, 24, parts)
+
+
+def front_paw_curl(s):
+    """Holding on: the toes curled under round what he caught."""
+    line = s["line"]
+    return svg(24, 24, [
+        fill("M4.4 10.8 C4.4 6.4 7.8 4.6 12 4.6 C16.2 4.6 19.6 6.4 19.6 10.8 C19.6 15.4 16.6 18.4 12 18.4 "
+             "C7.4 18.4 4.4 15.4 4.4 10.8 Z", s, edge=line),
+        f'<path d="M6.6 14.4 C8.6 17 15.4 17 17.4 14.4 M9.4 15.6 L9.8 17.8 M14.6 15.6 L14.2 17.8" fill="none" '
+        f'stroke="{line}" stroke-width="1.1" stroke-linecap="round"/>',
+    ])
+
+
+def pointer(s):
+    """A plain arrow, 12 x 18, tip at (1, 1): no cursor theme's look, so it suits anyone's pointer."""
+    return svg(12, 18, [f'<path d="M1 1 L1 15 L4.6 11.8 L7.2 17 L9.4 16 L6.9 10.9 L11.4 10.9 Z" '
+                        f'fill="{s["cursor_fill"]}" stroke="{s["cursor_rim"]}" stroke-width="1.2" stroke-linejoin="round"/>'])
+
+
+# --- older parts, kept because Lap Time draws its pounce paw from paw_open() ------------------------
+def paw_base(s, cx=17, cy=67):
+    """The paw is its own round shape, edged in the soft tone so it reads apart from the leg."""
+    return fill(f"M{cx - 11} {cy} C{cx - 11} {cy - 9} {cx + 11} {cy - 9} {cx + 11} {cy} "
+                f"C{cx + 11} {cy + 8} {cx - 11} {cy + 8} {cx - 11} {cy} Z", s, edge=s["line"])
 
 
 def paw_open(s):
     toes = [(8, 61), (13.5, 57), (20.5, 57), (26, 61)]
     parts = [paw_base(s, 17, 68)]
     for x, y in toes:
-        parts.append(fill(f"M{x - 4} {y} C{x - 4} {y - 5} {x + 4} {y - 5} {x + 4} {y} C{x + 4} {y + 4} {x - 4} {y + 4} {x - 4} {y} Z", s))
-    parts.append(paw_base(s, 17, 68).replace('stroke-width="2.5"', 'stroke-width="0"'))   # merge toe bases
+        parts.append(fill(f"M{x - 4} {y} C{x - 4} {y - 5} {x + 4} {y - 5} {x + 4} {y} C{x + 4} {y + 4} {x - 4} {y + 4} {x - 4} {y} Z", s, edge=s["line"]))
+    parts.append(paw_base(s, 17, 68).replace('stroke-width="1.6"', 'stroke-width="0"'))   # merge toe bases
     for x, y in toes:
         parts.append(f'<ellipse cx="{x}" cy="{y - 0.3}" rx="2.2" ry="2" fill="{s["bean"]}" fill-opacity="0.8"/>')
     parts.append(f'<path d="M11.5 70.5 C11.5 65.5 22.5 65.5 22.5 70.5 C22.5 74 19 75 17 73.6 C15 75 11.5 74 11.5 70.5 Z" '
                  f'fill="{s["bean"]}" fill-opacity="0.8"/>')
     return svg(60, 80, parts)
-
-
-def paw_cursor(s):
-    arrow = "M0 0 L0 19 L4.6 14.6 L8.2 22.6 L11.6 21 L8 13.2 L14.2 13.2 Z"
-    line = s["rim"] or s["shade"]
-    return svg(60, 80, [
-        f'<g transform="translate(22 60) rotate(-35)">'
-        f'<path d="{arrow}" fill="{s["cursor_fill"]}" stroke="{s["cursor_rim"]}" stroke-width="1.5" stroke-linejoin="round"/></g>',
-        paw_base(s, 16, 66),
-        f'<path d="M12 69 L12 73 M16 69.5 L16 73.5 M20 69 L20 73" stroke="{line}" stroke-width="1.3" stroke-linecap="round"/>',
-    ])
 
 
 # --- tail: 70 x 70, base (15, 60); the QML swishes it slowly around the base --------------------------
@@ -273,33 +323,6 @@ def asleep_head(s):
     return svg(200, 120, ['<g transform="translate(28 18.6) scale(1.13) rotate(-14 40 68)">'
                           + face + inner(eyes_closed(s)) + '</g>'])
 
-# --- pose parts for a cursor above or below Casper (not wired into the QML yet) --------------------
-def arm_high(s):
-    """60 x 140, shoulder (20, 130), wrist (20, 12) at the top so paw-open attaches there."""
-    return svg(60, 140, tube(curve((20, 132), (24, 96), (16, 50), (20, 12)), 15, s, rim_from=0.15))
-
-
-def arm_low(s):
-    """120 x 50, shoulder (110, 15), wrist (12, 32) at the left end, lying along the floor."""
-    return svg(120, 50, tube(curve((112, 14), (80, 18), (46, 34), (12, 32)), 15, s, rim_from=0.15))
-
-
-def body_crouch(s):
-    """200 x 150, base (100, 140), neck (70, 40): pressed low, haunches up, ready to pounce."""
-    torso = ("M58 46 C76 36 104 40 128 52 C150 44 176 54 182 82 C188 108 180 132 160 137 "
-             "L52 137 C36 137 28 126 30 108 C32 84 40 58 58 46 Z")
-    toe = s["rim"] or s["shade"]
-    return svg(200, 150, [
-        f'<ellipse cx="104" cy="139" rx="88" ry="7" {shadow(s)}/>',
-        fill(torso, s),
-        f'<path d="M150 62 C170 72 178 100 170 126 C156 116 148 90 150 62 Z" fill="{s["shade"]}"/>',
-        f'<ellipse cx="72" cy="56" rx="16" ry="6" fill="{s["shade"]}"/>',
-        # hind paw tucked under the haunch
-        fill("M150 132 C150 125 174 125 174 132 C174 138 150 138 150 132 Z", s),
-        f'<path d="M158 131.5 L158 135.5 M166 131.5 L166 135.5" stroke="{toe}" stroke-width="1.3" stroke-linecap="round"/>',
-    ])
-
-
 def asleep_parts(dark=True):
     """Casper asleep, for Catnap (look-and-feel/one-man-nine-lives/tools/generate_lockscreen_art.py)."""
     s = style(dark)
@@ -312,11 +335,11 @@ def main():
         s = style(dark)
         d = OUT / ("dark" if dark else "light")
         d.mkdir(parents=True, exist_ok=True)
+        for old in d.glob("*.svg"):
+            old.unlink()
         parts = {"body": body(s), "head": head(s), "eyes-open": eyes_open(s), "eyes-closed": eyes_closed(s),
-                 "pupils": pupils(s), "tail": tail(s),
-                 "arm": arm(s), "paw-open": paw_open(s), "paw-closed": paw_closed(s),
-                 "paw-holding-cursor": paw_cursor(s),
-                 "arm-high": arm_high(s), "arm-low": arm_low(s), "body-crouch": body_crouch(s)}
+                 "pupils": pupils(s), "tail": tail(s), "paw-rest": front_paw_rest(s),
+                 "paw-spread": front_paw_spread(s), "paw-curl": front_paw_curl(s), "pointer": pointer(s)}
         for name, text in parts.items():
             (d / f"{name}.svg").write_text(text, encoding="utf-8")
 

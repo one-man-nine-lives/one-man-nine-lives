@@ -16,7 +16,7 @@ Item {
 
     property QtObject config: QtObject {
         property string variant: "light"
-        property string background: "background.svg"
+        property string background: ""
         property string clockFormat: "hh:mm"
         property string dateFormat: "dddd, MMMM d"
         property int fontSize: 11

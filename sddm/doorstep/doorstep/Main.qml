@@ -4,7 +4,7 @@
 //
 // Layout: clock, user(s), password with an inline arrow, a status line and round power actions,
 // centred over the Casper wallpaper; session and keyboard layout sit flat in the bottom-left corner.
-// Light or dark comes from theme.conf (variant=dark|light).
+// Light or dark comes from theme.conf: variant=auto (the colour scheme, else the clock), light or dark.
 
 import QtQuick
 import QtQuick.Layouts
@@ -19,7 +19,21 @@ Item {
     width: 1920
     height: 1080
 
-    readonly property bool isDark: !(config && config.variant === "light")
+    // variant=light or dark fixes it; auto (the default) follows the colour scheme the greeter was given
+    // (Plasma's "Apply Plasma Settings" copies yours to SDDM), and by the clock when it has none
+    readonly property string variant: (config && config.variant) ? config.variant : "auto"
+    property int hour: new Date().getHours()
+    readonly property bool isDark: variant === "dark" ? true
+        : variant === "light" ? false
+        : Application.styleHints.colorScheme === Qt.ColorScheme.Dark ? true
+        : Application.styleHints.colorScheme === Qt.ColorScheme.Light ? false
+        : (hour < 7 || hour >= 19)
+    Timer {
+        interval: 60000
+        running: root.variant === "auto"
+        repeat: true
+        onTriggered: root.hour = new Date().getHours()
+    }
     readonly property bool playfulCat: !config || config.playfulCat !== "false"
     readonly property real baseFontSize: (config && config.fontSize) ? Number(config.fontSize) : 11
 

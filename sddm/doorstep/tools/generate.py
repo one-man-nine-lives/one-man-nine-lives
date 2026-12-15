@@ -54,7 +54,7 @@ fontSize=11
 clockFormat=hh:mm
 dateFormat=dddd, MMMM d
 showClock=true
-variant=dark
+variant=auto
 playfulCat=true
 """
 
@@ -85,6 +85,11 @@ QtObject {{
     readonly property color darkFgMuted: "{MONO_DARK['fg_muted']}" // plasma-polish: allow hard-colour generated from Tabby & Tweed palette
     readonly property color darkField: "{DARK['button']}" // plasma-polish: allow hard-colour generated from Tabby & Tweed palette
     readonly property color darkRim: Qt.rgba(1, 1, 1, 0.12)
+
+    // Casper's coat and the soft contour round his legs (casper_parts.style), for the live front legs
+    readonly property color casperCoat: "{casper_parts.style(True)['coat']}" // plasma-polish: allow hard-colour generated from Tabby & Tweed palette
+    readonly property color casperLineLight: "{casper_parts.style(False)['line']}" // plasma-polish: allow hard-colour generated from Tabby & Tweed palette
+    readonly property color casperLineDark: "{casper_parts.style(True)['line']}" // plasma-polish: allow hard-colour generated from Tabby & Tweed palette
 }}
 """
 
@@ -101,8 +106,8 @@ def qt_svg(text: str) -> str:
 
 def get_casper_style(is_dark: bool):
     coat = "#F5F5F5"
-    outline = "none" if is_dark else "#121212"
-    stroke_w = "0" if is_dark else "2.5"
+    outline = "none" if is_dark else casper_parts.style(False)["line"]   # no black outline: a soft grey edge
+    stroke_w = "0" if is_dark else "1.6"
     cat_shadow = "rgba(0, 0, 0, 0.45)" if is_dark else "rgba(0, 0, 0, 0.15)"
     detail_color = "#222222" if is_dark else "#121212"
     ear_shade = "rgba(0, 0, 0, 0.08)" if is_dark else "rgba(0, 0, 0, 0.10)"
