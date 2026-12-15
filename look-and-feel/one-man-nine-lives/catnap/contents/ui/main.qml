@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: techonerd
-// main.qml: Catnap, the lock-screen wallpaper. The door at night (Doorstep's dark scene) with Casper
-// asleep on the doormat: he breathes, twitches the tip of his tail now and then, and little z's
+// main.qml: Catnap, the lock-screen wallpaper. Doorstep's door, by day with a light colour scheme and
+// at night with a dark one, with Casper asleep on the doormat: he breathes, twitches the tip of his tail now and then, and little z's
 // drift up from his face, small and clear by his nose, bigger and fainter as they rise.
 // Parts: ../images/asleep-*.svg and z.svg on one 200 x 120 canvas (catnap-parts.md).
 // One Timer drives everything from clockMs, so tests and previews can set any moment.
@@ -19,6 +19,9 @@ WallpaperItem {
     property real clockMs: 0
     property bool still: Kirigami.Units.longDuration === 0
     property int seed: 1337
+
+    // Day or night follows the colour scheme, as in Sunbeam Live
+    property bool night: Application.styleHints.colorScheme === Qt.ColorScheme.Dark
 
     // Motion, worked out from clockMs in updateMotion()
     property real breath: 0             // 0 breathed out, 1 breathed in
@@ -159,7 +162,7 @@ WallpaperItem {
 
     Image {
         anchors.fill: parent
-        source: "../images/background.jpg"
+        source: root.night ? "../images/background.jpg" : "../images/background-day.jpg"
         fillMode: Image.PreserveAspectCrop
         horizontalAlignment: Image.AlignRight
         verticalAlignment: Image.AlignBottom
@@ -167,6 +170,18 @@ WallpaperItem {
         cache: true
         // Never decoded larger than the screen shows it
         sourceSize.height: Math.min(1440, Math.round(root.shownH * root.dpr))
+    }
+
+    // Breeze writes the clock in light text, so by day the top of the wall falls into shade behind it
+    Rectangle {
+        visible: !root.night
+        width: parent.width
+        height: parent.height * 0.5
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(0.11, 0.08, 0.05, 0.42) }
+            GradientStop { position: 0.5; color: Qt.rgba(0.11, 0.08, 0.05, 0.32) }
+            GradientStop { position: 1; color: Qt.rgba(0.11, 0.08, 0.05, 0) }
+        }
     }
 
     // Casper on the doormat: mat centre 71.4 % across the picture, floor line 92.6 % down
@@ -239,7 +254,7 @@ WallpaperItem {
                 x: cat.width * (0.06 - 0.06 * rise) + Math.sin(rise * Math.PI * 2) * cat.width * 0.015 - size / 2
                 y: cat.height * (0.30 - 0.48 * rise) - size / 2
                 opacity: root.still ? 0.6 : 0.9 * (1 - rise)
-                source: "../images/z.svg"
+                source: root.night ? "../images/z.svg" : "../images/z-day.svg"
                 sourceSize: Qt.size(Math.round(cat.width * 0.105 * root.dpr), Math.round(cat.width * 0.105 * root.dpr))
                 asynchronous: true
                 cache: true

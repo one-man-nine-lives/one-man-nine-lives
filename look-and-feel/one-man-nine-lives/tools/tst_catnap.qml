@@ -39,6 +39,7 @@ Item {
             const loader = createTemporaryObject(catnapComponent, testRoot)
             verify(loader.item !== null, "main.qml loads")
             loader.item.still = false
+            loader.item.night = true
             return loader.item
         }
 
@@ -50,6 +51,15 @@ Item {
                     return t
             }
             fail("no flick in the first 20 s")
+        }
+
+        function test_day_and_night() {
+            const cat = createCatnap()
+            cat.night = false
+            verify(findBySource(cat, "background-day.jpg"), "the door by day")
+            verify(findBySource(cat, "asleep-head.svg"), "the same Casper")
+            cat.night = true
+            verify(findBySource(cat, "background.jpg"), "the door at night")
         }
 
         function test_breath_rises_and_rests() {

@@ -20,7 +20,7 @@
 **What it never touches:** your panels and widgets (there's no layout script), and your wallpaper (Sunbeam is separate).
 
 ## Catnap (lock screen)
-Plasma 6 always uses its own Breeze lock screen, so Catnap is a **lock-screen wallpaper plugin** (`catnap/`, id `com.github.techonerd.catnap`): Doorstep's door at night with Casper asleep on the doormat: he breathes, twitches the tip of his tail now and then, and z's drift up from his face (small and clear by his nose, bigger and fainter as they rise). Unlocking leads to Doorstep's login, where he is already awake. The clock, password field and buttons are Breeze's, drawn in Tabby & Tweed colours. The lock screen draws its controls in the dark Complementary colours in both Light and Dark, so there is one dark theme. The installer copies it to `~/.local/share/plasma/wallpapers/`; choose it in System Settings → Screen Locking → Appearance: Configure… → Wallpaper type: Catnap.
+Plasma 6 always uses its own Breeze lock screen, so Catnap is a **lock-screen wallpaper plugin** (`catnap/`, id `com.github.techonerd.catnap`): Doorstep's door, by day or at night with your colour scheme, with Casper asleep on the doormat: he breathes, twitches the tip of his tail now and then, and z's drift up from his face (small and clear by his nose, bigger and fainter as they rise). Unlocking leads to Doorstep's login, where he is already awake. The clock, password field and buttons are Breeze's, drawn in Tabby & Tweed colours. The lock screen draws its controls in the dark Complementary colours in both Light and Dark, so there is one dark theme. The installer copies it to `~/.local/share/plasma/wallpapers/`; choose it in System Settings → Screen Locking → Appearance: Configure… → Wallpaper type: Catnap.
 
 ![Catnap](catnap/contents/screenshot.png)
 
@@ -30,7 +30,7 @@ Plasma 6 always uses its own Breeze lock screen, so Catnap is a **lock-screen wa
 | ![catnap-frames](preview/catnap-frames.png) | ![catnap-loop](preview/catnap.webp) |
 
 ## How Catnap is built
-- `tools/generate_lockscreen_art.py` writes `catnap/contents/images/`: `background.jpg` (Doorstep's `background-dark.jpg` at 2560×1440) and the dark asleep parts from `sddm/doorstep/tools/casper_parts.py` (`asleep-body`, `asleep-tail`, `asleep-tail-tip`, `asleep-head`, `z`), plus `screenshot.png`. Parts contract: `catnap-parts.md`.
+- `tools/generate_lockscreen_art.py` writes `catnap/contents/images/`: `background.jpg` and `background-day.jpg` (Doorstep's dark and light doors at 2560×1440) and the dark asleep parts from `sddm/doorstep/tools/casper_parts.py` (`asleep-body`, `asleep-tail`, `asleep-tail-tip`, `asleep-head`, `z`), plus `screenshot.png`. Parts contract: `catnap-parts.md`.
 - One `Timer` drives everything from `clockMs`: 30 updates a second during a tail flick, 15 while z's float, 8 while he only breathes (measured 1.7 % of one core on a Radeon 680M, against 3 % before); stopped when hidden or when animations are off (`still`).
 - Tests: `QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input look-and-feel/one-man-nine-lives/tools/tst_catnap.qml -import /usr/lib/x86_64-linux-gnu/qt6/qml`. Previews: `tools/preview_catnap.sh`.
 

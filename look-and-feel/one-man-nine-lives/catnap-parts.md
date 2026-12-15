@@ -1,6 +1,6 @@
 # Catnap parts (Plasma 6 lock-screen wallpaper)
 
-Casper asleep on the doormat of the door-at-night scene, used by `catnap/contents/ui/main.qml` (`com.github.techonerd.catnap`). Everything in `catnap/contents/images/` is written by `tools/generate_lockscreen_art.py`; don't edit it by hand.
+Casper asleep on the doormat of the door scene, by day or at night with the colour scheme (`z-day.svg` is the dark z for the light door), used by `catnap/contents/ui/main.qml` (`com.github.techonerd.catnap`). Everything in `catnap/contents/images/` is written by `tools/generate_lockscreen_art.py`; don't edit it by hand.
 
 ## Files
 | File | Canvas | Pivot | What |

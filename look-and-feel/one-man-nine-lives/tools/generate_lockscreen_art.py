@@ -5,11 +5,10 @@
 
 Plasma 6 always uses the Breeze lock screen of the desktop shell, so Catnap is
 a wallpaper package for it (com.github.techonerd.catnap), not a QML lock
-screen. The Breeze lock screen draws its clock and password field in the
-Complementary (dark) colour set in both Light and Dark, so Catnap is one dark
-scene: Doorstep's door at night with Casper asleep on the doormat.
+screen. The scene is Doorstep's door, by day or at night with the colour scheme;
+Casper asleep on the doormat is the same white cat in both.
 
-  - background.jpg: sddm/doorstep/doorstep/background-dark.jpg, scaled to 2560 x 1440
+  - background.jpg, background-day.jpg: Doorstep's dark and light doors, scaled to 2560 x 1440
   - asleep-*.svg, z.svg: the dark asleep parts from sddm/doorstep/tools/casper_parts.py
 """
 
@@ -28,7 +27,7 @@ import casper_parts  # noqa: E402
 
 W, H = 2560, 1600
 PKG = ROOT / "look-and-feel" / "one-man-nine-lives" / "catnap"
-DOOR_NIGHT = ROOT / "sddm" / "doorstep" / "doorstep" / "background-dark.jpg"
+DOOR = ROOT / "sddm" / "doorstep" / "doorstep"
 
 METADATA = {
     "KPackageStructure": "Plasma/Wallpaper",
@@ -65,7 +64,7 @@ Item {{
         id: loader
         anchors.fill: parent
         source: "{(PKG / 'contents' / 'ui' / 'main.qml').as_uri()}"
-        onLoaded: item.clockMs = {clock_ms}
+        onLoaded: {{ item.night = true; item.clockMs = {clock_ms} }}
     }}
     // Hold that moment: the wallpaper's own Timer keeps running while the harness waits
     Connections {{
@@ -85,10 +84,12 @@ def main() -> None:
         old.unlink(missing_ok=True)
 
     (PKG / "metadata.json").write_text(json.dumps(METADATA, indent=4) + "\n", encoding="utf-8")
-    Image.open(DOOR_NIGHT).convert("RGB").resize((2560, 1440), Image.LANCZOS).save(
-        images / "background.jpg", quality=88, optimize=True, progressive=True)
+    for source, name in (("background-dark.jpg", "background.jpg"), ("background-light.jpg", "background-day.jpg")):
+        Image.open(DOOR / source).convert("RGB").resize((2560, 1440), Image.LANCZOS).save(
+            images / name, quality=88, optimize=True, progressive=True)
     for name, text in casper_parts.asleep_parts(dark=True).items():
         (images / f"{name}.svg").write_text(text, encoding="utf-8")
+    (images / "z-day.svg").write_text(casper_parts.asleep_parts(dark=False)["z"], encoding="utf-8")
 
     # screenshot.png: the wallpaper itself, with the first two z's in the air
     with tempfile.TemporaryDirectory() as tmp:
