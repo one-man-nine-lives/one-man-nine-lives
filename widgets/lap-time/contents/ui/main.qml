@@ -38,6 +38,7 @@ PlasmoidItem {
     readonly property int stretchLengthSec: Math.max(10, (config ? config.stretchLengthMin : 5) * 60)
     readonly property string stretchLabel: (config && config.stretchLabel) ? config.stretchLabel : i18n("Stretch break")
 
+    property real breakEndMs: 0                 // when the break on screen ends
     readonly property int snoozeSec: Math.max(60, (config ? config.snoozeMin : 5) * 60)
     readonly property int maxSnoozes: Math.max(1, (config ? config.maxSnoozes : 3))
     readonly property bool respectDnd: config ? config.respectDnd : true
@@ -202,7 +203,9 @@ PlasmoidItem {
                 }
             } else if (root.activeBreakType !== "") {
                 // Break is currently active, countdown overlay
-                breakOverlay.remainingSec -= 1
+                // counted from the clock, not from ticks: a late tick can't make the break run long,
+                // and Casper's walk (timed from the clock too) never has to jump back to match
+                breakOverlay.remainingSec = Math.max(0, Math.ceil((root.breakEndMs - Date.now()) / 1000 - 0.05))
                 if (breakOverlay.remainingSec <= 0) {
                     root.completeActiveBreak()
                 }
@@ -223,6 +226,7 @@ PlasmoidItem {
         breakOverlay.breakType = "eye"
         breakOverlay.totalSec = root.eyeLengthSec
         breakOverlay.remainingSec = root.eyeLengthSec
+        root.breakEndMs = Date.now() + root.eyeLengthSec * 1000
         breakOverlay.visible = true
     }
 
@@ -236,6 +240,7 @@ PlasmoidItem {
         breakOverlay.breakType = "stretch"
         breakOverlay.totalSec = root.stretchLengthSec
         breakOverlay.remainingSec = root.stretchLengthSec
+        root.breakEndMs = Date.now() + root.stretchLengthSec * 1000
         breakOverlay.visible = true
     }
 
@@ -375,54 +380,42 @@ PlasmoidItem {
         onPressed: wasExpanded = root.expanded
         onClicked: root.expanded = !wasExpanded
 
-        // Progress ring canvas
+        // Casper curled up asleep on the dark disc, as on the site's dock; the live countdown arc runs
+        // round him on the disc's track (radius 25.5 and width 3.2 on the icon's 64 px canvas)
+        Image {
+            id: face
+            anchors.centerIn: parent
+            width: Math.min(parent.width, parent.height)
+            height: width
+            source: Qt.resolvedUrl("../icons/lap-time-face.svg")
+            sourceSize: Qt.size(width * 2, height * 2)
+            smooth: true
+        }
         Canvas {
             id: ringCanvas
-            anchors.fill: parent
-            anchors.margins: 1
+            anchors.fill: face
 
             property real progress: root.nextBreakFraction
             property color ringColor: root.isPaused ? Kirigami.Theme.neutralTextColor : root.amberAccent
 
             onProgressChanged: requestPaint()
             onRingColorChanged: requestPaint()
+            onWidthChanged: requestPaint()
 
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                var cx = width / 2
-                var cy = height / 2
-                var radius = Math.min(cx, cy) - 2
-
-                // Track ring
+                if (progress <= 0.01)
+                    return
+                var s = width / 64
+                var start = -Math.PI / 2
                 ctx.beginPath()
-                ctx.arc(cx, cy, radius, 0, 2 * Math.PI)
-                ctx.strokeStyle = root.tint(ringColor, 0.2)
-                ctx.lineWidth = 2.5
+                ctx.arc(width / 2, height / 2, 25.5 * s, start, start + progress * 2 * Math.PI)
+                ctx.strokeStyle = ringColor
+                ctx.lineWidth = Math.max(1.5, 3.2 * s)
+                ctx.lineCap = "round"
                 ctx.stroke()
-
-                // Active progress arc
-                if (progress > 0.01) {
-                    ctx.beginPath()
-                    var startAngle = -Math.PI / 2
-                    var endAngle = startAngle + (progress * 2 * Math.PI)
-                    ctx.arc(cx, cy, radius, startAngle, endAngle)
-                    ctx.strokeStyle = ringColor
-                    ctx.lineWidth = 2.5
-                    ctx.lineCap = "round"
-                    ctx.stroke()
-                }
             }
-        }
-
-        // Casper curled up asleep inside the countdown ring
-        Kirigami.Icon {
-            anchors.centerIn: parent
-            width: parent.width - 8
-            height: parent.height - 8
-            source: Qt.resolvedUrl("../icons/lap-time-symbolic.svg")
-            isMask: true
-            color: Kirigami.Theme.textColor
         }
     }
 
@@ -452,12 +445,11 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
 
+                // the widget's own icon, the same Casper as on the panel
                 Kirigami.Icon {
-                    source: Qt.resolvedUrl("../icons/lap-time-symbolic.svg")
+                    source: Qt.resolvedUrl("../icons/lap-time.svg")
                     Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                     Layout.preferredHeight: Layout.preferredWidth
-                    isMask: true
-                    color: root.monoFg
                 }
 
                 PlasmaExtras.Heading {

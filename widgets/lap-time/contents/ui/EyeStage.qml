@@ -169,7 +169,7 @@ Item {
         const shouldBe = totalSec - remainingSec
         if (remainingSec === totalSec)
             restart()
-        else if (elapsed < shouldBe - 0.5 || elapsed > shouldBe + 1.5)
+        else if (elapsed < shouldBe - 2 || elapsed > shouldBe + 2.5)     // only a real jump (a snooze, the machine asleep), never tick jitter
             startMs = Date.now() - shouldBe * 1000
     }
 

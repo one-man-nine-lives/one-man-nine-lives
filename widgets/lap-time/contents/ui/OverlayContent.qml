@@ -34,8 +34,7 @@ Item {
         "walk": i18n("Stand up and walk a few steps with Casper."),
         "bow": i18n("Front stretch, like Casper: hands on the desk, step back and let your chest sink between your arms."),
         "rear": i18n("Back-leg stretch: hold the desk, step one foot back and press the heel down. Swap legs halfway."),
-        "hump": i18n("Hump up: round your back and tuck your chin, then slowly roll up tall again."),
-        "reach": i18n("Reach one arm up high, then the other, like Casper reaching for a toy.")
+        "hump": i18n("Hump up: round your back and tuck your chin, then slowly roll up tall again.")
     })
     property int remainingSec: 20
     property int totalSec: 20

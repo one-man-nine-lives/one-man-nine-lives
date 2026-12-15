@@ -10,19 +10,19 @@
 .pragma library
 
 var STAND = {
-    S: [118, 112], H: [214, 112], A: 6, N: [92, 82], tilt: 0,
-    fn: [[116, 148], [112, 180]], ff: [[132, 148], [134, 180]],
-    hn: [[226, 140], [214, 160], [218, 180]], hf: [[206, 140], [196, 160], [198, 180]],
-    tail: [[238, 100], [262, 84], [262, 50]]
+    S: [122, 122], H: [212, 120], A: 3, N: [88, 100], tilt: 0,
+    fn: [[118, 156], [114, 180]], ff: [[134, 156], [132, 180]],
+    hn: [[204, 148], [224, 163], [220, 180]], hf: [[192, 150], [210, 165], [206, 180]],
+    tail: [[240, 126], [248, 162], [284, 150]]
 }
 
 var POSES = {
     // front stretch: chest down, front legs long along the floor, rear and tail up, chin lifted
     bow: {
-        S: [116, 160], H: [222, 100], A: -14, N: [84, 148], tilt: -22,
-        fn: [[86, 176], [36, 178]], ff: [[98, 174], [50, 178]],
-        hn: [[234, 134], [228, 160], [230, 180]], hf: [[216, 134], [208, 160], [210, 180]],
-        tail: [[240, 80], [266, 36], [246, 12]]
+        S: [120, 146], H: [211, 124], A: 4, N: [82, 146], tilt: -8,
+        fn: [[98, 168], [62, 178]], ff: [[110, 168], [78, 178]],
+        hn: [[204, 150], [226, 165], [222, 180]], hf: [[194, 152], [214, 166], [210, 180]],
+        tail: [[236, 96], [252, 46], [214, 42]]
     },
     // back-leg stretch: chest up on straight front legs, hind legs pushed far back, hips low
     rear: {
@@ -33,17 +33,10 @@ var POSES = {
     },
     // hump up: spine arched high, legs straight and close, head low and tucked
     hump: {
-        S: [130, 120], H: [206, 120], A: 66, N: [102, 120], tilt: -20,
+        S: [130, 122], H: [206, 122], A: 44, N: [104, 126], tilt: -18,
         fn: [[132, 152], [130, 180]], ff: [[142, 152], [144, 180]],
-        hn: [[206, 152], [204, 166], [206, 180]], hf: [[196, 152], [192, 166], [194, 180]],
+        hn: [[200, 150], [212, 165], [208, 180]], hf: [[190, 152], [200, 166], [196, 180]],
         tail: [[224, 116], [254, 98], [258, 66]]
-    },
-    // the in-between: long and low, one front paw reaching up, chin up
-    reach: {
-        S: [118, 142], H: [216, 150], A: -2, N: [94, 108], tilt: 18,
-        fn: [[104, 112], [90, 76]], ff: [[98, 166], [64, 178]],
-        hn: [[234, 166], [248, 176], [258, 180]], hf: [[216, 168], [226, 176], [234, 180]],
-        tail: [[250, 140], [292, 118], [302, 148]]
     }
 }
 
@@ -51,22 +44,22 @@ var POSES = {
 // reaching overhead to catch (the same stance as the settings icon)
 var HUNT = {
     sit: {
-        S: [134, 116], H: [194, 150], A: 4, N: [114, 80], tilt: 0,
-        fn: [[132, 150], [128, 180]], ff: [[144, 150], [142, 180]],
-        hn: [[214, 160], [214, 178], [184, 180]], hf: [[202, 162], [200, 178], [174, 180]],
-        tail: [[226, 178], [258, 182], [282, 170]]
+        S: [146, 124], H: [222, 154], A: 8, N: [142, 92], tilt: 0,
+        fn: [[134, 148], [130, 180]], ff: [[148, 150], [146, 180]],
+        hn: [[200, 164], [228, 177], [170, 180]], hf: [[194, 166], [220, 177], [160, 180]],
+        tail: [[262, 180], [290, 182], [306, 172]]
     },
     crouch: {
-        S: [126, 150], H: [208, 146], A: 6, N: [98, 136], tilt: 0,
-        fn: [[112, 172], [94, 180]], ff: [[124, 172], [106, 180]],
-        hn: [[226, 164], [216, 178], [196, 180]], hf: [[214, 166], [204, 178], [186, 180]],
-        tail: [[240, 166], [272, 178], [300, 172]]
+        S: [120, 155], H: [208, 151], A: 4, N: [86, 152], tilt: 0,
+        fn: [[110, 174], [90, 180]], ff: [[122, 174], [104, 180]],
+        hn: [[206, 172], [218, 179], [182, 180]], hf: [[196, 173], [208, 179], [172, 180]],
+        tail: [[240, 150], [250, 178], [284, 170]]
     },
     upright: {
-        S: [178, 82], H: [198, 146], A: -4, N: [170, 56], tilt: 6,
-        fn: [[146, 56], [118, 18]], ff: [[154, 58], [128, 14]],
-        hn: [[184, 166], [204, 176], [182, 180]], hf: [[194, 166], [212, 176], [192, 180]],
-        tail: [[222, 170], [256, 182], [282, 166]]
+        S: [186, 120], H: [204, 152], A: -4, N: [184, 92], tilt: 6,
+        fn: [[162, 98], [144, 60]], ff: [[170, 100], [154, 56]],
+        hn: [[184, 166], [208, 176], [190, 180]], hf: [[194, 166], [216, 176], [200, 180]],
+        tail: [[230, 178], [254, 180], [262, 154]]
     }
 }
 
@@ -82,10 +75,34 @@ function lerp(a, b, t) {
     return a + (b - a) * t
 }
 
+// Blend two poses. The legs move one after another rather than all at once; a paw that moves
+// along the floor steps (lifts in a small arc) instead of sliding; a front paw going up overhead
+// swings out in front of the face, leads the body on the way up and comes down last.
+var LEGS = ["fn", "ff", "hn", "hf"]
+var LAG = { fn: 0, ff: 0.12, hn: 0.06, hf: 0.18 }
 function mix(a, b, t) {
     var o = {}
     for (var k in a)
         o[k] = lerp(a[k], b[k], t)
+    for (var i = 0; i < 4; ++i) {
+        var leg = LEGS[i], ja = a[leg], jb = b[leg], last = ja.length - 1
+        var pa = ja[last], pb = jb[last]
+        var up = i < 2 && pb[1] < 120 && pa[1] > 150, down = i < 2 && pa[1] < 120 && pb[1] > 150
+        var u = up ? clamp01(t / 0.6) : down ? clamp01((t - 0.4) / 0.6) : clamp01((t - LAG[leg]) / 0.82)
+        u = u * u * (3 - 2 * u)
+        o[leg] = lerp(ja, jb, u)
+        if (up || down) {
+            for (var j = 0; j <= last; ++j) {
+                var c = [Math.min(ja[j][0], jb[j][0]) - 40, Math.max(ja[j][1], jb[j][1]) - 40]
+                o[leg][j] = [(1 - u) * (1 - u) * ja[j][0] + 2 * u * (1 - u) * c[0] + u * u * jb[j][0],
+                             (1 - u) * (1 - u) * ja[j][1] + 2 * u * (1 - u) * c[1] + u * u * jb[j][1]]
+            }
+        } else if (pa[1] > 176 && pb[1] > 176 && Math.abs(pb[0] - pa[0]) > 3) {
+            var arc = Math.sin(Math.PI * u) * Math.min(1, Math.abs(pb[0] - pa[0]) / 20)
+            for (j = 0; j <= last; ++j)
+                o[leg][j][1] -= (j === last ? 7 : 4) * arc
+        }
+    }
     return o
 }
 
@@ -108,6 +125,17 @@ function spine(p) {
 
 function tail(p) { return bezier(p.H, p.tail[0], p.tail[1], p.tail[2], 16) }
 
+// The tummy: a line just under the spine on the belly side, sagging a little behind the middle
+function belly(p) {
+    var sp = spine(p), out = []
+    for (var i = 3; i < sp.length - 3; ++i) {
+        var a = sp[i - 1], b = sp[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1
+        var off = 6 + 6 * Math.sin(Math.PI * Math.min(1, (i / (sp.length - 1)) * 1.15))
+        out.push([sp[i][0] - dy / l * off, sp[i][1] + dx / l * off])
+    }
+    return out
+}
+
 function neck(p) {
     return [p.S, [(p.S[0] + p.N[0]) / 2 + 4, (p.S[1] + p.N[1]) / 2 + 6], [p.N[0] + 2, p.N[1] + 14]]
 }
@@ -119,7 +147,7 @@ function step(f) {
     if (f < 0.6)
         return [-STRIDE / 2 + STRIDE * (f / 0.6), 0]
     var u = (f - 0.6) / 0.4
-    return [STRIDE / 2 - STRIDE * ease(u), -9 * Math.sin(Math.PI * u)]
+    return [STRIDE / 2 - STRIDE * ease(u), -7 * Math.sin(Math.PI * u)]
 }
 
 // The walking pose at cycle phase (lateral walk: near hind, near front, far hind, far front)
@@ -149,44 +177,61 @@ function breathe(p, t) {
 }
 
 // Plan a stretch break of `total` seconds on a screen `width` px wide for a cat `catW` px long.
-// Casper starts just off the right edge, stops at points spread across the middle of the screen
-// for a random cat stretch each (never the same twice running, sometimes with the reaching
-// in-between), and walks at one steady pace so his tail leaves the left edge as the break ends.
+// Casper starts just off the right edge and walks across at one steady pace, so his tail leaves the
+// left edge as the break ends. On the way he stops to stretch: each stretch is held a random time of
+// at least MIN_HOLD seconds (time to do it and read the tip), never the same one twice running, and
+// at each stop he does one stretch or two in a row before walking on.
+var MIN_HOLD = 15
 function plan(total, width, catW, rnd) {
-    var stops = total >= 240 ? 5 : total >= 150 ? 4 : total >= 80 ? 3 : total >= 35 ? 2 : 1
-    var xs = [width + catW * 0.55]                      // fully hidden on the right
-    for (var i = 0; i < stops; ++i)
-        xs.push(stops === 1 ? width / 2 : width * (0.72 - 0.44 * i / (stops - 1)))
-    xs.push(-catW * 0.55)                               // fully gone on the left
-    var dist = xs[0] - xs[xs.length - 1]
-    // a calm walk (about 0.6 body lengths a second), never a sprint, never more than 60 % of the break
-    // an unhurried walk: half the break, but between 0.25 and 1 body lengths a second
-    var walkTime = Math.min(total * 0.7, Math.max(dist / catW, Math.min(dist / (catW * 0.25), total * 0.5)))
     var end = total - 0.3                               // the overlay closes the moment the count hits 0
-    var stretchTime = Math.max(0, end - walkTime) / stops
-    var segs = [], t = 0, last = ""
+    var dist = width + catW * 1.1                       // from fully hidden on the right to gone on the left
+    // an unhurried walk: between 0.25 and 1 body lengths a second, and well under half the break
+    var walkTime = Math.min(end * 0.45, Math.max(dist / catW, Math.min(dist / (catW * 0.25), end * 0.3)))
+    var budget = Math.max(0, end - walkTime)
+    var tr = Math.min(1.4, budget / 6)
+
+    // the stretches, then grouped into stops of one or two
+    var holds = [], used = 0, last = ""
+    while (true) {
+        var left = budget - used
+        if (holds.length && left < MIN_HOLD + 2 * tr)
+            break
+        var h = MIN_HOLD + rnd() * Math.max(9, budget / 6 - MIN_HOLD)    // longer breaks, longer holds
+        var lastOne = left - (h + 2 * tr) < MIN_HOLD + 2 * tr
+        if (lastOne)
+            h = Math.max(0.5, left - 2 * tr)
+        var choices = MAIN.filter(function (m) { return m !== last })
+        last = choices[Math.floor(rnd() * choices.length)]
+        holds.push({ pose: last, hold: h })
+        used += h + 2 * tr
+        if (lastOne)
+            break
+    }
+    var stops = []
+    for (var i = 0; i < holds.length; ) {
+        var n = (i + 1 < holds.length && rnd() < 0.5) ? 2 : 1
+        stops.push(holds.slice(i, i + n))
+        i += n
+    }
+    // a stop takes its holds plus one move into each and one back to standing; share out what is left
+    var stopTime = function (s) { return s.reduce(function (a, x) { return a + x.hold }, 0) + tr * (s.length + 1) }
+    var spare = budget - stops.reduce(function (a, s) { return a + stopTime(s) }, 0)
+    holds.forEach(function (x) { x.hold += Math.max(0, spare) / holds.length })
+
+    var xs = [width + catW * 0.55]
+    for (i = 0; i < stops.length; ++i)
+        xs.push(stops.length === 1 ? width / 2 : width * (0.72 - 0.44 * i / (stops.length - 1)))
+    xs.push(-catW * 0.55)
+    var segs = [], t = 0
     for (i = 0; i < xs.length - 1; ++i) {
         var wt = walkTime * (xs[i] - xs[i + 1]) / dist
         segs.push({ kind: "walk", t0: t, t1: t + wt, x0: xs[i], x1: xs[i + 1] })
         t += wt
         if (i === xs.length - 2)
             break
-        var choices = MAIN.filter(function (m) { return m !== last })
-        var main = choices[Math.floor(rnd() * choices.length)]
-        last = main
-        var holds = []
-        var filler = stretchTime >= 14 && rnd() < 0.55
-        var fillerHold = filler ? Math.min(4, stretchTime * 0.2) : 0
-        var tr = Math.min(1.4, stretchTime / 6)
-        var mainHold = Math.max(0, stretchTime - fillerHold - tr * (filler ? 3 : 2))
-        if (filler && rnd() < 0.5) {
-            holds.push({ pose: "reach", hold: fillerHold }); holds.push({ pose: main, hold: mainHold })
-        } else {
-            holds.push({ pose: main, hold: mainHold })
-            if (filler) holds.push({ pose: "reach", hold: fillerHold })
-        }
-        segs.push({ kind: "stretch", t0: t, t1: t + stretchTime, x: xs[i + 1], tr: tr, holds: holds })
-        t += stretchTime
+        var st = stopTime(stops[i])
+        segs.push({ kind: "stretch", t0: t, t1: t + st, x: xs[i + 1], tr: tr, holds: stops[i] })
+        t += st
     }
     return segs
 }
@@ -201,4 +246,149 @@ function seeded(seed) {
         t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296
     }
+}
+
+// Cut small loops out of an open polyline: where an offset line folds over itself on the inside of a
+// tight bend it would cross itself and draw a sliver; keep the crossing point instead.
+function untangle(pts) {
+    var out = [], n = pts.length, i = 0
+    while (i < n) {
+        out.push(pts[i])
+        var cut = false
+        for (var j = i + 2; j < Math.min(n - 1, i + 14) && i + 1 < n; ++j) {
+            var a = pts[i], b = pts[i + 1], c = pts[j], d = pts[j + 1]
+            var den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+            if (den === 0)
+                continue
+            var u = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den
+            var v = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den
+            if (u > 0 && u < 1 && v > 0 && v < 1) {
+                out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u])
+                i = j + 1
+                cut = true
+                break
+            }
+        }
+        if (!cut)
+            ++i
+    }
+    return out
+}
+
+// The body as one closed outline (canvas units): deep chest, back, a tucked belly and a round rump,
+// so Casper reads as a cat rather than a tube. The outline sits `top` above the spine and `bottom`
+// below it (both vary along the cat), with a round chest in front and a round rump behind. Each
+// entry of `grows` widens it (the light-mode edge). Nothing goes below the floor, so a lying cat
+// flattens onto it. The neck is its own shape (neckShape), so the body never folds on itself.
+var PROFILE = [            // [position from shoulder (0) to hip (1), top, bottom]
+    [0, 19, 30], [0.12, 18.6, 32], [0.32, 17.6, 28], [0.58, 17.2, 22], [0.82, 18.2, 25], [1, 19.6, 26]
+]
+function profile(f) {
+    for (var i = 1; i < PROFILE.length; ++i)
+        if (f <= PROFILE[i][0]) {
+            var a = PROFILE[i - 1], b = PROFILE[i], t = (f - a[0]) / (b[0] - a[0])
+            t = t * t * (3 - 2 * t)
+            return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+        }
+    return [PROFILE[PROFILE.length - 1][1], PROFILE[PROFILE.length - 1][2]]
+}
+function chaikin(poly, n) {
+    for (var r = 0; r < n; ++r) {
+        var out = []
+        for (var i = 0; i < poly.length; ++i) {
+            var a = poly[i], b = poly[(i + 1) % poly.length]
+            out.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75])
+        }
+        poly = out
+    }
+    return poly
+}
+// the spine with its offsets and unit normals (pointing to the belly side), shared by body and neck
+function frame(p) {
+    var sp = spine(p), q = [], i
+    for (i = 0; i < sp.length; ++i) {
+        var pr = profile(i / (sp.length - 1))
+        q.push([sp[i][0], sp[i][1], pr[0], pr[1]])
+    }
+    var n = q.length, nx = [], ny = []
+    for (i = 0; i < n; ++i) {
+        var a = q[Math.max(0, i - 1)], b = q[Math.min(n - 1, i + 1)], l = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])) || 1
+        nx.push(-(b[1] - a[1]) / l); ny.push((b[0] - a[0]) / l)
+    }
+    return { q: q, nx: nx, ny: ny }
+}
+// half round an end: centre c, from direction `from` (a unit vector) turning through `via` to -from
+function cap(c, r, from, via, steps, floor) {
+    var out = []
+    for (var i = 1; i < steps; ++i) {
+        var ang = Math.PI * i / steps, ca = Math.cos(ang), sa = Math.sin(ang)
+        out.push([c[0] + (from[0] * ca + via[0] * sa) * r, Math.min(floor, c[1] + (from[1] * ca + via[1] * sa) * r)])
+    }
+    return out
+}
+function silhouette(p, grows) {
+    var f = frame(p), q = f.q, nx = f.nx, ny = f.ny, n = q.length, out = [], i
+    var t0 = [ny[0], -nx[0]], t1 = [ny[n - 1], -nx[n - 1]]          // spine direction at the shoulder and the hip
+    for (var g = 0; g < grows.length; ++g) {
+        var gr = grows[g], floor = 181 + gr, top = [], bot = []
+        for (i = 0; i < n; ++i) {
+            top.push([q[i][0] - nx[i] * (q[i][2] + gr), q[i][1] - ny[i] * (q[i][2] + gr)])
+            bot.push([q[i][0] + nx[i] * (q[i][3] + gr), Math.min(floor, q[i][1] + ny[i] * (q[i][3] + gr))])
+        }
+        top = untangle(top); bot = untangle(bot)
+        // the rump: from the top line, round the back, to the bottom line
+        var h = q[n - 1], wt = h[2] + gr, wb = h[3] + gr
+        var rc = [h[0] + nx[n - 1] * (wb - wt) / 2, h[1] + ny[n - 1] * (wb - wt) / 2]
+        var rump = cap(rc, (wt + wb) / 2, [-nx[n - 1], -ny[n - 1]], t1, 22, floor)
+        // the chest: from the bottom line, round the front, to the top line
+        var s = q[0], st = s[2] + gr, sb = s[3] + gr
+        var cc = [s[0] + nx[0] * (sb - st) / 2, s[1] + ny[0] * (sb - st) / 2]
+        var chest = cap(cc, (st + sb) / 2, [nx[0], ny[0]], [-t0[0], -t0[1]], 18, floor)
+        out.push(top.concat(rump, bot.reverse(), chest))
+    }
+    return out
+}
+
+// The neck: one shape from the head to the body, its top a smooth curve from the nape (the back of the
+// skull) to the back, its underside a smooth curve from under the chin to the chest. It follows the
+// head as it tilts (`angle`, degrees: the pose's tilt plus where he is looking). Head points are on the
+// side head's 80 x 80 canvas, drawn 0.84 x 1.15 canvas units per head unit round the box centre.
+function neckShape(p, angle, grows) {
+    var hs = 0.84 * 1.15, a = angle * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a)
+    var bc = [p.N[0], p.N[1] - 4 * 0.84]
+    var at = function (x, y) { var dx = (x - 40) * hs, dy = (y - 40) * hs; return [bc[0] + dx * ca - dy * sa, bc[1] + dx * sa + dy * ca] }
+    var dir = function (x, y) { var l = Math.sqrt(x * x + y * y); return [(x * ca - y * sa) / l, (x * sa + y * ca) / l] }
+    var f = frame(p), q = f.q, nx = f.nx, ny = f.ny, s = q[0]
+    var t0 = [ny[0], -nx[0]]
+    var cubic = function (p0, d0, p1, d1, steps) {
+        var L = Math.sqrt((p1[0] - p0[0]) * (p1[0] - p0[0]) + (p1[1] - p0[1]) * (p1[1] - p0[1])) * 0.42
+        return bezier(p0, [p0[0] + d0[0] * L, p0[1] + d0[1] * L], [p1[0] - d1[0] * L, p1[1] - d1[1] * L], p1, steps)
+    }
+    var nape = at(62, 40), throat = at(47, 60.5), mid = at(46, 46)
+    var out = []
+    for (var g = 0; g < grows.length; ++g) {
+        var gr = grows[g]
+        // on the back a little behind the shoulder, and on the front of the chest
+        var k = 3, bt = q[k][2] + gr
+        var back = [q[k][0] - nx[k] * bt, q[k][1] - ny[k] * bt]
+        var st = s[2] + gr, sb = s[3] + gr, r = (st + sb) / 2
+        var cc = [s[0] + nx[0] * (sb - st) / 2, s[1] + ny[0] * (sb - st) / 2]
+        var c35 = Math.cos(0.75), s35 = Math.sin(0.75)
+        var cd = [-t0[0] * c35 + nx[0] * s35, -t0[1] * c35 + ny[0] * s35]
+        var chest = [cc[0] + cd[0] * r, cc[1] + cd[1] * r]
+        var chestT = [t0[0] * s35 + nx[0] * c35, t0[1] * s35 + ny[0] * c35]
+        var topLine = cubic(nape, dir(0.7, 1), back, t0, 14)
+        var underLine = cubic(throat, dir(0.15, 1), chest, chestT, 14)
+        // widen the curves outward for the edge
+        var push = function (line, side) {
+            if (!gr) return line
+            return line.map(function (pt, i) {
+                var a2 = line[Math.max(0, i - 1)], b2 = line[Math.min(line.length - 1, i + 1)]
+                var dx = b2[0] - a2[0], dy = b2[1] - a2[1], l = Math.sqrt(dx * dx + dy * dy) || 1
+                return [pt[0] + side * dy / l * gr, pt[1] - side * dx / l * gr]
+            })
+        }
+        out.push([mid].concat(push(topLine, 1), [s], push(underLine, -1).reverse()))
+    }
+    return out
 }

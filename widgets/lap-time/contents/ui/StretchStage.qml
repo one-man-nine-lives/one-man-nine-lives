@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: techonerd
-// Stretch break: Casper walks in from the right, stops to stretch (a random cat stretch each time,
-// sometimes with the reaching in-between), walks on, and leaves on the left just as the break ends.
+// Stretch break: Casper walks in from the right, stops to stretch (one or two random cat stretches
+// at each stop, never the same one twice running), walks on, and leaves on the left as the break ends.
 // Everything is timed from the break length, so a 2-minute and a 10-minute break both fit.
 
 import QtQuick
@@ -16,7 +16,7 @@ Item {
     property bool dark: false
     property bool animate: true                 // false when Plasma's animations are off
 
-    // what Casper is doing now, for the caption under him: "walk", "bow", "rear", "hump" or "reach"
+    // what Casper is doing now, for the caption under him: "walk", "bow", "rear" or "hump"
     readonly property string activity: current.activity
 
     property real elapsed: 0
@@ -95,7 +95,7 @@ Item {
         const shouldBe = totalSec - remainingSec
         if (remainingSec === totalSec)
             restart()
-        else if (elapsed < shouldBe - 0.5 || elapsed > shouldBe + 1.5)
+        else if (elapsed < shouldBe - 2 || elapsed > shouldBe + 2.5)     // only a real jump (a snooze, the machine asleep), never tick jitter
             startMs = Date.now() - shouldBe * 1000
     }
 

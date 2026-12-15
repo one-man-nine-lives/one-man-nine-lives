@@ -9,8 +9,8 @@ A panel widget that counts how long you've been working. When it's break time, C
 ## Breaks
 | Break | Default | Based on | Overlay |
 |---|---|---|---|
-| **Eye break** | 20 s every 20 min | 20-20-20 rule (look about 6 m / 20 ft away) | Smaller card on the active screen that does not dim your work. Casper sits and follows a moth with his eyes while you look far away. |
-| **Stretch break** | 5 min every 50 min | Common ergonomics guidance (a short break every 30–60 min) | Dimmed full-screen glass covering every screen. Casper stretches the way cats do and you copy him: front stretch, back-leg stretch, hump up, about 20 s each, round and round. |
+| **Eye break** | 20 s every 20 min | 20-20-20 rule (look about 6 m / 20 ft away) | Smaller card on the active screen that does not dim your work. Casper crouches and follows a moth with his head and eyes, turning to face you when it flies behind him, while you look far away. |
+| **Stretch break** | 5 min every 50 min | Common ergonomics guidance (a short break every 30–60 min) | Dimmed full-screen glass covering every screen. Casper walks across and stops to stretch the way cats do, and you copy him: front stretch, back-leg stretch, hump up. Each is held a random time of at least 15 s, one or two at a stop. |
 
 Both breaks are configurable: on/off, interval and length (1–240 min), plus a custom name per break.
 
