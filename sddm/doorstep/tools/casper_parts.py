@@ -168,12 +168,18 @@ def eyes_closed(s):
 # --- front paws for the live legs: 24 x 24, the wrist at (12, 4), toes pointing down (away from the
 # wrist). CasperGrabber.qml turns each paw with the forearm, so the toes always lead.
 def front_paw_rest(s):
-    """Standing on the floor, seen from the front: a round paw with two toe lines."""
+    """Standing on the floor, seen from the front: a paw flat underneath, two toe lines. The outline
+    stops where the leg comes down into it, so paw and leg read as one."""
     line = s["line"]
+    paw = ("M3.6 12.4 C3.6 7.6 7.4 5.2 12 5.2 C16.6 5.2 20.4 7.6 20.4 12.4 C20.4 16.4 17.4 17.6 12 17.6 "
+           "C6.6 17.6 3.6 16.4 3.6 12.4 Z")
+    # round the outside and the bottom, and over the top only as far as the leg
+    rim = ("M8.2 5.9 C5.4 6.9 3.6 9.2 3.6 12.4 C3.6 16.4 6.6 17.6 12 17.6 C17.4 17.6 20.4 16.4 20.4 12.4 "
+           "C20.4 9.2 18.6 6.9 15.8 5.9")
     return svg(24, 24, [
-        fill("M3.8 11.5 C3.8 6.6 7.6 4.6 12 4.6 C16.4 4.6 20.2 6.6 20.2 11.5 C20.2 15.6 16.6 17.6 12 17.6 "
-             "C7.4 17.6 3.8 15.6 3.8 11.5 Z", s, edge=line),
-        f'<path d="M9.3 13 L9.3 17 M14.7 13 L14.7 17" stroke="{line}" stroke-width="1.1" stroke-linecap="round"/>',
+        f'<path d="{paw}" fill="{s["coat"]}"/>',
+        f'<path d="{rim}" fill="none" stroke="{line}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+        f'<path d="M9.3 13.2 L9.3 17 M14.7 13.2 L14.7 17" stroke="{line}" stroke-width="1.1" stroke-linecap="round"/>',
     ])
 
 

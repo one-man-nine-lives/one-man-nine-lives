@@ -47,8 +47,8 @@ Item {
     readonly property real pawSize: 24                       // the 24 x 24 paw parts, in body units
     readonly property point shoulderL: Qt.point(69, 108)
     readonly property point shoulderR: Qt.point(91, 108)
-    readonly property point restL: Qt.point(69, 163.4)      // the paw part's toes then touch the floor
-    readonly property point restR: Qt.point(91, 163.4)
+    readonly property point restL: Qt.point(69, 165.8)      // the paws stand at the front of the floor (y 179.4), level with the hind feet
+    readonly property point restR: Qt.point(91, 165.8)
     readonly property real legLen: restL.y - shoulderL.y     // standing length
     readonly property real minLen: legLen * 0.8              // tucked in
     readonly property real reach: legLen * 1.3               // stretched out to swat
