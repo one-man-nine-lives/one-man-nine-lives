@@ -37,7 +37,7 @@ systemctl --user enable --now laptime-idle.service
 - **Don't disturb:** no full-screen overlay while Plasma's Do Not Disturb is on, during presentation mode, or while a full-screen app or call is active. A quiet panel badge appears instead.
 - **Pause:** pause for 1 h, or until tomorrow, from the panel popup.
 - **Stats:** the popup shows today's work time, breaks taken and breaks skipped. Stats stay local, with no network.
-- **Looks:** follows the system light/dark theme. Casper is white, and in light mode he gets an outline. His art is drawn by `tools/casper_art.py` from the Doorstep parts. The moth and the stretches hold still when Plasma's animations are turned off.
+- **Looks:** follows the system light/dark theme. Casper is white with no black outline; in light mode a thin soft grey edge keeps him apart from the pale background. His art is drawn by `tools/casper_art.py` from the Doorstep parts. The moth and the stretches hold still when Plasma's animations are turned off.
 
 ## Licence and credit
 © 2026 techonerd, part of [One Man Nine Lives](https://github.com/one-man-nine-lives/one-man-nine-lives).
